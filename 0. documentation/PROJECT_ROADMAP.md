@@ -162,9 +162,8 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
 - [x] Select hosting based on cost, reliability, and operational simplicity.
-- [x] Identify required production environment variables.
-- [ ] Configure frontend API URLs and backend CORS settings.
-- [ ] Document the production architecture and configuration.
+- [ ] Configure and verify the production frontend API URL and backend CORS allowlist.
+- [ ] Document the production architecture, environment variables, and deployment configuration in the README.
 
 #### Backend and Database Deployment
 
@@ -188,7 +187,8 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [ ] Verify Events, Venues, and Booking History pages.
 - [ ] Verify keyword search and Gemini-powered natural-language search.
 - [ ] Verify booking creation, cancellation, and history.
-- [ ] Verify backend validation and concurrency-sensitive booking behavior.
+- [ ] Verify deployed backend validation behavior.
+- [x] Verify concurrency-sensitive booking behavior through automated PostgreSQL integration tests.
 - [ ] Verify loading, empty, and error states.
 - [ ] Verify behavior when the Gemini API key is missing or the provider is unavailable.
 - [ ] Verify showcase data and bookings persist across backend restarts and redeployments.
@@ -199,12 +199,12 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 #### Deployment Constraints
 
-- Never commit secrets or production credentials.
-- Never expose database credentials or privileged backend configuration to the frontend.
-- Do not use destructive database initialization or reset scripts in production.
-- Preserve existing database safety protections.
-- Keep deployment reproducible and document the required configuration.
-- Avoid introducing infrastructure solely to add résumé keywords.
+- [ ] Never commit secrets or production credentials.
+- [ ] Never expose database credentials or privileged backend configuration to the frontend.
+- [ ] Do not use destructive database initialization or reset scripts in production.
+- [x] Preserve existing database safety protections.
+- [ ] Keep deployment reproducible and document the required configuration.
+- [ ] Avoid introducing infrastructure solely to add résumé keywords.
 
 #### Definition of Done
 
@@ -1304,6 +1304,21 @@ The calendar status correction remains outstanding until the duplicate condition
 
 **Scope:** Frontend calendar filter state, search orchestration, backend request validation, and regression coverage. No API contract, database schema, or booking lifecycle changes.
 
+### 5.20 E2E and Integration Test Database Isolation
+
+**Status:** Completed
+
+- [x] Load backend environment configuration before applying test database overrides.
+- [x] Clear `DATABASE_URL` to prevent external database URLs from overriding test configuration.
+- [x] Force E2E and integration Jest suites to use `booking_system_test` on localhost.
+- [x] Preserve GitHub Actions PostgreSQL credentials and reject missing CI credentials.
+- [x] Strengthen the capacity-one concurrency test to assert a `ConflictException` and its expected message.
+- [x] Run the complete test pipeline: backend (475), frontend (310), E2E (17), integration (62), and database safety (49).
+- [x] Validate Jest configuration and setup-script syntax using `node --check`.
+- [x] Pass `git diff --check`.
+
+---
+
 ## 6. Technical Decisions and Constraints
 
 This section records project-wide implementation decisions that should guide future work.
@@ -1424,4 +1439,4 @@ Follow-up work from this audit is tracked in Section 3:
 
 ---
 
-**Last Updated:** November 25, 2026
+**Last Updated:** November 28, 2026

@@ -490,11 +490,15 @@ describe("booking operations", () => {
 
         expectOneFulfilledAndOneRejected(results);
 
-        expect(results.find(result => result.status === "rejected")).toMatchObject({
-            reason: {
-                message: `Event ${eventId} is fully booked`,
-            },
-        });
+        const rejectedResult = results.find(
+            (result): result is PromiseRejectedResult =>
+                result.status === "rejected",
+        );
+
+        expect(rejectedResult?.reason).toBeInstanceOf(ConflictException);
+        expect(rejectedResult?.reason.message).toBe(
+            `Event ${eventId} is fully booked`,
+        );
 
         const result = await db.query(
             `SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
