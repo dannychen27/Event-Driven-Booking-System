@@ -188,9 +188,9 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Configure the Render frontend service to deploy after CI checks pass.
 - [x] Configure the Render backend service to deploy after CI checks pass.
 - [x] Confirm both Render services track the intended production branch.
-- [ ] Verify a successful CI run triggers automatic frontend and backend deployments.
+- [x] Verify a successful CI run triggers automatic frontend and backend deployments (`35acccd`).
 - [ ] Verify a failed CI run prevents automatic deployment.
-- [ ] Confirm both deployed services run the expected commit.
+- [x] Confirm both deployed services run the expected commit (`35acccd`).
 
 #### Production Verification
 

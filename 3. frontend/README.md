@@ -74,3 +74,4 @@ export default defineConfig([
 
 ```
 <!-- Render GitHub integration verification: webhook test. -->
+<!-- Render failed-CI deployment gate verification: frontend. -->
