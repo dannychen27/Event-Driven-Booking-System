@@ -162,18 +162,18 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
 - [x] Select hosting based on cost, reliability, and operational simplicity.
-- [ ] Identify required production environment variables.
+- [x] Identify required production environment variables.
 - [ ] Configure frontend API URLs and backend CORS settings.
 - [ ] Document the production architecture and configuration.
 
 #### Backend and Database Deployment
 
-- [ ] Deploy the NestJS backend.
-- [ ] Provision and configure PostgreSQL.
-- [ ] Configure secure database connections and connection pooling.
-- [ ] Apply the database schema and migrations without destroying existing data.
-- [ ] Initialize intentional showcase data.
-- [ ] Confirm structured logging and request IDs work in production.
+- [x] Deploy the NestJS backend.
+- [x] Provision and configure PostgreSQL.
+- [x] Configure secure database connections and connection pooling.
+- [x] Apply the current database schema and indexes without destroying existing data.
+- [x] Initialize intentional showcase data.
+- [x] Confirm structured logging and request IDs work in production.
 
 #### Frontend Deployment
 
