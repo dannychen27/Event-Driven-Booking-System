@@ -162,7 +162,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
 - [x] Select hosting based on cost, reliability, and operational simplicity.
-- [ ] Configure and verify the production frontend API URL and backend CORS allowlist.
+- [x] Configure and verify the production frontend API URL and backend CORS allowlist.
 - [ ] Document the production architecture, environment variables, and deployment configuration in the README.
 
 #### Backend and Database Deployment
@@ -176,13 +176,30 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 #### Frontend Deployment
 
-- [ ] Build and deploy the React frontend.
-- [ ] Configure the production backend URL.
+- [x] Build and deploy the React frontend.
+- [x] Configure the production backend URL.
 - [ ] Verify client-side routing and direct page refreshes.
-- [ ] Verify HTTPS.
+- [x] Verify HTTPS.
 - [ ] Ensure secrets and privileged configuration are never exposed to the frontend.
 
+#### Continuous Integration and Deployment
+
+- [x] Configure GitHub Actions to run CI on pushes and pull requests.
+- [x] Configure the Render frontend service to deploy after CI checks pass.
+- [x] Configure the Render backend service to deploy after CI checks pass.
+- [x] Confirm both Render services track the intended production branch.
+- [ ] Verify a successful CI run triggers automatic frontend and backend deployments.
+- [ ] Verify a failed CI run prevents automatic deployment.
+- [ ] Confirm both deployed services run the expected commit.
+
 #### Production Verification
+
+##### Initial Production Smoke Test — November 28, 2026
+
+- [x] Verify the production frontend loads successfully.
+- [x] Verify the backend health endpoint responds successfully.
+- [x] Verify the backend events endpoint returns event data.
+- [x] Verify the frontend successfully retrieves and displays events.
 
 - [ ] Verify Events, Venues, and Booking History pages.
 - [ ] Verify keyword search and Gemini-powered natural-language search.
@@ -208,7 +225,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 #### Definition of Done
 
-- [ ] The frontend and backend are publicly accessible.
+- [x] The frontend and backend are publicly accessible.
 - [ ] The deployed application uses the intended production database and showcase data.
 - [ ] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
 - [ ] Production configuration and deployment instructions are documented.

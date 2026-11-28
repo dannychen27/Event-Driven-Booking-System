@@ -44,11 +44,9 @@ summer 2022 full-stack development internship at Sky View Suites.
 
 ## Live Demo
 
-**Status:** Deployment in progress.
+The application is deployed and available to try below.
 
-The publicly accessible demo will be available here once deployment is complete.
-
-**Application:** Coming soon
+**Application:** [Open Event Booking System](https://event-driven-booking-system.onrender.com)
 
 ## Screenshots
 
