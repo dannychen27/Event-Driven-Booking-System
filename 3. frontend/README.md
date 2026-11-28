@@ -73,3 +73,4 @@ export default defineConfig([
 ])
 
 ```
+<!-- Render deployment verification: frontend. -->
