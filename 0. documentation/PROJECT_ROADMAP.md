@@ -202,7 +202,14 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the backend events endpoint returns event data.
 - [x] Verify the frontend successfully retrieves and displays events.
 
-- [ ] Verify Events, Venues, and Booking History pages.
+**Additional Events page and browser verification:**
+
+- [x] Verify the production Events page displays event cards.
+- [x] Verify production keyword search finds `Coffee, Careers & Connections`.
+- [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
+- [x] Verify the browser reports no CORS errors or uncaught exceptions.
+
+- [x] Verify Events, Venues, and Booking History pages.
 - [ ] Verify keyword search and Gemini-powered natural-language search.
 - [ ] Verify booking creation, cancellation, and history.
 - [ ] Verify deployed backend validation behavior.
@@ -211,7 +218,8 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [ ] Verify behavior when the Gemini API key is missing or the provider is unavailable.
 - [ ] Verify showcase data and bookings persist across backend restarts and redeployments.
 - [ ] Verify responsive layouts and light/dark themes.
-- [ ] Inspect browser console output and backend logs.
+- [x] Verify the browser console has no errors or uncaught exceptions.
+- [ ] Inspect backend logs for production errors.
 - [ ] Confirm the application works without local development dependencies.
 - [ ] Record the public application URL and deployment instructions in the README.
 
@@ -1340,6 +1348,24 @@ The calendar status correction remains outstanding until the duplicate condition
 ## 6. Technical Decisions and Constraints
 
 This section records project-wide implementation decisions that should guide future work.
+
+### 5.21 Booking History Timestamp Improvements
+
+**Status:** Planned
+
+Improve timestamp consistency and cancellation history in My Bookings.
+
+- [ ] Make the booking card's `Booked at` timestamp respect the existing 12/24-hour display preference.
+- [ ] Persist a `cancelled_at` timestamp when a booking is cancelled.
+- [ ] Display `Cancelled at` on cancelled booking records, respecting the existing 12/24-hour display preference.
+- [ ] Verify booking and cancellation timestamps remain accurate after refreshes and backend restarts.
+
+#### Implementation Considerations
+
+- Store `cancelled_at` as a persisted database timestamp rather than generating it in the frontend.
+- Preserve the existing app-wide `TimeFormatContext` preference.
+- Keep underlying timestamp values independent of their displayed 12-hour or 24-hour format.
+- Preserve existing booking cancellation and history behavior.
 
 ### 6.1 Environment Configuration
 

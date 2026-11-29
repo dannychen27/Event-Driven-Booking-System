@@ -64,9 +64,30 @@ export class DatabaseService implements OnModuleDestroy {
       );
     }
 
+    const configuredPort = process.env.DB_PORT;
+    const port =
+      configuredPort === undefined
+        ? 5432
+        : /^\d+$/.test(configuredPort.trim())
+          ? Number(configuredPort.trim())
+          : NaN;
+
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('DB_PORT must be an integer between 1 and 65535.');
+    }
+
+    if (
+      process.env.NODE_ENV === 'production' &&
+      process.env.DB_SSL !== 'true'
+    ) {
+      throw new Error(
+        'DB_SSL must be set to true in production when using discrete database configuration.',
+      );
+    }
+
     this.pool = new Pool({
       host: process.env.DB_HOST || 'localhost',
-      port: Number(process.env.DB_PORT) || 5432,
+      port,
       database,
       user,
       password: process.env.DB_PASSWORD,

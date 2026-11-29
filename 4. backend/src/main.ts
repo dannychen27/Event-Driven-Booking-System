@@ -2,6 +2,7 @@ import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
 import { StructuredLogger } from './observability/structured-logger';
+import { resolveFrontendOrigin } from './config/frontend-origin';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
@@ -11,14 +12,7 @@ async function bootstrap() {
   app.useLogger(app.get(StructuredLogger));
   app.enableShutdownHooks();
 
-  const frontendOrigin =
-    process.env.FRONTEND_ORIGIN?.trim() || 'http://localhost:5173';
-
-  if (frontendOrigin === '*') {
-    throw new Error(
-      'FRONTEND_ORIGIN must specify an explicit origin. Wildcard CORS is not permitted.',
-    );
-  }
+  const frontendOrigin = resolveFrontendOrigin();
 
   app.enableCors({
     origin: frontendOrigin,
