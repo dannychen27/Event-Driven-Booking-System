@@ -102,6 +102,15 @@ export default function BookingCard({
                                     : "Not set"
                             }
                         />
+                        {booking.status === "cancelled" && booking.cancelled_at && (
+                            <CardMetadataLabel
+                                label="Cancelled at"
+                                value={formatBookingDate(
+                                    booking.cancelled_at,
+                                    timeFormat === "12h",
+                                )}
+                            />
+                        )}
                     </div>
                 </div>
             </div>

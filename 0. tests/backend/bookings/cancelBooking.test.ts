@@ -36,7 +36,11 @@ describe("BookingsService.cancelBooking", () => {
 
         const result = await service.cancelBooking(1, 123);
 
-        expect(result).toEqual({ ...BOOKING_RESULT_FIXTURE, status: "cancelled" });
+        expect(result).toEqual({
+            ...BOOKING_RESULT_FIXTURE,
+            cancelled_at: "2026-09-06T12:34:56.000Z",
+            status: "cancelled",
+        });
 
         expect(db.transaction).toHaveBeenCalledTimes(1);
         expect(client.query).toHaveBeenCalledTimes(4);
@@ -52,8 +56,9 @@ describe("BookingsService.cancelBooking", () => {
         expectNthQuery(client, 3, "FROM events", [1]);
         expectNthQuery(client, 3, "FOR UPDATE", [1]);
 
-        // Check booking cancellation
+        // Check booking cancellation and database-generated timestamp.
         expectNthQuery(client, 4, "UPDATE bookings", [123]);
+        expectNthQuery(client, 4, "cancelled_at = clock_timestamp()", [123]);
     });
 
     it("should reject the cancellation when the booking does not exist", async () => {

@@ -82,6 +82,7 @@ describe("Booking flow (E2E)", () => {
                     user_id: user.id,
                     event_id: event.id,
                     status: "cancelled",
+                    cancelled_at: expect.any(String),
                 }),
             ]),
         );

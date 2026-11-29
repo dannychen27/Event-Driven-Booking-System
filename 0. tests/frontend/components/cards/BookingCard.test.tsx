@@ -6,6 +6,7 @@ import userEvent from "@testing-library/user-event";
 import BookingCard from "../../../../3. frontend/src/components/cards/BookingCard";
 import { cancelBooking } from "../../../../3. frontend/src/api/bookings";
 import { bookingCardFixture } from "../../fixtures/bookings/bookingFixtures";
+import { formatBookingDate } from "../../../../3. frontend/src/helpers/shared/DatesHelpers";
 
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
@@ -61,6 +62,45 @@ describe("BookingCard", () => {
             expect(
                 screen.getByRole("button", { name: "Cancel Booking" }),
             ).toBeInTheDocument();
+        });
+
+        it("shows the cancellation timestamp for cancelled bookings", () => {
+            const cancelledAt = "2026-09-06T12:34:56.000Z";
+
+            render(
+                <BookingCard
+                    booking={{
+                        ...bookingCardFixture,
+                        status: "cancelled",
+                        cancelled_at: cancelledAt,
+                    }}
+                    onBookingCancelled={() => {}}
+                />,
+            );
+
+            expect(
+                screen.getByText("Cancelled at", {
+                    selector: ".card-metadata-label__label",
+                }),
+            ).toBeInTheDocument();
+            expect(
+                screen.getByText(formatBookingDate(cancelledAt, true)),
+            ).toBeInTheDocument();
+        });
+
+        it("does not show a cancellation timestamp for legacy cancelled bookings", () => {
+            render(
+                <BookingCard
+                    booking={{ ...bookingCardFixture, status: "cancelled" }}
+                    onBookingCancelled={() => {}}
+                />,
+            );
+
+            expect(
+                screen.queryByText("Cancelled at", {
+                    selector: ".card-metadata-label__label",
+                }),
+            ).not.toBeInTheDocument();
         });
 
         it("shows cancelled status without offering another cancellation", () => {
@@ -219,10 +259,12 @@ describe("BookingCard", () => {
         });
 
         it("prevents duplicate cancellation requests while one is pending", async () => {
-            let resolveCancellation!: (value: { id: number; status: "cancelled" }) => void;
+            let resolveCancellation!: (
+                value: Awaited<ReturnType<typeof cancelBooking>>
+            ) => void;
 
             vi.mocked(cancelBooking).mockReturnValue(
-                new Promise<{ id: number; status: "cancelled" }>((resolve) => {
+                new Promise<Awaited<ReturnType<typeof cancelBooking>>>((resolve) => {
                     resolveCancellation = resolve;
                 }),
             );
@@ -254,7 +296,11 @@ describe("BookingCard", () => {
 
             expect(cancelBooking).toHaveBeenCalledTimes(1);
 
-            resolveCancellation({ id: bookingCardFixture.id, status: "cancelled" });
+            resolveCancellation({
+                id: bookingCardFixture.id,
+                status: "cancelled",
+                cancelled_at: "2026-09-06T12:34:56.000Z",
+            });
 
             expect(
                 await screen.findByRole("button", { name: "Cancel Booking" }),
@@ -267,6 +313,7 @@ describe("BookingCard", () => {
             vi.mocked(cancelBooking).mockResolvedValue({
                 id: bookingCardFixture.id,
                 status: "cancelled",
+                cancelled_at: "2026-09-06T12:34:56.000Z",
             });
 
             const onBookingCancelled = vi.fn();

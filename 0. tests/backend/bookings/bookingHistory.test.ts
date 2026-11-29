@@ -32,6 +32,7 @@ describe("BookingsService.getBookingHistory", () => {
 
         expect(historyQuery).toContain("LEFT JOIN events");
         expect(historyQuery).toContain("LEFT JOIN venues");
+        expect(historyQuery).toContain("b.cancelled_at");
         expect(historyQuery).toContain("ORDER BY b.created_at DESC");
 
         expect(result[0].event_name).toBe("Toronto Tech Meetup");
@@ -54,6 +55,7 @@ describe("BookingsService.getBookingHistory", () => {
 
         expect(historyQuery).toContain("LEFT JOIN events");
         expect(historyQuery).toContain("LEFT JOIN venues");
+        expect(historyQuery).toContain("b.cancelled_at");
         expect(historyQuery).toContain("ORDER BY b.created_at DESC");
     });
 

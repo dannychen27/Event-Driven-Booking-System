@@ -104,6 +104,49 @@ WHERE NOT EXISTS (
       AND b.status = 'confirmed'
 );
 
+-- Showcase-only cancellation history. Randomized once on insertion and
+-- stable on reruns; production cancellations use the actual DB timestamp.
+INSERT INTO bookings (
+    user_id,
+    event_id,
+    created_at,
+    status,
+    cancelled_at
+)
+SELECT
+    1,
+    e.id,
+    showcase.created_at::timestamptz,
+    'cancelled',
+    showcase.created_at::timestamptz
+        + random() * showcase.cancellation_window
+FROM (
+    VALUES
+        (
+            'Practical TypeScript: From Types to Tooling',
+            '2026-12-03 18:30:00-05',
+            '2026-11-08 10:00:00-05',
+            INTERVAL '36 hours'
+        ),
+        (
+            'Toronto AI Builders Meetup',
+            '2026-12-10 18:00:00-05',
+            '2026-11-10 11:00:00-05',
+            INTERVAL '72 hours'
+        )
+    ) AS showcase(name, start_time, created_at, cancellation_window)
+JOIN events e
+  ON e.name = showcase.name
+ AND e.start_time = showcase.start_time::timestamptz
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM bookings b
+    WHERE b.user_id = 1
+      AND b.event_id = e.id
+      AND b.status = 'cancelled'
+      AND b.created_at = showcase.created_at::timestamptz
+);
+
 SELECT setval(
     pg_get_serial_sequence('users', 'id'),
     GREATEST((SELECT COALESCE(MAX(id), 1) FROM users), 1),

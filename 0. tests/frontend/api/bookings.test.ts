@@ -88,8 +88,14 @@ describe("getBookingHistory", () => {
 });
 
 describe("cancelBooking", () => {
+    const cancelledBookingResponse = {
+        ...apiBookingFixture,
+        status: "cancelled" as const,
+        cancelled_at: "2026-09-06T12:34:56.000Z",
+    };
+
     it("sends a DELETE request with the user ID", async () => {
-        const fetchMock = mockFetchResponse(apiBookingFixture);
+        const fetchMock = mockFetchResponse(cancelledBookingResponse);
 
         await cancelBooking(1, 10);
 
@@ -106,9 +112,9 @@ describe("cancelBooking", () => {
     });
 
     it("returns the cancelled booking from a successful response", async () => {
-        mockFetchResponse(apiBookingFixture);
+        mockFetchResponse(cancelledBookingResponse);
 
-        await expect(cancelBooking(1, 10)).resolves.toEqual(apiBookingFixture);
+        await expect(cancelBooking(1, 10)).resolves.toEqual(cancelledBookingResponse);
     });
 
     it("throws an error when the request fails", async () => {

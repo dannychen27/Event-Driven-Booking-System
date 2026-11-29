@@ -81,7 +81,7 @@ export function displayNoBookings(filter: BookingFilter = "all") {
 
 export function displayAllBookings(
     bookings: Booking[],
-    onBookingCancelled: (id: number, status: BookingStatus) => void,
+    onBookingCancelled: (id: number, status: BookingStatus, cancelled_at: string | null) => void,
 ) {
     return (
         <div className="bookings-list" role="region" aria-label="Booking results">
@@ -90,7 +90,7 @@ export function displayAllBookings(
                     key={booking.id}
                     booking={booking}
                     onBookingCancelled={(result) => {
-                        onBookingCancelled(result.id, result.status);
+                        onBookingCancelled(result.id, result.status, result.cancelled_at);
                     }}
                 />
             ))}

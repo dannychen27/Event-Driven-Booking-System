@@ -71,11 +71,15 @@ export default function BookingsPage() {
         setBookingsRetry((current) => current + 1);
     }
 
-    function updateBookingStatus(id: number, status: BookingStatus) {
+    function updateBookingStatus(
+        id: number,
+        status: BookingStatus,
+        cancelled_at: string | null,
+    ) {
         setBookings((currentBookings) =>
             currentBookings.map((booking) =>
                 booking.id === id
-                    ? { ...booking, status }
+                    ? { ...booking, status, cancelled_at }
                     : booking
             )
         );

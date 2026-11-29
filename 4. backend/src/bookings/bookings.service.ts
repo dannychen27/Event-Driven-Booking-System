@@ -479,7 +479,7 @@ export class BookingsService {
       // Check if booking exists.
       const bookingResult = await client.query<Booking>(
         `
-                SELECT id, user_id, event_id, created_at, status
+                SELECT id, user_id, event_id, created_at, cancelled_at, status
                 FROM bookings
                 WHERE id = $1;
             `,
@@ -505,10 +505,11 @@ export class BookingsService {
       const cancelledBookingResult = await client.query<Booking>(
         `
                 UPDATE bookings
-                SET status = 'cancelled'
+                SET status = 'cancelled',
+                    cancelled_at = clock_timestamp()
                 WHERE id = $1
                   AND status = 'confirmed'
-                RETURNING id, user_id, event_id, created_at, status;
+                RETURNING id, user_id, event_id, created_at, cancelled_at, status;
             `,
         [booking_id],
       );
@@ -544,6 +545,7 @@ export class BookingsService {
             b.user_id,
             b.event_id,
             b.created_at,
+            b.cancelled_at,
             b.status,
             e.name AS event_name,
             e.start_time,

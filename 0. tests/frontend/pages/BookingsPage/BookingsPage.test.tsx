@@ -23,13 +23,21 @@ vi.mock("../../../../3. frontend/src/components/cards/BookingCard.tsx", () => (
                 onBookingCancelled,
             }: {
                 booking: Booking;
-                onBookingCancelled: (result: { id: number; status: "cancelled" }) => void;
+                onBookingCancelled: (result: {
+                    id: number;
+                    status: "cancelled";
+                    cancelled_at: string;
+                }) => void;
             }
         ) => (
             <div>
                 <p>Mock Booking Card: {booking.id}</p>
                 <p>Mock Booking Status: {booking.status}</p>
-                <Button onClick={() => onBookingCancelled({ id: booking.id, status: "cancelled" })}>
+                <Button onClick={() => onBookingCancelled({
+                    id: booking.id,
+                    status: "cancelled",
+                    cancelled_at: "2026-09-06T12:34:56.000Z",
+                })}>
                     Cancel Booking {booking.id}
                 </Button>
             </div>

@@ -9,6 +9,7 @@ export type Booking = {
   user_id: number;
   event_id: number;
   created_at: string | Date;
+  cancelled_at: string | Date | null;
   status: BookingStatus;
 };
 

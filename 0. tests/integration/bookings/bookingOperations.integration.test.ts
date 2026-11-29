@@ -529,12 +529,16 @@ describe("booking operations", () => {
             );
 
         const result = await db.query(
-            `SELECT id, status FROM bookings WHERE id = $1`,
+            `SELECT id, status, cancelled_at FROM bookings WHERE id = $1`,
             [booking.id],
         );
 
         expect(result.rows).toEqual([
-            { id: booking.id, status: "cancelled" },
+            {
+                id: booking.id,
+                status: "cancelled",
+                cancelled_at: expect.any(Date),
+            },
         ]);
     });
 

@@ -45,6 +45,7 @@ CREATE TABLE bookings (
     user_id     INT             NOT NULL REFERENCES users(id),
     event_id    INT             NOT NULL REFERENCES events(id),
     created_at  TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    cancelled_at TIMESTAMPTZ,
     status      VARCHAR(20)     NOT NULL DEFAULT 'confirmed'
                 CHECK (status IN ('confirmed', 'cancelled'))
 );
