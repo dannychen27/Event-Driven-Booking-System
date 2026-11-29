@@ -84,11 +84,6 @@ jobs:
       - name: Run integration tests
         run: npm run test:integration
 
-      - name: Intentional failure test for Render CI deployment gate
-        if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/feature/public-demo' && contains(github.event.head_commit.message, '[test-render-failure]') }}
-        run: |
-          echo "Intentional failure: verifying Render blocks deployment."
-          exit 1
 
       - name: Upload coverage reports
         if: ${{ !cancelled() }}
