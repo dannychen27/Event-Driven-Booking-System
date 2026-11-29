@@ -131,9 +131,13 @@ function createCoverageMetadata() {
   }
 
   const commit =
-      process.env.GITHUB_SHA || getGitValue(["rev-parse", "HEAD"]) || "local";
+      process.env.COVERAGE_SOURCE_SHA ||
+      process.env.GITHUB_SHA ||
+      getGitValue(["rev-parse", "HEAD"]) ||
+      "local";
   const commitShort = commit === "local" ? "local" : commit.slice(0, 7);
   const branch =
+      process.env.COVERAGE_SOURCE_BRANCH ||
       process.env.GITHUB_REF_NAME ||
       getGitValue(["branch", "--show-current"]) ||
       "local";

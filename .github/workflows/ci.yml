@@ -83,7 +83,22 @@ jobs:
         run: bash "0. tests/database-safety/database-setup-safety.test.sh"
 
       - name: Run unit tests with coverage
-        run: npm run coverage
+        run: |
+          mkdir -p coverage-test-results
+
+          npm run coverage:backend -- \
+            --json \
+            --outputFile="$RUNNER_TEMP/backend-test-results.json"
+
+          npm run coverage:frontend -- \
+            --reporter=json \
+            --outputFile="$RUNNER_TEMP/frontend-test-results.json"
+
+          cp "$RUNNER_TEMP/backend-test-results.json" \
+            coverage-test-results/backend-test-results.json
+
+          cp "$RUNNER_TEMP/frontend-test-results.json" \
+            coverage-test-results/frontend-test-results.json
 
       - name: Run end-to-end tests
         run: npm run test:e2e
@@ -91,14 +106,14 @@ jobs:
       - name: Run integration tests
         run: npm run test:integration
 
-
       - name: Upload coverage reports
-        if: ${{ !cancelled() }}
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: coverage-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             4. backend/coverage/
             3. frontend/coverage/
-          if-no-files-found: warn
+            coverage-test-results/
+          if-no-files-found: error
           retention-days: 14
