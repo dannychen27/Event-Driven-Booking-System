@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
-    "test:browser": "playwright test"
+    "test:browser": "NODE_PATH=\"$PWD/node_modules\" playwright test"
   },
   "dependencies": {
     "lucide-react": "^1.77.0",

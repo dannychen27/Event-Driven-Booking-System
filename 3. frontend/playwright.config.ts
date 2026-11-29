@@ -2,7 +2,7 @@ import { defineConfig } from "@playwright/test";
 import process from "node:process";
 
 export default defineConfig({
-  testDir: "./e2e",
+  testDir: "../0. tests/frontend/e2e",
   fullyParallel: true,
   workers: 3,
   reporter: "list",

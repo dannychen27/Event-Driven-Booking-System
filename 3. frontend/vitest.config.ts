@@ -25,6 +25,9 @@ export default defineConfig({
         include: [
             "0. tests/frontend/**/*.{test,spec}.?(c|m)[jt]s?(x)",
         ],
+        exclude: [
+            "0. tests/frontend/e2e/**",
+        ],
 
         testTimeout: 30000,
 
