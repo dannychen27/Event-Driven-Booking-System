@@ -538,12 +538,33 @@ Verify that the application's existing responsive layouts behave correctly acros
 #### Page-Level QA
 
 - [x] Review Events, Venues, and Booking History in populated states.
-- [ ] Review loading states.
+- [x] Review loading states.
 - [ ] Review empty states.
 - [ ] Review error states and recovery behavior.
 - [ ] Verify navigation and interactions remain consistent.
 - [x] Verify page layouts across supported viewport sizes.
 - [x] Verify responsive search forms and calendar filters across tested viewport widths.
+
+#### Automated Browser Regression Coverage
+
+**Status:** Implemented; full Playwright browser suite passing (61/61).
+
+- [x] Add responsive loading-layout tests for Events (8/8), Venues (8/8), and Booking History (8/8).
+- [x] Add Events page functional browser tests covering initial rendering, keyword search, empty results, natural-language search, search errors, calendar filtering, venue filtering, and retry recovery (8/8).
+- [x] Add Venues page browser tests covering rendering, venue-type filtering, keyword and location search, filter clearing, empty results, and responsive layouts (7/7).
+- [x] Add Booking History page browser tests covering booking metadata, timestamp-format switching, status filters, cancellation, and responsive layouts (5/5).
+- [x] Add Events loading-to-loaded transition tests at mobile, tablet, and desktop widths, verifying skeleton removal, rendered event cards, and horizontal overflow (3/3).
+
+**Events browser-testing milestones:**
+
+| Milestone | Result |
+|---|---:|
+| Responsive loading layout | 8/8 |
+| Page functionality | 8/8 |
+| Loading-to-loaded transitions | 3/3 |
+| **Total Events tests** | **19/19** |
+
+The complete Playwright browser suite was rerun after adding these specs: **61/61 tests passed** using 3 workers.
 
 #### Responsive Viewports
 
@@ -831,8 +852,9 @@ Improve automated test coverage across all four test categories. Track each cate
 
 #### End-to-End Test Coverage
 
-- [ ] Review E2E coverage and identify important user workflows that lack regression tests.
-- [ ] Add E2E tests for uncovered application workflows and critical failure scenarios.
+- [x] Review page-level browser E2E coverage and identify important workflow and UI-state gaps.
+- [x] Add Playwright browser regression tests for Events, Venues, and Booking History, including responsive layouts, core interactions, loading states, and selected error/recovery scenarios.
+- [ ] Review remaining E2E coverage gaps, including booking-hold workflows and other critical application scenarios.
 
 Prioritize meaningful behavioural coverage rather than pursuing an arbitrary percentage target. Keep the four test categories independently tracked and report their coverage separately.
 
