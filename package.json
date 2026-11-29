@@ -1,4 +1,3 @@
-
 {
   "dependencies": {
     "pg": "^8.23.0"
@@ -10,19 +9,15 @@
     "build": "npm run build:backend && npm run build:frontend",
     "build:backend": "npm run build --prefix \"4. backend\"",
     "build:frontend": "npm run build --prefix \"3. frontend\"",
-
-    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e && npm run test:integration && npm run test:database-safety",
+    "test": "npm run test:backend && npm run test:frontend && npm run test:browser && npm run test:e2e && npm run test:integration && npm run test:database-safety",
     "test:backend": "npm test --prefix \"4. backend\"",
     "test:frontend": "npm test --prefix \"3. frontend\"",
     "test:e2e": "DB_NAME=booking_system_test \"0. tests/end-to-end/setup-e2e-db.sh\" && DB_NAME=booking_system_test \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.e2e.config.js\"",
     "test:integration": "DB_NAME=booking_system_test \"0. tests/end-to-end/setup-e2e-db.sh\" && DB_NAME=booking_system_test \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.integration.config.js\"",
-
     "test:database-safety": "bash \"0. tests/database-safety/database-setup-safety.test.sh\"",
-
     "lint": "npm run lint:backend && npm run lint:frontend",
     "lint:backend": "npm run lint --prefix \"4. backend\"",
     "lint:frontend": "npm run lint --prefix \"3. frontend\"",
-
     "verify": "npm run verify:all",
     "verify:json": "node -e \"JSON.parse(require('fs').readFileSync('package.json', 'utf8')); console.log('PASS: package.json is valid JSON')\"",
     "verify:syntax": "bash -n scripts/verify-logs.sh && echo 'PASS: verify-logs.sh syntax is valid'",
@@ -34,9 +29,9 @@
     "verify:lint": "npm run verify:json && npm run verify:syntax && bash ./scripts/verify-logs.sh lint",
     "verify:build": "npm run verify:json && npm run verify:syntax && bash ./scripts/verify-logs.sh build",
     "verify:coverage": "npm run verify:json && npm run verify:syntax && bash ./scripts/verify-logs.sh coverage",
-
     "coverage": "npm run coverage:backend && npm run coverage:frontend",
     "coverage:backend": "npm test --prefix \"4. backend\" -- --coverage",
-    "coverage:frontend": "npm test --prefix \"3. frontend\" -- --coverage"
+    "coverage:frontend": "npm test --prefix \"3. frontend\" -- --coverage",
+    "test:browser": "npm run test:browser --prefix \"3. frontend\""
   }
 }

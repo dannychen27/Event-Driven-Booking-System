@@ -21,3 +21,5 @@ test-logs/*
 
 # Local Chrome DevTools response overrides
 /0. documentation/test-fixtures/content overrides/
+3. frontend/test-results/
+3. frontend/playwright-report/

@@ -66,11 +66,18 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --prefix "3. frontend"
 
+      - name: Install Playwright Chromium
+        working-directory: 3. frontend
+        run: ./node_modules/.bin/playwright install --with-deps chromium
+
       - name: Build backend
         run: npm run build --prefix "4. backend"
 
       - name: Build frontend
         run: npm run build --prefix "3. frontend"
+
+      - name: Run browser layout tests
+        run: npm run test:browser --prefix "3. frontend"
 
       - name: Run database safety tests
         run: bash "0. tests/database-safety/database-setup-safety.test.sh"
