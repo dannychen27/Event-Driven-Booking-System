@@ -191,6 +191,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify a successful CI run triggers automatic frontend and backend deployments (`35acccd`).
 - [x] Verify a failed CI run prevents automatic deployment (`b81b1a8`).
 - [x] Confirm both deployed services run the expected commit (`35acccd`).
+- [x] Verify the recovery commit passes CI and automatically deploys to both Render services (`c55cf69`).
 
 #### Production Verification
 
