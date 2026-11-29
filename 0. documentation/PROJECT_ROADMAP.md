@@ -55,11 +55,9 @@ no-results states.
 The reusable Active Filter Summary is implemented and verified across Events and Venues, including 
 individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
 
-The complete test pipeline previously passed 902 checks (465 backend, 309 frontend, 17 E2E, 62 integration, 
-and 49 database-safety). Subsequent shared card-metadata refactoring passed all 310 frontend tests and 
-backend/frontend production builds.
+The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
 
-The final Venue Type badge restoration passed its focused VenueCard suite (9/9), and the final whitespace check passed.
+Playwright specs are centralized under `0. tests/frontend/e2e/`, and the health controller test is included in the centralized backend test structure. Vitest excludes Playwright specs from unit-test discovery. The full CI/CD pipeline passed after these test-structure changes, including the deployment workflow.
 Section 2.1 is complete; remaining work proceeds under Section 2.2 Deployment.
 
 Close the remaining gaps between the implemented features and a dependable portfolio demonstration. Focus on the existing booking lifecycle and the Events, Venues, and My Bookings experience.
@@ -209,11 +207,12 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
 - [x] Verify the browser reports no CORS errors or uncaught exceptions.
 
-- [x] Verify Events, Venues, and Booking History pages.
-- [ ] Verify keyword search and Gemini-powered natural-language search.
+- [ ] Verify the production Venues and Booking History pages.
+- [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
+- [ ] Verify Gemini-powered natural-language search in production.
 - [ ] Verify booking creation, cancellation, and history.
 - [ ] Verify deployed backend validation behavior.
-- [x] Verify concurrency-sensitive booking behavior through automated PostgreSQL integration tests.
+- [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
 - [ ] Verify loading, empty, and error states.
 - [ ] Verify behavior when the Gemini API key is missing or the provider is unavailable.
 - [ ] Verify showcase data and bookings persist across backend restarts and redeployments.
@@ -1378,7 +1377,7 @@ Persist cancellation timestamps and expose cancellation history in My Bookings.
 - [x] Record the actual database-generated cancellation timestamp for new cancellations.
 - [x] Return `cancelled_at` through booking cancellation and history APIs.
 - [x] Display `Cancelled at` on cancelled booking records.
-- [ ] Verify booking and cancellation timestamps persist across refreshes and backend restarts.
+- [x] Verify booking and cancellation timestamps persist across refreshes and backend restarts.
 
 #### Implementation Considerations
 
@@ -1388,13 +1387,13 @@ Persist cancellation timestamps and expose cancellation history in My Bookings.
 
 ### 5.21b Respect Time-Format Preference for Booking Timestamps
 
-**Status:** In Progress
+**Status:** Completed
 
 Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour display preference.
 
-- [ ] Make the booking card's `Booked at` timestamp respect the existing 12/24-hour display preference.
-- [ ] Make the `Cancelled at` timestamp respect the same preference.
-- [ ] Verify switching between 12-hour and 24-hour formats changes display only, without modifying the underlying timestamps.
+- [x] Make the booking card's `Booked at` timestamp respect the existing 12/24-hour display preference.
+- [x] Make the `Cancelled at` timestamp respect the same preference.
+- [x] Verify switching between 12-hour and 24-hour formats changes display only, without modifying the underlying timestamps.
 
 #### Implementation Considerations
 
