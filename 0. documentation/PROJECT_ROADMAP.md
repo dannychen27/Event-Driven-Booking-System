@@ -1522,6 +1522,24 @@ Follow-up work from this audit is tracked in Section 3:
 - AI Search Security Improvements
 - AI Search Rate Limiting
 
+### Local development data-loading verification (2026-11-29)
+
+- [x] Applied migration 005 (`cancelled_at` column) to the local `booking_system_showcase` database.
+- [x] Applied migration 006 (synthetic timestamps for historical cancelled bookings) to the local `booking_system_showcase` database.
+- [x] Verified the local Events API successfully.
+- [x] Verified the local Venues API successfully.
+- [x] Verified the local booking-history API returns HTTP 200 and booking records.
+- [x] Verified the Events page loads real event data and correctly displays existing booking statuses.
+- [x] Verified the Venues page loads all four showcase venues.
+- [x] Verified the My Bookings page loads booking history, statuses, and timestamps.
+- [x] Resolved the local data-loading issue caused by the showcase database missing migrations 005 and 006.
+
+Notes:
+- These migrations were applied to the local showcase database only. Production Neon was not modified.
+- Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
+- No application source-code changes were required to resolve this issue.
+- Migrations 005 and 006 were already committed in `e45db21` (`feature: Persist booking cancellation timestamps`).
+
 ---
 
-**Last Updated:** November 28, 2026
+**Last Updated:** November 29, 2026
