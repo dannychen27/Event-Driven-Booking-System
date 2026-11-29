@@ -75,6 +75,12 @@ The public demo provides access to a preconfigured instance of the booking appli
 - Backend API: Coming soon
 - Database: PostgreSQL
 
+### Historical Demo Data
+
+Cancellation timestamps for some historical showcase bookings are synthetic estimates generated for demonstration purposes. They are illustrative, not verified audit records.
+
+New cancellations record their actual cancellation time in the database.
+
 ## Features
 
 - [x] **Event and venue browsing**: browse available events and their associated venues.
