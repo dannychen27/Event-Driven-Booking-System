@@ -138,10 +138,6 @@
     );
     align-self: start;
     min-width: 0;
-    padding: 1rem;
-    border: 1px solid var(--border-color, var(--border));
-    border-radius: 0.75rem;
-    background: var(--surface);
     box-sizing: border-box;
 }
 
