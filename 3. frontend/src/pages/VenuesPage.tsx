@@ -6,7 +6,6 @@ import "../styles/venues/venue-filters.css";
 import "../styles/errors/error-message.css";
 import "../styles/errors/empty-state-message.css";
 import ErrorState from "../components/ui/ErrorState";
-import LoadingState from "../components/ui/LoadingState";
 import Skeleton from "../components/ui/Skeleton";
 import VenueCardSkeleton from "../components/ui/skeletons/VenueCardSkeleton";
 import VenueFilters from "../components/forms/VenueFilters.tsx";
@@ -82,24 +81,64 @@ export default function VenuesPage() {
     }
 
     if (loading) {
-        return (
-            <section
-                className="venues-page skeleton-loading"
-                aria-busy="true"
+      return (
+        <main
+          className="venues-page skeleton-loading"
+          aria-busy="true"
+        >
+          <h1>
+            <Skeleton width="9rem" height="2rem" variant="text" />
+          </h1>
+
+          <span
+            className="visually-hidden"
+            role="status"
+            aria-busy="true"
+          >
+            Loading venues...
+          </span>
+
+          <div className="venues-page__layout">
+            <aside
+              className="venues-page__sidebar"
+              aria-label="Venue search and filters"
+              aria-hidden="true"
             >
-                <LoadingState message="Loading venues..." />
+              <div className="venues-page__skeleton-search">
+                <Skeleton width="7rem" variant="text" />
+                <Skeleton width="100%" height="2.6rem" />
+              </div>
 
-                <h1>
-                    <Skeleton width="9rem" height="2rem" variant="text" />
-                </h1>
-
-                <div className="skeleton-loading__cards" aria-hidden="true">
-                    <VenueCardSkeleton />
-                    <VenueCardSkeleton />
-                    <VenueCardSkeleton />
+              <div className="venue-filters">
+                <div className="venue-filters__field">
+                  <Skeleton width="5rem" variant="text" />
+                  <Skeleton width="100%" height="42px" />
                 </div>
+
+                <div className="venue-filters__field">
+                  <Skeleton width="4rem" variant="text" />
+                  <Skeleton width="100%" height="42px" />
+                  <Skeleton width="7rem" height="2.5rem" />
+                </div>
+              </div>
+            </aside>
+
+            <section
+              className="venues-page__results"
+              aria-label="Venue results"
+            >
+              <div
+                className="venues-page__grid skeleton-loading__cards"
+                aria-hidden="true"
+              >
+                <VenueCardSkeleton />
+                <VenueCardSkeleton />
+                <VenueCardSkeleton />
+              </div>
             </section>
-        );
+          </div>
+        </main>
+      );
     }
 
     if (error) {
