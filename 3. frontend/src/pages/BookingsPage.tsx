@@ -32,6 +32,14 @@ export default function BookingsPage() {
         let isActive = true;
 
         async function fetchBookings() {
+            // TEMPORARY: Enable with ?skeleton=bookings during local UI inspection.
+            if (
+              import.meta.env.DEV &&
+              new URLSearchParams(window.location.search).get("skeleton") === "bookings"
+            ) {
+              return;
+            }
+
             try {
                 const fetchedBookings = await getBookingHistory(user_id);
 

@@ -26,8 +26,6 @@ import { getVenues } from "../api/venues.ts";
 import { getBookingHistory } from "../api/bookings.ts";
 import { BOOKING_USER_ID } from "../constants/bookings/booking.ts";
 import ErrorState from "../components/ui/ErrorState";
-import LoadingState from "../components/ui/LoadingState";
-import Skeleton from "../components/ui/Skeleton";
 import EventCardSkeleton from "../components/ui/skeletons/EventCardSkeleton";
 import EventSearchForm from "../components/forms/EventSearchForm.tsx";
 import AiSearchForm from "../components/forms/AiSearchForm";
@@ -217,6 +215,13 @@ export default function EventsPage() {
         let isActive = true;
 
         async function fetchEvents() {
+            // TEMPORARY: Enable with ?skeleton=events during local UI inspection.
+            if (
+              import.meta.env.DEV &&
+              new URLSearchParams(window.location.search).get("skeleton") === "events"
+            ) {
+              return;
+            }
 
             try {
                 const fetchedEvents = await getEvents();
@@ -231,9 +236,7 @@ export default function EventsPage() {
                 }
             } finally {
                 if (isActive) {
-                    if (isActive) {
-                        setLoading(false);
-                    }
+                    setLoading(false);
                 }
             }
         }
@@ -541,162 +544,74 @@ export default function EventsPage() {
             : events.filter((event) => event.venue_id === selectedVenueId);
 
     if (loading) {
-        return (
-            <section
+            return (
+              <div
                 className="events-page skeleton-loading"
                 aria-busy="true"
-            >
-                <LoadingState message="Loading events..." />
+              >
+                <h1>Events</h1>
+                <span
+                  className="visually-hidden"
+                  role="status"
+                  aria-busy="true"
+                >
+                  Loading events...
+                </span>
 
-                <h1>
-                    <Skeleton width="10rem" height="2rem" variant="text" />
-                </h1>
+                <div
+                  className="events-page__search-row"
+                  ref={searchRowRef}
+                  aria-hidden="true"
+                >
+                  <details className="events-search-disclosure">
+                    <summary>Keyword search</summary>
+                  </details>
 
-                <div aria-hidden="true">
-                    <div className="event-search-skeleton">
-                        <Skeleton width="8rem" height="1rem" variant="text" />
-                        <div className="event-search-skeleton__controls">
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-search-skeleton__input"
-                            />
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-search-skeleton__button"
-                            />
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-search-skeleton__clear"
-                            />
-                        </div>
-                    </div>
+                  <details className="events-search-disclosure">
+                    <summary>Search with AI</summary>
+                  </details>
+                </div>
 
-                    <div className="event-ai-search-skeleton">
-                        <Skeleton width="8rem" height="1.1rem" variant="text" />
-                        <Skeleton width="85%" height="0.9rem" variant="text" />
-
-                        <div className="event-ai-search-skeleton__examples">
-                            <Skeleton
-                                width="7rem"
-                                height="0.9rem"
-                                variant="text"
-                                className="event-ai-search-skeleton__examples-label"
-                            />
-                            <Skeleton
-                                width="8rem"
-                                height="2rem"
-                                className="event-ai-search-skeleton__example"
-                            />
-                            <Skeleton
-                                width="10rem"
-                                height="2rem"
-                                className="event-ai-search-skeleton__example"
-                            />
-                            <Skeleton
-                                width="9rem"
-                                height="2rem"
-                                className="event-ai-search-skeleton__example"
-                            />
-                        </div>
-
-                        <div className="event-ai-search-skeleton__controls">
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-ai-search-skeleton__input"
-                            />
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-ai-search-skeleton__button"
-                            />
-                            <Skeleton
-                                height="2.75rem"
-                                className="event-ai-search-skeleton__clear"
-                            />
-                        </div>
-                    </div>
-
-                    <div className="event-calendar-skeleton">
-                      <div className="event-calendar-skeleton__section">
-                          <div className="event-calendar-skeleton__section-heading">
-                              <Skeleton width="3rem" variant="text" />
-                              <Skeleton width="5rem" height="1.8rem" />
-                          </div>
-
-                          <div className="event-calendar-skeleton__fields">
-                              <div className="event-calendar-skeleton__field">
-                                  <Skeleton width="2.5rem" variant="text" />
-                                  <Skeleton />
-                              </div>
-                              <div className="event-calendar-skeleton__field">
-                                  <Skeleton width="2rem" variant="text" />
-                                  <Skeleton />
-                              </div>
-                          </div>
+                <div className="events-page__layout">
+                  <aside
+                    className="events-page__sidebar"
+                    ref={sidebarRef}
+                    aria-label="Event search and filters"
+                  >
+                    <div className="events-page__search">
+                      <div className="events-page__calendar-row">
+                        <details
+                          className="calendar-search-disclosure"
+                          aria-hidden="true"
+                        >
+                          <summary>
+                            <span>Date &amp; time filters</span>
+                            <span className="calendar-search-disclosure__status">
+                              No filters applied
+                            </span>
+                          </summary>
+                        </details>
                       </div>
-
-                      <div className="event-calendar-skeleton__section">
-                          <div className="event-calendar-skeleton__section-heading">
-                              <Skeleton width="3rem" variant="text" />
-
-                              <div className="event-calendar-skeleton__heading-actions">
-                                  <div className="event-calendar-skeleton__toggle">
-                                      <Skeleton />
-                                      <Skeleton />
-                                  </div>
-                                  <Skeleton width="5rem" height="1.8rem" />
-                              </div>
-                          </div>
-
-                          <div className="event-calendar-skeleton__section">
-                              <Skeleton width="6rem" variant="text" />
-                              <div className="event-calendar-skeleton__options">
-                                  <Skeleton className="event-calendar-skeleton__option" />
-                                  <Skeleton className="event-calendar-skeleton__option" />
-                                  <Skeleton className="event-calendar-skeleton__option" />
-                                  <Skeleton className="event-calendar-skeleton__option" />
-                                  <Skeleton className="event-calendar-skeleton__option" />
-                              </div>
-                          </div>
-
-                          <div className="event-calendar-skeleton__time-range">
-    {(["After", "Before"] as const).map((label) => (
-        <div
-            className="event-calendar-skeleton__time-picker"
-            key={label}
-        >
-            <div className="event-calendar-skeleton__time-heading">
-                <Skeleton width="3rem" variant="text" />
-                <div className="event-calendar-skeleton__time-clear">
-                    <Skeleton />
-                </div>
-            </div>
-            <div className="event-calendar-skeleton__time-fields">
-                <div className="event-calendar-skeleton__time-input"><Skeleton /></div>
-                <span className="event-calendar-skeleton__time-separator"><Skeleton /></span>
-                <div className="event-calendar-skeleton__time-input"><Skeleton /></div>
-                <div className="event-calendar-skeleton__period">
-                    <Skeleton />
-                    <Skeleton />
-                </div>
-            </div>
-        </div>
-    ))}
-</div>
-<div className="event-calendar-skeleton__actions">
-                          <Skeleton className="event-calendar-skeleton__apply" />
-                      </div>
-                  </div>
-
                     </div>
-                  <div className="events-page__grid skeleton-loading__cards">
-                        <EventCardSkeleton />
-                        <EventCardSkeleton />
-                        <EventCardSkeleton />
+                  </aside>
+
+                  <section
+                    className="events-page__results"
+                    aria-label="Event results"
+                  >
+                    <div
+                      className="events-page__grid skeleton-loading__cards"
+                      aria-hidden="true"
+                    >
+                      <EventCardSkeleton />
+                      <EventCardSkeleton />
+                      <EventCardSkeleton />
                     </div>
+                  </section>
                 </div>
-            </section>
-        );
-    }
+              </div>
+            );
+          }
 
     if (error) {
         return (

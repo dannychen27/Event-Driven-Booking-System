@@ -45,13 +45,14 @@ beforeEach(() => {
 });
 
 describe("Initial loading and rendering", () => {
-    it("shows the loading state while events are being fetched", () => {
+    it("shows the collapsed search controls and event cards while events are being fetched", () => {
         vi.mocked(getEvents).mockReturnValue(new Promise(() => {}));
 
         const { container } = render(<EventsPage />);
 
         expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
         expect(screen.getByText("Loading events...")).toBeInTheDocument();
+
         const skeletonGrid = container.querySelector(
             ".events-page__grid.skeleton-loading__cards",
         );
@@ -59,31 +60,21 @@ describe("Initial loading and rendering", () => {
         expect(skeletonGrid).not.toBeNull();
         expect(skeletonGrid?.querySelectorAll(".event-card-skeleton")).toHaveLength(3);
 
-        const calendarSkeleton = container.querySelector(
-            ".event-calendar-skeleton",
+        const searchDisclosures = container.querySelectorAll(
+            ".events-page__search-row .events-search-disclosure",
+        );
+        const calendarDisclosure = container.querySelector(
+            ".calendar-search-disclosure",
         );
 
-        expect(calendarSkeleton).not.toBeNull();
+        expect(searchDisclosures).toHaveLength(2);
+        expect(calendarDisclosure).not.toBeNull();
         expect(
-            calendarSkeleton?.querySelectorAll(
-                ".event-calendar-skeleton__time-picker",
+            container.querySelectorAll(
+                ".events-search-disclosure:not([open]), .calendar-search-disclosure:not([open])",
             ),
-        ).toHaveLength(2);
-        expect(
-            calendarSkeleton?.querySelectorAll(
-                ".event-calendar-skeleton__time-heading",
-            ),
-        ).toHaveLength(2);
-        expect(
-            calendarSkeleton?.querySelectorAll(
-                ".event-calendar-skeleton__time-input",
-            ),
-        ).toHaveLength(4);
-        expect(
-            calendarSkeleton?.querySelectorAll(
-                ".event-calendar-skeleton__time-separator",
-            ),
-        ).toHaveLength(2);
+        ).toHaveLength(3);
+        expect(container.querySelector(".event-calendar-skeleton")).toBeNull();
     });
 
     it("renders events after they are successfully fetched", async () => {

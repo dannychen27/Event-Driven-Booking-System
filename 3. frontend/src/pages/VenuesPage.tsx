@@ -34,6 +34,14 @@ export default function VenuesPage() {
         let isActive = true;
 
         async function fetchVenues() {
+            // TEMPORARY: Enable with ?skeleton=venues during local UI inspection.
+            if (
+              import.meta.env.DEV &&
+              new URLSearchParams(window.location.search).get("skeleton") === "venues"
+            ) {
+              return;
+            }
+
             try {
                 const fetchedVenues = await getVenues();
 
