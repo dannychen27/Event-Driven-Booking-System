@@ -7,12 +7,25 @@ import BookingCard from "../../../../3. frontend/src/components/cards/BookingCar
 import { cancelBooking } from "../../../../3. frontend/src/api/bookings";
 import { bookingCardFixture } from "../../fixtures/bookings/bookingFixtures";
 import { formatBookingDate } from "../../../../3. frontend/src/helpers/shared/DatesHelpers";
+import {
+    TimeFormatProvider,
+    useTimeFormat,
+} from "../../../../3. frontend/src/contexts/TimeFormatContext";
 
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
     cancelBooking: vi.fn(),
 }));
 
+function TimeFormatTestControl() {
+    const { setTimeFormat } = useTimeFormat();
+
+    return (
+        <button onClick={() => setTimeFormat("24h")}>
+            Switch to 24-hour time
+        </button>
+    );
+}
 
 describe("BookingCard", () => {
     describe("booking information", () => {
@@ -61,6 +74,30 @@ describe("BookingCard", () => {
 
             expect(
                 screen.getByRole("button", { name: "Cancel Booking" }),
+            ).toBeInTheDocument();
+        });
+
+        it("formats the booked-at timestamp using the 24-hour preference", async () => {
+            const user = userEvent.setup();
+
+            render(
+                <TimeFormatProvider>
+                    <TimeFormatTestControl />
+                    <BookingCard
+                        booking={bookingCardFixture}
+                        onBookingCancelled={() => {}}
+                    />
+                </TimeFormatProvider>,
+            );
+
+            await user.click(
+                screen.getByRole("button", { name: "Switch to 24-hour time" }),
+            );
+
+            expect(
+                screen.getByText(
+                    formatBookingDate(bookingCardFixture.created_at, false),
+                ),
             ).toBeInTheDocument();
         });
 

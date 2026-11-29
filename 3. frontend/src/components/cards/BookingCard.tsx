@@ -16,6 +16,7 @@ import { ImageLightbox } from "../ui/ImageLightbox.tsx";
 import { Modal } from "../modals/Modal.tsx";
 import Button from "../ui/buttons/Button";
 import { formatBookingDate } from "../../helpers/shared/DatesHelpers.ts";
+import { useTimeFormat } from "../../contexts/TimeFormatContext.tsx";
 
 
 export default function BookingCard({
@@ -26,6 +27,7 @@ export default function BookingCard({
     const [cancellationError, setCancellationError] = useState("");
     const [isCancelling, setIsCancelling] = useState(false);
     const [showImageLightbox, setShowImageLightbox] = useState(false);
+    const { timeFormat } = useTimeFormat();
 
     async function handleCancellation() {
         if (isCancelling) {
@@ -98,7 +100,7 @@ export default function BookingCard({
                             label="Booked at"
                             value={
                                 booking.created_at
-                                    ? formatBookingDate(booking.created_at)
+                                    ? formatBookingDate(booking.created_at, timeFormat === "12h")
                                     : "Not set"
                             }
                         />
