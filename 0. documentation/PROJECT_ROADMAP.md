@@ -1345,27 +1345,46 @@ The calendar status correction remains outstanding until the duplicate condition
 
 ---
 
-## 6. Technical Decisions and Constraints
+### 5.21a Persist Booking Cancellation Timestamps
 
-This section records project-wide implementation decisions that should guide future work.
+**Status:** Completed
 
-### 5.21 Booking History Timestamp Improvements
+Persist cancellation timestamps and expose cancellation history in My Bookings.
 
-**Status:** Planned
-
-Improve timestamp consistency and cancellation history in My Bookings.
-
-- [ ] Make the booking card's `Booked at` timestamp respect the existing 12/24-hour display preference.
-- [ ] Persist a `cancelled_at` timestamp when a booking is cancelled.
-- [ ] Display `Cancelled at` on cancelled booking records, respecting the existing 12/24-hour display preference.
-- [ ] Verify booking and cancellation timestamps remain accurate after refreshes and backend restarts.
+- [x] Add a nullable `cancelled_at` database column.
+- [x] Backfill historical cancelled bookings with deterministic synthetic timestamps, without overwriting existing values.
+- [x] Record the actual database-generated cancellation timestamp for new cancellations.
+- [x] Return `cancelled_at` through booking cancellation and history APIs.
+- [x] Display `Cancelled at` on cancelled booking records.
+- [ ] Verify booking and cancellation timestamps persist across refreshes and backend restarts.
 
 #### Implementation Considerations
 
 - Store `cancelled_at` as a persisted database timestamp rather than generating it in the frontend.
+- Historical backfill values are synthetic estimates, not verified historical audit times.
+- Preserve existing booking cancellation and history behavior.
+
+### 5.21b Respect Time-Format Preference for Booking Timestamps
+
+**Status:** In Progress
+
+Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour display preference.
+
+- [ ] Make the booking card's `Booked at` timestamp respect the existing 12/24-hour display preference.
+- [ ] Make the `Cancelled at` timestamp respect the same preference.
+- [ ] Verify switching between 12-hour and 24-hour formats changes display only, without modifying the underlying timestamps.
+
+#### Implementation Considerations
+
 - Preserve the existing app-wide `TimeFormatContext` preference.
 - Keep underlying timestamp values independent of their displayed 12-hour or 24-hour format.
-- Preserve existing booking cancellation and history behavior.
+- Apply consistent formatting to both booking and cancellation timestamps.
+
+---
+
+## 6. Technical Decisions and Constraints
+
+This section records project-wide implementation decisions that should guide future work.
 
 ### 6.1 Environment Configuration
 
