@@ -11,6 +11,50 @@
     margin-bottom: 0;
 }
 
+.booking-filters-skeleton__item {
+    box-sizing: border-box;
+    flex: 0 0 auto;
+    border-radius: 999px;
+}
+
+.booking-filters-skeleton__item--all {
+    width: 3.4rem;
+}
+
+.booking-filters-skeleton__item--upcoming {
+    width: 6.1rem;
+}
+
+.booking-filters-skeleton__item--happening-now {
+    width: 9.7rem;
+}
+
+.booking-filters-skeleton__item--past {
+    width: 3.5rem;
+}
+
+.booking-filters-skeleton__item--cancelled {
+    width: 5.7rem;
+}
+
+.booking-time-format-skeleton {
+    flex-shrink: 0;
+}
+
+.booking-time-format-skeleton__item {
+    box-sizing: border-box;
+    width: 2.5rem;
+    height: 2rem;
+}
+
+.booking-time-format-skeleton__item--first {
+    border-radius: 6px 0 0 6px;
+}
+
+.booking-time-format-skeleton__item--last {
+    border-radius: 0 6px 6px 0;
+}
+
 .bookings-page__time-format {
     flex-shrink: 0;
 }
@@ -155,6 +199,38 @@
 
     .booking-filters {
         gap: 0.4rem;
+    }
+
+    .booking-filters-skeleton__item--all,
+    .booking-filters-skeleton__item--upcoming,
+    .booking-filters-skeleton__item--happening-now,
+    .booking-filters-skeleton__item--past,
+    .booking-filters-skeleton__item--cancelled {
+        width: calc(var(--filter-skeleton-width) - 0.4rem);
+    }
+
+    .booking-filters-skeleton__item--all {
+        --filter-skeleton-width: 3.4rem;
+    }
+
+    .booking-filters-skeleton__item--upcoming {
+        --filter-skeleton-width: 6.1rem;
+    }
+
+    .booking-filters-skeleton__item--happening-now {
+        --filter-skeleton-width: 9.7rem;
+    }
+
+    .booking-filters-skeleton__item--past {
+        --filter-skeleton-width: 3.5rem;
+    }
+
+    .booking-filters-skeleton__item--cancelled {
+        --filter-skeleton-width: 5.7rem;
+    }
+
+    .booking-filters-skeleton__item {
+        height: 2.5rem !important;
     }
 
     .booking-filters__button {

@@ -93,6 +93,29 @@ export default function BookingsPage() {
                     <Skeleton width="13rem" height="2rem" variant="text" />
                 </h1>
 
+                <div className="bookings-page__toolbar" aria-hidden="true">
+                    <div className="booking-filters booking-filters-skeleton">
+                        <Skeleton height="2.75rem" className="booking-filters-skeleton__item booking-filters-skeleton__item--all" />
+                        <Skeleton height="2.75rem" className="booking-filters-skeleton__item booking-filters-skeleton__item--upcoming" />
+                        <Skeleton height="2.75rem" className="booking-filters-skeleton__item booking-filters-skeleton__item--happening-now" />
+                        <Skeleton height="2.75rem" className="booking-filters-skeleton__item booking-filters-skeleton__item--past" />
+                        <Skeleton height="2.75rem" className="booking-filters-skeleton__item booking-filters-skeleton__item--cancelled" />
+                    </div>
+
+                    <div className="calendar-time-format bookings-page__time-format booking-time-format-skeleton">
+                        <Skeleton
+                            width="2.5rem"
+                            height="2rem"
+                            className="booking-time-format-skeleton__item booking-time-format-skeleton__item--first"
+                        />
+                        <Skeleton
+                            width="2.5rem"
+                            height="2rem"
+                            className="booking-time-format-skeleton__item booking-time-format-skeleton__item--last"
+                        />
+                    </div>
+                </div>
+
                 <div className="skeleton-loading__cards" aria-hidden="true">
                     <BookingCardSkeleton />
                     <BookingCardSkeleton />
