@@ -56,16 +56,16 @@ The reusable Active Filter Summary is implemented and verified across Events and
 
 ### Public Demo and Coverage Report Presentation
 
-Status: Not started.
+Status: In Progress.
 
 Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
 
-- [ ] Keep the Render-hosted booking application as the primary **Live Demo** destination.
-- [ ] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
+- [x] Keep the Render-hosted booking application as the primary **Live Demo** destination.
+- [x] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
 - [ ] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
-- [ ] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
-- [ ] Ensure the two destinations have distinct, descriptive public URLs.
-- [ ] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
+- [x] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
+- [x] Ensure the two destinations have distinct, descriptive public URLs.
+- [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
 - [ ] Verify successful CI runs automatically publish updated coverage reports.
 - [ ] Verify coverage report publishing does not affect the live booking application.
 
@@ -1418,6 +1418,59 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - Apply consistent formatting to both booking and cancellation timestamps.
 
 ---
+
+### 5.22 Repository Hooks and Automated Coverage Reporting
+
+**Status:** In Progress — November 30, 2026
+
+#### Repository Hooks
+- [x] Add lightweight Git hooks under `.githooks`.
+- [x] Commit the repository hook configuration.
+
+#### Coverage Report Automation
+- [x] Configure automated coverage-history archiving through GitHub Actions.
+- [x] Configure automated publication of backend and frontend coverage reports.
+- [x] Preserve downloadable coverage report release artifacts.
+- [x] Verify CI #433 passed.
+- [x] Verify Archive Coverage History #15 completed successfully.
+- [x] Verify Publish Coverage Reports #57 completed successfully.
+- [x] Verify a subsequent main-branch CI run produced a published coverage release.
+- [x] Verify the published release contains backend and frontend HTML coverage reports.
+- [x] Verify the later Archive Coverage History #18 and Publish Coverage Reports #61 workflows completed successfully.
+
+**Recorded coverage release:**
+- Source branch: `main`
+- Source commit: `005ccd4`
+- CI run: `46378462029`
+- Release asset: `coverage-reports-run-46378462029-attempt-1.zip`
+
+**Remaining presentation work:** README links to the Live Demo and Coverage Report remain tracked under Section 2.1 and are not considered complete here.
+
+
+### 5.23 Legacy Database Reset Workflow Consistency
+
+**Status:** Completed — November 30, 2026
+
+**Commit:** `82eb801b23aaee01cd44385ddfdbd3cb9e3d54a3`
+
+**Implementation branch:** `fix/legacy-database-reset-consistency`
+
+- [x] Drop `idempotency_requests` and `booking_holds` in reverse dependency order.
+- [x] Standardize psql `\ir` include paths using single quotes.
+- [x] Wrap the successful booking deletion constraint test in a transaction and roll it back to preserve seed data.
+- [x] Verify the complete reset and setup workflow against a disposable local PostgreSQL database.
+- [x] Verify all six expected tables are created.
+- [x] Verify all three booking-hold indexes are created.
+- [x] Verify both seeded bookings survive the constraint tests.
+- [x] Confirm the successful deletion test preserves booking ID 1.
+- [x] Pass `git diff --check`.
+- [x] Pass CI #433.
+- [x] Merge the fix into `main`.
+- [x] Synchronize `feature/public-demo` with the updated `main` branch.
+- [x] Verify the synchronized feature branch passes CI #436.
+
+**Scope:** Legacy database reset and setup scripts, psql include syntax, and preservation of seeded data during constraint testing. No production database reset or modification was performed.
+
 
 ## 6. Technical Decisions and Constraints
 
