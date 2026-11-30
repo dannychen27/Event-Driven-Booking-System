@@ -92,5 +92,6 @@ jobs:
           path: |
             4. backend/coverage/
             3. frontend/coverage/
+            coverage-test-results/
           if-no-files-found: warn
           retention-days: 14
