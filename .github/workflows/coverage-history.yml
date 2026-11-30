@@ -6,17 +6,6 @@ on:
       - CI
     types:
       - completed
-    branches:
-      - main
-      - 'feat/**'
-      - 'feature/**'
-      - 'ci/**'
-      - 'chore/**'
-      - 'docs/**'
-      - 'fix/**'
-      - 'task-*'
-      - 'test/**'
-      - 'week-*'
 
 jobs:
   archive:
@@ -94,6 +83,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
+          git restore --worktree -- site/coverage-info.json
           saved=false
 
           for attempt in 1 2 3 4 5; do
