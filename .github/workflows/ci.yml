@@ -139,10 +139,8 @@ jobs:
           cp site/index.html site/404.html
 
           # Restore test results expected by the metadata generator.
-          cp coverage-test-results/backend-test-results.json \\
-            "$RUNNER_TEMP/backend-test-results.json"
-          cp coverage-test-results/frontend-test-results.json \\
-            "$RUNNER_TEMP/frontend-test-results.json"
+          cp coverage-test-results/backend-test-results.json "$RUNNER_TEMP/backend-test-results.json"
+          cp coverage-test-results/frontend-test-results.json "$RUNNER_TEMP/frontend-test-results.json"
 
           # Generate metadata for this exact branch and commit.
           node scripts/generate-coverage-metadata.cjs
