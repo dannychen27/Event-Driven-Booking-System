@@ -130,15 +130,21 @@ function createCoverageMetadata() {
     return `${count}/${total} (${getRate(count, total)}%)`;
   }
 
+  // workflow_run executes in the publishing workflow's context.
+  // Prefer the original CI run's SHA and branch when they are supplied.
   const commit =
-      process.env.GITHUB_SHA || getGitValue(["rev-parse", "HEAD"]) || "local";
+      process.env.COVERAGE_SOURCE_SHA ||
+      process.env.GITHUB_SHA ||
+      getGitValue(["rev-parse", "HEAD"]) ||
+      "local";
   const commitShort = commit === "local" ? "local" : commit.slice(0, 7);
   const branch =
+      process.env.COVERAGE_SOURCE_BRANCH ||
       process.env.GITHUB_REF_NAME ||
       getGitValue(["branch", "--show-current"]) ||
       "local";
 
-  return {
+  const metadata = {
     generatedAt: now.toISOString(),
     generatedAtDisplay: getTorontoTimestamp(now),
     commit,
@@ -189,6 +195,33 @@ function createCoverageMetadata() {
     frontendTestFailureRate: getRate(frontend.failed, frontend.total),
     totalTestsFailureRate: getRate(backend.failed + frontend.failed, backend.total + frontend.total),
   };
+
+  const sourceRunId = process.env.COVERAGE_SOURCE_RUN_ID;
+  const sourceRunAttempt = process.env.COVERAGE_SOURCE_RUN_ATTEMPT;
+  const sourceRunStartedAt = process.env.COVERAGE_SOURCE_RUN_STARTED_AT;
+
+  if (sourceRunId || sourceRunAttempt || sourceRunStartedAt) {
+    if (
+      !/^\d+$/.test(sourceRunId || "") ||
+      !/^\d+$/.test(sourceRunAttempt || "") ||
+      !sourceRunStartedAt ||
+      Number(sourceRunAttempt) < 1
+    ) {
+      throw new Error("Incomplete or invalid source CI run metadata");
+    }
+
+    const startedAt = new Date(sourceRunStartedAt);
+
+    if (Number.isNaN(startedAt.getTime())) {
+      throw new Error("Invalid source CI run start timestamp");
+    }
+
+    metadata.sourceRunId = sourceRunId;
+    metadata.sourceRunAttempt = Number(sourceRunAttempt);
+    metadata.sourceRunStartedAt = startedAt.toISOString();
+  }
+
+  return metadata;
 }
 
 function writeCoverageMetadata(metadata) {
@@ -205,9 +238,38 @@ function writeCoverageMetadata(metadata) {
   console.log(JSON.stringify(metadata, null, 2));
 }
 
+function writeCoverageHistoryRecord(metadata) {
+  if (!metadata.sourceRunId) {
+    console.log("No source CI run ID supplied; skipping history record.");
+    return;
+  }
+
+  const outputPath = process.env.COVERAGE_HISTORY_OUTPUT;
+
+  if (!outputPath) {
+    throw new Error(
+        "COVERAGE_HISTORY_OUTPUT is required for CI history records"
+    );
+  }
+
+  const record = {
+    schemaVersion: 1,
+    runId: metadata.sourceRunId,
+    runAttempt: metadata.sourceRunAttempt,
+    runStartedAt: metadata.sourceRunStartedAt,
+    ...metadata,
+  };
+
+  fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+  fs.writeFileSync(outputPath, JSON.stringify(record, null, 2) + "\n");
+
+  console.log(`Coverage history record written to ${outputPath}`);
+}
+
 function main() {
   const metadata = createCoverageMetadata();
   writeCoverageMetadata(metadata);
+  writeCoverageHistoryRecord(metadata);
 }
 
 main();
