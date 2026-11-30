@@ -30,7 +30,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  build:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (
@@ -38,9 +38,6 @@ jobs:
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push'
       )
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -207,8 +204,5 @@ jobs:
 
     steps:
       - name: Deploy to GitHub Pages
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
         id: deployment
         uses: actions/deploy-pages@v4
