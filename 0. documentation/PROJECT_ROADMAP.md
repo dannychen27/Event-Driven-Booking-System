@@ -72,6 +72,21 @@ Requirements:
 - Ensure badge links point to the correct workflows.
 - Keep the README badges synchronized with actual CI configuration.
 
+### Public Demo and Coverage Report Presentation
+
+Status: Not started.
+
+Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
+
+- [ ] Keep the Render-hosted booking application as the primary **Live Demo** destination.
+- [ ] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
+- [ ] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
+- [ ] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
+- [ ] Ensure the two destinations have distinct, descriptive public URLs.
+- [ ] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
+- [ ] Verify successful CI runs automatically publish updated coverage reports.
+- [ ] Verify coverage report publishing does not affect the live booking application.
+
 ### AI Search Observability
 
 Origin: Feedback from a friend during adversarial testing of the Gemini-powered event search feature.
