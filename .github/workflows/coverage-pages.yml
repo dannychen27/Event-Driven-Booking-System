@@ -133,8 +133,10 @@ jobs:
         if: github.event_name == 'workflow_dispatch'
         run: npm ci --prefix "4. backend"
 
-      - name: Install frontend dependencies for manual publishing
-        if: github.event_name == 'workflow_dispatch'
+      - name: Install frontend dependencies
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.freshness.outputs.is_latest == 'true'
         run: npm ci --prefix "3. frontend"
 
       - name: Generate backend coverage for manual publishing
@@ -159,12 +161,30 @@ jobs:
           COVERAGE_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           COVERAGE_SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
         run: |
-          mkdir -p site/backend site/frontend
+          mkdir -p site/coverage/backend site/coverage/frontend
 
-          cp -R "4. backend/coverage/lcov-report/." site/backend/
-          cp -R "3. frontend/coverage/lcov-report/." site/frontend/
+          cp site/index.html site/coverage/index.html
+          cp site/styles.css site/coverage/styles.css
+          cp site/coverage.js site/coverage/coverage.js
+
+          cp -R "4. backend/coverage/lcov-report/." site/coverage/backend/
+          cp -R "3. frontend/coverage/lcov-report/." site/coverage/frontend/
 
           node scripts/generate-coverage-metadata.cjs
+
+          cp site/coverage-info.json site/coverage/coverage-info.json
+
+      - name: Build booking application for GitHub Pages
+        if: >-
+          github.event_name == 'workflow_dispatch' ||
+          steps.freshness.outputs.is_latest == 'true'
+        env:
+          GITHUB_PAGES: "true"
+          VITE_API_BASE_URL: https://event-booking-backend-ecxz.onrender.com
+        run: |
+          npm run build --prefix "3. frontend"
+          cp -R "3. frontend/dist/." site/
+          cp site/index.html site/404.html
 
       - name: Configure GitHub Pages
         if: >-
