@@ -86,12 +86,13 @@ jobs:
           git restore --worktree -- site/coverage-info.json
           saved=false
 
-          for attempt in 1 2 3 4 5; do
+          max_attempts=10
+
+          for attempt in $(seq 1 "$max_attempts"); do
             branch="history-work-$attempt"
 
             git fetch origin \
-              refs/heads/coverage-history:refs/remotes/origin/coverage-history \
-              2>/dev/null || true
+              refs/heads/coverage-history:refs/remotes/origin/coverage-history
 
             if git show-ref --verify --quiet refs/remotes/origin/coverage-history; then
               git switch -C "$branch" origin/coverage-history
@@ -124,14 +125,26 @@ jobs:
             git add "$path"
             git commit -m "Archive coverage run $RUN_ID attempt $RUN_ATTEMPT"
 
-            if git push origin "HEAD:refs/heads/coverage-history"; then
+            if push_output=$(git push origin "HEAD:refs/heads/coverage-history" 2>&1); then
+              echo "$push_output"
               echo "Metrics record archived."
               saved=true
               break
+            else
+              push_status=$?
+              echo "$push_output"
+              echo "Push attempt $attempt failed with exit code $push_status."
             fi
 
-            echo "Push attempt $attempt failed; retrying."
-            sleep "$attempt"
+            if [[ "$attempt" -lt "$max_attempts" ]]; then
+              delay=$((2 ** (attempt - 1)))
+              if [[ "$delay" -gt 30 ]]; then
+                delay=30
+              fi
+
+              echo "Refreshing history and retrying in $delay seconds."
+              sleep "$delay"
+            fi
           done
 
           if [[ "$saved" != "true" ]]; then
