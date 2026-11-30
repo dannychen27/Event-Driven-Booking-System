@@ -19,18 +19,12 @@ on:
       - 'week-*'
   workflow_dispatch:
 
-permissions:
-  actions: read
-  contents: read
-  pages: write
-  id-token: write
-
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
+  build:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (
@@ -38,10 +32,14 @@ jobs:
         github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.event == 'push'
       )
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+      pages: write
+
+    outputs:
+      is_latest: ${{ steps.freshness.outputs.is_latest }}
 
     steps:
       - name: Check out trusted default-branch code
@@ -182,9 +180,23 @@ jobs:
         with:
           path: site
 
+  deploy:
+    needs: build
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (
+        github.event_name == 'workflow_run' &&
+        needs.build.outputs.is_latest == 'true'
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
       - name: Deploy to GitHub Pages
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
         id: deployment
         uses: actions/deploy-pages@v4

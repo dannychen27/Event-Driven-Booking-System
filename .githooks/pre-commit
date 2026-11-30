@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+staged_files="$(mktemp)"
+backend_files="$(mktemp)"
+frontend_files="$(mktemp)"
+
+cleanup() {
+  rm -f "$staged_files" "$backend_files" "$frontend_files"
+}
+trap cleanup EXIT
+
+git diff --cached --name-only --diff-filter=ACMR -z > "$staged_files"
+
+if [[ ! -s "$staged_files" ]]; then
+  echo "No staged files to lint."
+  exit 0
+fi
+
+while IFS= read -r -d '' file; do
+  case "$file" in
+    "4. backend/"*.ts)
+      printf '%s\0' "${file#4. backend/}" >> "$backend_files"
+      ;;
+    "3. frontend/"*.js | \
+    "3. frontend/"*.jsx | \
+    "3. frontend/"*.ts | \
+    "3. frontend/"*.tsx | \
+    "3. frontend/"*.mjs | \
+    "3. frontend/"*.cjs)
+      printf '%s\0' "${file#3. frontend/}" >> "$frontend_files"
+      ;;
+  esac
+done < "$staged_files"
+
+if [[ -s "$backend_files" ]]; then
+  echo
+  echo "========== Staged backend files =========="
+  (
+    cd "$ROOT/4. backend"
+    xargs -0 ./node_modules/.bin/eslint --no-fix < "$backend_files"
+  )
+else
+  echo "No staged backend files requiring ESLint."
+fi
+
+if [[ -s "$frontend_files" ]]; then
+  echo
+  echo "========== Staged frontend files =========="
+  (
+    cd "$ROOT/3. frontend"
+    xargs -0 ./node_modules/.bin/eslint --no-fix < "$frontend_files"
+  )
+else
+  echo "No staged frontend files requiring ESLint."
+fi
+
+echo
+echo "PASS: All staged-file lint checks passed."
