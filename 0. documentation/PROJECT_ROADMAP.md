@@ -12,10 +12,10 @@ Focus on completing the user-facing experience and preparing a convincing, relia
 
 ### 1.2 Next Milestones
 
-1. [ ] Complete meaningful EventCard, VenueCard, and BookingCard content and presentation.
-2. [ ] Verify showcase data and demonstrate the end-to-end booking workflow.
-3. [ ] Deploy the application and verify production readiness.
-4. [ ] Complete application-wide visual and functional QA across supported devices, themes, and page states.
+1. [x] Complete meaningful EventCard, VenueCard, and BookingCard content and presentation.
+2. [x] Verify showcase data and demonstrate the end-to-end booking workflow.
+3. [x] Deploy the application and verify production readiness.
+4. [x] Complete application-wide visual and functional QA across supported devices, themes, and page states.
 5. [ ] Finalize portfolio screenshots and README presentation.
 
 ---
@@ -64,7 +64,7 @@ Make the live booking application and its coverage reports independently discove
 - [x] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
 - [ ] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
 - [x] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
-- [x] Ensure the two destinations have distinct, descriptive public URLs.
+- [x] Ensure the Render demo, GitHub Pages application, and GitHub Pages coverage report have distinct, descriptive public URLs.
 - [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
 - [ ] Verify successful CI runs automatically publish updated coverage reports.
 - [ ] Verify coverage report publishing does not affect the live booking application.
@@ -192,6 +192,11 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] Build and deploy the React frontend.
 - [x] Configure the production backend URL.
+- [x] Configure GitHub Pages to publish the production frontend application at the site root.
+- [x] Preserve the coverage dashboard under the separate `/coverage/` path.
+- [x] Verify the GitHub Pages booking application is publicly accessible.
+- [x] Verify the deployed backend permits the GitHub Pages origin through CORS.
+- [x] Verify production GET and OPTIONS requests return the expected CORS headers.
 - [ ] Verify client-side routing and direct page refreshes.
 - [x] Verify HTTPS.
 - [ ] Ensure secrets and privileged configuration are never exposed to the frontend.
@@ -206,6 +211,8 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify a failed CI run prevents automatic deployment (`b81b1a8`).
 - [x] Confirm both deployed services run the expected commit (`35acccd`).
 - [x] Verify the recovery commit passes CI and automatically deploys to both Render services (`c55cf69`).
+- [x] Verify the GitHub Pages publishing workflow completes successfully.
+- [x] Verify the CORS fix deploys successfully through the existing Render deployment pipeline (`8f5bb08`).
 
 #### Production Verification
 
@@ -221,6 +228,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the production Events page displays event cards.
 - [x] Verify production keyword search finds `Coffee, Careers & Connections`.
 - [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
+- [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected GitHub Pages CORS origin.
 - [x] Verify the browser reports no CORS errors or uncaught exceptions.
 
 - [ ] Verify the production Venues and Booking History pages.
