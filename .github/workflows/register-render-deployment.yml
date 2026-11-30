@@ -1,0 +1,209 @@
+name: Register Render Production Deployment
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
+    branches:
+      - feature/public-demo
+
+permissions:
+  contents: read
+  deployments: write
+
+jobs:
+  register:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'feature/public-demo' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    env:
+      RENDER_API_KEY: ${{ secrets.RENDER_API_KEY }}
+      RENDER_SERVICE_ID: ${{ vars.RENDER_SERVICE_ID }}
+      TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+      RENDER_URL: https://event-driven-booking-system.onrender.com
+
+    steps:
+      - name: Validate deployment configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          test -n "$RENDER_API_KEY" || {
+            echo "RENDER_API_KEY secret is missing."
+            exit 1
+          }
+
+          test -n "$RENDER_SERVICE_ID" || {
+            echo "RENDER_SERVICE_ID repository variable is missing."
+            exit 1
+          }
+
+          [[ "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]] || {
+            echo "Invalid source commit SHA."
+            exit 1
+          }
+
+          echo "Source commit: $TARGET_SHA"
+          echo "Render service: $RENDER_SERVICE_ID"
+
+      - name: Wait for the matching Render deployment
+        id: render
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          max_attempts=60
+          deploy_id=""
+
+          for attempt in $(seq 1 "$max_attempts"); do
+            echo "Checking Render deployment ($attempt/$max_attempts)..."
+
+            response=$(curl --fail-with-body --silent --show-error \
+              --url "https://api.render.com/v1/services/${RENDER_SERVICE_ID}/deploys?limit=100" \
+              --header "Accept: application/json" \
+              --header "Authorization: Bearer ${RENDER_API_KEY}")
+
+            matching_deploy=$(jq -c --arg sha "$TARGET_SHA" '
+              (
+                if type == "array" then .
+                else (.data // [])
+                end
+              )
+              | [
+                  .[]
+                  | (.deploy // .)
+                  | select((.commit.id // .commitId // "") == $sha)
+                ]
+              | first // empty
+            ' <<< "$response")
+
+            if [[ -n "$matching_deploy" ]]; then
+              status=$(jq -r '.status // empty' <<< "$matching_deploy")
+              deploy_id=$(jq -r '.id // empty' <<< "$matching_deploy")
+
+              echo "Matching deployment: $deploy_id"
+              echo "Render status: $status"
+
+              if [[ "$status" == "live" ]]; then
+                echo "deploy_id=$deploy_id" >> "$GITHUB_OUTPUT"
+                echo "PASS: Exact source commit is live on Render."
+                exit 0
+              fi
+
+              case "$status" in
+                build_failed|update_failed|pre_deploy_failed|canceled|deactivated)
+                  echo "FAIL: Render deployment reached terminal status: $status"
+                  exit 1
+                  ;;
+              esac
+            else
+              echo "No deployment found yet for $TARGET_SHA."
+            fi
+
+            if [[ "$attempt" -lt "$max_attempts" ]]; then
+              sleep 30
+            fi
+          done
+
+          echo "FAIL: Matching Render deployment did not become live within 30 minutes."
+          exit 1
+
+      - name: Verify public application responds
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          curl --fail --silent --show-error --location \
+            --retry 6 \
+            --retry-all-errors \
+            --retry-delay 5 \
+            --max-time 30 \
+            "$RENDER_URL" \
+            --output /dev/null
+
+          echo "PASS: Render application returned a successful HTTP response."
+
+      - name: Create GitHub deployment record
+        id: deployment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          deployment_payload=$(jq -n \
+            --arg ref "$TARGET_SHA" \
+            '{
+              ref: $ref,
+              task: "deploy",
+              auto_merge: false,
+              required_contexts: [],
+              environment: "render-production",
+              description: "Render frontend deployment verified live",
+              transient_environment: false,
+              production_environment: true
+            }')
+
+          response=$(curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.github.com/repos/${GITHUB_REPOSITORY}/deployments" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2026-03-10" \
+            --header "Content-Type: application/json" \
+            --data "$deployment_payload")
+
+          deployment_id=$(jq -er '.id' <<< "$response")
+          deployment_sha=$(jq -er '.sha' <<< "$response")
+          deployment_environment=$(jq -er '.environment' <<< "$response")
+
+          [[ "$deployment_sha" == "$TARGET_SHA" ]] || {
+            echo "FAIL: GitHub deployment SHA does not match Render source SHA."
+            exit 1
+          }
+
+          [[ "$deployment_environment" == "render-production" ]] || {
+            echo "FAIL: Unexpected GitHub deployment environment."
+            exit 1
+          }
+
+          echo "deployment_id=$deployment_id" >> "$GITHUB_OUTPUT"
+          echo "Created GitHub deployment: $deployment_id"
+
+      - name: Mark GitHub deployment successful
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEPLOYMENT_ID: ${{ steps.deployment.outputs.deployment_id }}
+        run: |
+          set -euo pipefail
+
+          status_payload=$(jq -n \
+            --arg url "$RENDER_URL" \
+            '{
+              state: "success",
+              environment: "render-production",
+              environment_url: $url,
+              description: "Verified live on Render.",
+              auto_inactive: false
+            }')
+
+          curl --fail-with-body --silent --show-error \
+            --request POST \
+            --url "https://api.github.com/repos/${GITHUB_REPOSITORY}/deployments/${DEPLOYMENT_ID}/statuses" \
+            --header "Accept: application/vnd.github+json" \
+            --header "Authorization: Bearer ${GH_TOKEN}" \
+            --header "X-GitHub-Api-Version: 2026-03-10" \
+            --header "Content-Type: application/json" \
+            --data "$status_payload"
+
+          echo "PASS: GitHub deployment registered as successful."
+          echo "Live application: $RENDER_URL"
