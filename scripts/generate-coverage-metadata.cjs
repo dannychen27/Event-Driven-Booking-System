@@ -3,7 +3,7 @@ const path = require("node:path");
 const { execFileSync } = require("node:child_process");
 
 const ROOT_DIR = path.resolve(__dirname, "..");
-const SITE_DIR = path.join(ROOT_DIR, "site");
+const SITE_DIR = path.join(ROOT_DIR, "site", "coverage");
 
 const COVERAGE_SUMMARIES = {
   backend: path.join(

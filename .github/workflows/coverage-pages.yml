@@ -124,6 +124,18 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: .
 
+      - name: Download frontend build from successful CI run
+        if: >-
+          github.event_name == 'workflow_run' &&
+          steps.freshness.outputs.is_latest == 'true'
+        uses: actions/download-artifact@v4
+        with:
+          name: frontend-build-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: frontend-build
+
       - name: Restore test result files
         if: >-
           github.event_name == 'workflow_run' &&
@@ -142,6 +154,12 @@ jobs:
       - name: Install frontend dependencies for manual publishing
         if: github.event_name == 'workflow_dispatch'
         run: npm ci --prefix "3. frontend"
+
+      - name: Build frontend for manual publishing
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VITE_BASE_PATH: /Event-Driven-Booking-System/
+        run: npm run build --prefix "3. frontend"
 
       - name: Generate backend coverage for manual publishing
         if: github.event_name == 'workflow_dispatch'
@@ -165,10 +183,28 @@ jobs:
           COVERAGE_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
           COVERAGE_SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
         run: |
-          mkdir -p site/backend site/frontend
+          mkdir -p site/coverage/backend site/coverage/frontend
 
-          cp -R "4. backend/coverage/lcov-report/." site/backend/
-          cp -R "3. frontend/coverage/lcov-report/." site/frontend/
+          # Preserve the existing coverage dashboard.
+          cp site/index.html site/coverage/index.html
+          cp site/coverage.js site/coverage/coverage.js
+          cp site/styles.css site/coverage/styles.css
+
+          # Place both coverage reports beneath /coverage/.
+          cp -R "4. backend/coverage/lcov-report/." site/coverage/backend/
+          cp -R "3. frontend/coverage/lcov-report/." site/coverage/frontend/
+
+          # Stage the local frontend build for manual publishing.
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            mkdir -p frontend-build
+            cp -R "3. frontend/dist/." frontend-build/
+          fi
+
+          # Publish the frontend build from the exact successful CI run.
+          cp -R frontend-build/. site/
+
+          # GitHub Pages serves this fallback for client-side routes.
+          cp site/index.html site/404.html
 
           node scripts/generate-coverage-metadata.cjs
 

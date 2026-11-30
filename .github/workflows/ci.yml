@@ -74,6 +74,8 @@ jobs:
         run: npm run build --prefix "4. backend"
 
       - name: Build frontend
+        env:
+          VITE_BASE_PATH: /Event-Driven-Booking-System/
         run: npm run build --prefix "3. frontend"
 
       - name: Run browser layout tests
@@ -115,5 +117,14 @@ jobs:
             4. backend/coverage/
             3. frontend/coverage/
             coverage-test-results/
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload frontend build
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-build-${{ github.run_id }}-${{ github.run_attempt }}
+          path: 3. frontend/dist/
           if-no-files-found: error
           retention-days: 14

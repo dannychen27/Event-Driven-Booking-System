@@ -9,6 +9,7 @@ export default defineConfig(({ mode }) => {
   validateProductionApiBaseUrl(env.VITE_API_BASE_URL, mode);
 
   return {
+    base: env.VITE_BASE_PATH || '/',
     plugins: [react()],
   };
 });
