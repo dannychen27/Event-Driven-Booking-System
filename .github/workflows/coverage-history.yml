@@ -6,17 +6,6 @@ on:
       - CI
     types:
       - completed
-    branches:
-      - main
-      - 'feat/**'
-      - 'feature/**'
-      - 'ci/**'
-      - 'chore/**'
-      - 'docs/**'
-      - 'fix/**'
-      - 'task-*'
-      - 'test/**'
-      - 'week-*'
 
 jobs:
   archive:
