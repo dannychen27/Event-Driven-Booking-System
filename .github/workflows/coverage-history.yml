@@ -1,0 +1,181 @@
+name: Archive Coverage History
+
+on:
+  workflow_run:
+    workflows:
+      - CI
+    types:
+      - completed
+
+jobs:
+  archive:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+
+    steps:
+      - name: Check out trusted default-branch code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Download coverage artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: coverage-reports-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          repository: ${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: .
+
+      - name: Restore test results
+        run: |
+          cp coverage-test-results/backend-test-results.json \
+            "$RUNNER_TEMP/backend-test-results.json"
+          cp coverage-test-results/frontend-test-results.json \
+            "$RUNNER_TEMP/frontend-test-results.json"
+
+      - name: Generate history record
+        env:
+          COVERAGE_SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          COVERAGE_SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          COVERAGE_SOURCE_RUN_ID: ${{ github.event.workflow_run.id }}
+          COVERAGE_SOURCE_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          COVERAGE_SOURCE_RUN_STARTED_AT: ${{ github.event.workflow_run.run_started_at }}
+          COVERAGE_HISTORY_OUTPUT: ${{ runner.temp }}/coverage-history-record.json
+        run: |
+          mkdir -p site
+          node scripts/generate-coverage-metadata.cjs
+          test -s "$COVERAGE_HISTORY_OUTPUT"
+
+      - name: Build HTML report archive
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          name="coverage-reports-run-${RUN_ID}-attempt-${RUN_ATTEMPT}"
+          mkdir -p "$RUNNER_TEMP/$name/backend"
+          mkdir -p "$RUNNER_TEMP/$name/frontend"
+
+          test -f "4. backend/coverage/lcov-report/index.html"
+          test -f "3. frontend/coverage/lcov-report/index.html"
+
+          cp -R "4. backend/coverage/lcov-report/." \
+            "$RUNNER_TEMP/$name/backend/"
+          cp -R "3. frontend/coverage/lcov-report/." \
+            "$RUNNER_TEMP/$name/frontend/"
+
+          cd "$RUNNER_TEMP"
+          zip -qr "$name.zip" "$name"
+
+      - name: Save permanent metrics record
+        env:
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git restore --worktree -- site/coverage-info.json
+          saved=false
+
+          max_attempts=10
+
+          for attempt in $(seq 1 "$max_attempts"); do
+            branch="history-work-$attempt"
+
+            git fetch origin \
+              refs/heads/coverage-history:refs/remotes/origin/coverage-history
+
+            if git show-ref --verify --quiet refs/remotes/origin/coverage-history; then
+              git switch -C "$branch" origin/coverage-history
+            else
+              git switch --orphan "$branch"
+              git rm -rf . >/dev/null 2>&1 || true
+            fi
+
+            mkdir -p records
+            path="records/${RUN_ID}-attempt-${RUN_ATTEMPT}.json"
+
+            if [[ -f "$path" ]]; then
+              existing_run_id=$(jq -r '.runId // empty' "$path")
+              existing_attempt=$(jq -r '.runAttempt // empty' "$path")
+              existing_sha=$(jq -r '.commit // empty' "$path")
+
+              if [[ "$existing_run_id" == "$RUN_ID" &&
+                    "$existing_attempt" == "$RUN_ATTEMPT" &&
+                    "$existing_sha" == "$SOURCE_SHA" ]]; then
+                echo "This CI run attempt is already archived."
+                saved=true
+                break
+              fi
+
+              echo "Conflicting history record: $path"
+              exit 1
+            fi
+
+            cp "$RUNNER_TEMP/coverage-history-record.json" "$path"
+            git add "$path"
+            git commit -m "Archive coverage run $RUN_ID attempt $RUN_ATTEMPT"
+
+            if push_output=$(git push origin "HEAD:refs/heads/coverage-history" 2>&1); then
+              echo "$push_output"
+              echo "Metrics record archived."
+              saved=true
+              break
+            else
+              push_status=$?
+              echo "$push_output"
+              echo "Push attempt $attempt failed with exit code $push_status."
+            fi
+
+            if [[ "$attempt" -lt "$max_attempts" ]]; then
+              delay=$((2 ** (attempt - 1)))
+              if [[ "$delay" -gt 30 ]]; then
+                delay=30
+              fi
+
+              echo "Refreshing history and retrying in $delay seconds."
+              sleep "$delay"
+            fi
+          done
+
+          if [[ "$saved" != "true" ]]; then
+            echo "Metrics archival failed after five attempts."
+            exit 1
+          fi
+
+      - name: Publish permanent GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          SOURCE_SHA: ${{ github.event.workflow_run.head_sha }}
+          SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch }}
+        run: |
+          set -euo pipefail
+          name="coverage-reports-run-${RUN_ID}-attempt-${RUN_ATTEMPT}"
+          tag="coverage-run-${RUN_ID}-attempt-${RUN_ATTEMPT}"
+          archive="$RUNNER_TEMP/$name.zip"
+
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$archive" --clobber
+          else
+            gh release create "$tag" "$archive" \
+              --title "Coverage reports: run $RUN_ID (attempt $RUN_ATTEMPT)" \
+              --notes "Source branch: $SOURCE_BRANCH
+          Source commit: $SOURCE_SHA
+          CI run: $RUN_ID
+          Attempt: $RUN_ATTEMPT
+
+          Contains complete backend and frontend HTML coverage reports."
+          fi
+
+          gh release view "$tag"

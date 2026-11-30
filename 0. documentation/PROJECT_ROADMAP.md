@@ -52,8 +52,24 @@ Functional regression coverage includes Events and Venues filtering, synchronize
 display preferences, My Bookings filters and cancellation, and loading, empty, error, retry, and 
 no-results states.
 
-The reusable Active Filter Summary is implemented and verified across Events and Venues, including 
-individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
+The reusable Active Filter Summary is implemented and verified across Events and Venues, including individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
+
+### Public Demo and Coverage Report Presentation
+
+Status: Not started.
+
+Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
+
+- [ ] Keep the Render-hosted booking application as the primary **Live Demo** destination.
+- [ ] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
+- [ ] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
+- [ ] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
+- [ ] Ensure the two destinations have distinct, descriptive public URLs.
+- [ ] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
+- [ ] Verify successful CI runs automatically publish updated coverage reports.
+- [ ] Verify coverage report publishing does not affect the live booking application.
+
+### AI Search Observability
 
 The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
 
@@ -1541,4 +1557,4 @@ Notes:
 
 ---
 
-**Last Updated:** November 29, 2026
+**Last Updated:** November 30, 2026
