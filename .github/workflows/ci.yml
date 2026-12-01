@@ -66,6 +66,9 @@ jobs:
       - name: Install frontend dependencies
         run: npm ci --prefix "3. frontend"
 
+      - name: Audit dependency vulnerabilities
+        run: npm run audit:all
+
       - name: Install Playwright Chromium
         working-directory: 3. frontend
         run: ./node_modules/.bin/playwright install --with-deps chromium
