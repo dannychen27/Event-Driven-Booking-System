@@ -6,6 +6,12 @@ import {
     E2E_FULL_EVENT_FIXTURE,
     E2E_TEST_EVENT_FIXTURE,
 } from "./fixtures/events/eventFixtures";
+import {
+    expectExactKeys,
+    PUBLIC_EVENT_AVAILABILITY_RESPONSE_KEYS,
+    PUBLIC_EVENT_DETAIL_RESPONSE_KEYS,
+    PUBLIC_EVENT_RESPONSE_KEYS,
+} from "./helpers/responseShapeAssertions";
 
 describe("Event browsing (E2E)", () => {
     let app: INestApplication;
@@ -31,6 +37,10 @@ describe("Event browsing (E2E)", () => {
             .expect(200);
 
         expect(response.body).toHaveLength(3);
+
+        for (const event of response.body) {
+            expectExactKeys(event, PUBLIC_EVENT_RESPONSE_KEYS);
+        }
         expect(response.body).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
@@ -47,6 +57,8 @@ describe("Event browsing (E2E)", () => {
             .get(`/events/${E2E_TEST_EVENT_FIXTURE.id}`)
             .expect(200);
 
+        expectExactKeys(response.body, PUBLIC_EVENT_DETAIL_RESPONSE_KEYS);
+
         expect(response.body).toMatchObject({
             id: E2E_TEST_EVENT_FIXTURE.id,
             name: E2E_TEST_EVENT_FIXTURE.name,
@@ -62,6 +74,8 @@ describe("Event browsing (E2E)", () => {
         const response = await request(app.getHttpServer())
             .get(`/events/${E2E_FULL_EVENT_FIXTURE.id}/availability`)
             .expect(200);
+
+        expectExactKeys(response.body, PUBLIC_EVENT_AVAILABILITY_RESPONSE_KEYS);
 
         expect(response.body).toMatchObject({
             capacity: E2E_FULL_EVENT_FIXTURE.capacity,

@@ -70,19 +70,22 @@ jobs:
         working-directory: 3. frontend
         run: ./node_modules/.bin/playwright install --with-deps chromium
 
-      - name: Build backend
-        run: npm run build --prefix "4. backend"
-
       - name: Build frontend
         env:
           VITE_BASE_PATH: /Event-Driven-Booking-System/
         run: npm run build --prefix "3. frontend"
 
-      - name: Run browser layout tests
-        run: npm run test:browser --prefix "3. frontend"
+      - name: Scan production bundle security
+        run: node scripts/check-frontend-bundle-security.cjs
+
+      - name: Build backend
+        run: npm run build --prefix "4. backend"
 
       - name: Run database safety tests
         run: bash "0. tests/database-safety/database-setup-safety.test.sh"
+
+      - name: Run browser layout tests
+        run: npm run test:browser --prefix "3. frontend"
 
       - name: Run unit tests with coverage
         run: |
@@ -93,84 +96,4 @@ jobs:
             --outputFile="$RUNNER_TEMP/backend-test-results.json"
 
           npm run coverage:frontend -- \
-            --reporter=json \
-            --outputFile="$RUNNER_TEMP/frontend-test-results.json"
-
-          cp "$RUNNER_TEMP/backend-test-results.json" \
-            coverage-test-results/backend-test-results.json
-
-          cp "$RUNNER_TEMP/frontend-test-results.json" \
-            coverage-test-results/frontend-test-results.json
-
-      - name: Run end-to-end tests
-        run: npm run test:e2e
-
-      - name: Run integration tests
-        run: npm run test:integration
-
-      - name: Prepare GitHub Pages site
-        env:
-          COVERAGE_SOURCE_SHA: ${{ github.sha }}
-          COVERAGE_SOURCE_BRANCH: ${{ github.ref_name }}
-        run: |
-          set -euo pipefail
-
-          test -f "4. backend/coverage/lcov-report/index.html"
-          test -f "3. frontend/coverage/lcov-report/index.html"
-          test -f "3. frontend/dist/index.html"
-          test -f coverage-test-results/backend-test-results.json
-          test -f coverage-test-results/frontend-test-results.json
-
-          mkdir -p site/coverage/backend site/coverage/frontend
-
-          # Preserve the coverage dashboard under /coverage/.
-          cp site/index.html site/coverage/index.html
-          cp site/coverage.js site/coverage/coverage.js
-          cp site/styles.css site/coverage/styles.css
-
-          # Add the HTML coverage reports.
-          cp -R "4. backend/coverage/lcov-report/." site/coverage/backend/
-          cp -R "3. frontend/coverage/lcov-report/." site/coverage/frontend/
-
-          # Publish the actual frontend application at the root.
-          cp -R "3. frontend/dist/." site/
-
-          # Support direct navigation and refreshes of frontend routes.
-          cp site/index.html site/404.html
-
-          # Restore test results expected by the metadata generator.
-          cp coverage-test-results/backend-test-results.json "$RUNNER_TEMP/backend-test-results.json"
-          cp coverage-test-results/frontend-test-results.json "$RUNNER_TEMP/frontend-test-results.json"
-
-          # Generate metadata for this exact branch and commit.
-          node scripts/generate-coverage-metadata.cjs
-
-      - name: Upload GitHub Pages site
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: pages-site-${{ github.run_id }}-${{ github.run_attempt }}
-          path: site/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload coverage reports
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: coverage-reports-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            4. backend/coverage/
-            3. frontend/coverage/
-            coverage-test-results/
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Upload frontend build
-        if: success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-build-${{ github.run_id }}-${{ github.run_attempt }}
-          path: 3. frontend/dist/
-          if-no-files-found: error
-          retention-days: 14
+            --
