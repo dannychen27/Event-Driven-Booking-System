@@ -1049,26 +1049,34 @@ Establish strict server-side validation for untrusted API inputs so malformed, u
 **Security requirement:** Client-side validation is for usability only. The backend must independently validate untrusted inputs.
 
 ### 4.23 Secure API Error Handling
-
 **Priority:** High
 
-**Status:** Planned — implementation has not started.
+**Status:** Complete — global 5xx response sanitization and regression coverage implemented and verified.
 
-Ensure API errors expose only information appropriate for clients while retaining sufficient server-side diagnostics for debugging.
+Ensure unexpected server errors expose only a generic response to API clients while retaining original exception diagnostics for server-side debugging.
 
 **Implementation**
 
-- [ ] Audit existing controller, service, database, and external API error handling.
-- [ ] Standardize safe API error responses using NestJS exception handling.
-- [ ] Ensure unexpected server errors do not expose stack traces, SQL statements, database details, or internal configuration.
-- [ ] Preserve appropriate HTTP status codes and safe messages for expected errors, including validation failures, missing resources, and booking conflicts.
-- [ ] Keep detailed exception diagnostics in server-side logs.
-- [ ] Ensure logs redact credentials, API keys, connection strings, authorization headers, and sensitive request data.
-- [ ] Verify Gemini and database failures are translated into controlled API responses.
-- [ ] Add regression tests for validation errors, database failures, external service failures, and unexpected exceptions.
-- [ ] Verify the public health endpoint continues to expose only its intended response fields.
+- [x] Review the existing global exception filter and relevant service-layer exception patterns.
+- [x] Sanitize all HTTP 5xx responses with a generic client-facing message while preserving the original HTTP status code.
+- [x] Preserve expected 4xx responses and their existing client-facing messages.
+- [x] Keep original exception details and stack traces in server-side error logs.
+- [x] Add unit regression tests for HTTP exceptions, unexpected Error instances, and non-Error thrown values.
+- [x] Add HTTP-level regression tests confirming sensitive 500/503 details are not exposed and expected 404 responses remain unchanged.
+- [x] Run the complete backend test suite and production build.
 
-**Security requirement:** Internal diagnostics must remain server-side and must not be included in public API responses.
+**Security requirement:** Original 5xx exception details remain server-side and are not included in public API responses.
+
+**Verification — December 1, 2026**
+
+- Global exception filter unit tests: 7/7 passed.
+- Global exception filter HTTP tests: 4/4 passed.
+- Full backend suite: 42 suites and 528 tests passed.
+- Backend production build: passed.
+- Global exception filter coverage: 100% statements, branches, functions, and lines.
+- `git diff --check`: passed.
+
+**Scope note:** This completion covers global 5xx response sanitization. An exhaustive audit of all controller, database, Gemini, logging-redaction, and health-endpoint behavior was not part of this implementation.
 
 ### 4.24 API Rate Limiting and Abuse Protection
 

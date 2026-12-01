@@ -33,6 +33,11 @@ export class GlobalExceptionFilter extends BaseExceptionFilter {
       });
     }
 
-    super.catch(exception, host);
+    const clientException =
+      statusCode >= 500
+        ? new HttpException('Internal server error', statusCode)
+        : exception;
+
+    super.catch(clientException, host);
   }
 }
