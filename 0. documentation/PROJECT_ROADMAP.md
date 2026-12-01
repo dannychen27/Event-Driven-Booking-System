@@ -39,17 +39,17 @@ Do not introduce additional features or redesign completed interfaces merely to 
 **Priority:** High
 
 **Status:** Complete — all 58 Section 2.1 acceptance criteria have been verified.
-The booking-history lifecycle is complete across all five My Bookings views, including cancellation, 
+The booking-history lifecycle is complete across all five My Bookings views, including cancellation,
 rebooking, and persistence after refresh.
 
-The full Events → booking → My Bookings → cancellation journey has been manually demonstrated, 
+The full Events → booking → My Bookings → cancellation journey has been manually demonstrated,
 including persisted booking state and event attendance updates.
 
-Responsive layouts, narrow-screen card usability, sticky controls, desktop filter layout, 
+Responsive layouts, narrow-screen card usability, sticky controls, desktop filter layout,
 and light/dark themes have been verified across Events, Venues, and My Bookings.
 
 Functional regression coverage includes Events and Venues filtering, synchronized 12-hour/24-hour
-display preferences, My Bookings filters and cancellation, and loading, empty, error, retry, and 
+display preferences, My Bookings filters and cancellation, and loading, empty, error, retry, and
 no-results states.
 
 The reusable Active Filter Summary is implemented and verified across Events and Venues, including individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
@@ -234,7 +234,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the production Venues and Booking History pages.
 - [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
 - [ ] Verify Gemini-powered natural-language search in production.
-- [ ] Verify booking creation, cancellation, and history.
+- [x] Verify booking creation, cancellation, and history.
 - [ ] Verify deployed backend validation behavior.
 - [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
 - [ ] Verify loading, empty, and error states.
@@ -259,7 +259,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] The frontend and backend are publicly accessible.
 - [ ] The deployed application uses the intended production database and showcase data.
-- [ ] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
+- [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
 - [x] Production configuration and deployment instructions are documented.
 
 ### 2.3 Final Portfolio Presentation
@@ -1482,6 +1482,20 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 
 **Scope:** Legacy database reset and setup scripts, psql include syntax, and preservation of seeded data during constraint testing. No production database reset or modification was performed.
 
+### 5.24 Production Booking Lifecycle Verification
+
+**Status:** Completed — December 1, 2026
+
+#### Production Booking Lifecycle
+
+- [x] Manually verify production booking creation and cancellation.
+- [x] Confirm booking ID 35 successfully transitions from `confirmed` to `cancelled`.
+- [x] Confirm the cancellation timestamp is returned by the production API and remains available after refreshing booking history.
+- [x] Confirm event attendance returns to its original value after cancellation.
+- [x] Confirm existing showcase bookings remain unchanged.
+- [x] Verify production read requests (`GET /events`, `/venues`, and `/bookings`) return expected successful responses.
+- [x] Verify production booking creation and cancellation requests return expected responses.
+- [x] Confirm no unexpected application API failures or browser console/CORS errors during verification.
 
 ## 6. Technical Decisions and Constraints
 
@@ -1621,4 +1635,4 @@ Notes:
 
 ---
 
-**Last Updated:** November 30, 2026
+**Last Updated:** December 1, 2026
