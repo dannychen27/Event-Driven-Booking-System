@@ -994,8 +994,7 @@ Allow event creators to manage their own published events while preserving exist
 
 ### 4.21 Security Regression Coverage
 
-**Status:** Implementation Complete — CI Verification Pending.
-
+**Status:** Complete — locally and CI verified
 Add automated regression checks to prevent accidental exposure of private backend configuration and unintended API response fields.
 
 **API Response Shape Protection**
@@ -1018,8 +1017,8 @@ Add automated regression checks to prevent accidental exposure of private backen
 - [x] Verify the frontend security scanner locally.
 - [x] Verify the updated API response-shape E2E tests locally.
 - [x] Commit the security regression suite.
-- [ ] Push changes and verify the updated GitHub Actions workflow passes.
-- [ ] Verify CI artifact generation and uploads remain functional.
+- [x] Push changes and verify the updated GitHub Actions workflow passes.
+- [x] Verify CI artifact generation and uploads remain functional.
 
 ### 4.22 Strict API Input Validation
 
