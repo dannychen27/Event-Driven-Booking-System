@@ -1,3 +1,4 @@
+import { createAppValidationPipe } from './config/validation';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
 
@@ -10,6 +11,8 @@ async function bootstrap() {
   });
 
   app.useLogger(app.get(StructuredLogger));
+
+  app.useGlobalPipes(createAppValidationPipe());
   app.enableShutdownHooks();
 
   const frontendOrigin = resolveFrontendOrigin();

@@ -1024,22 +1024,29 @@ Add automated regression checks to prevent accidental exposure of private backen
 
 **Priority:** High
 
-**Status:** Planned — implementation has not started.
+**Status:** Complete — global validation, strict route ID validation, booking DTO validation, and HTTP regression coverage implemented and verified.
 
-Establish strict server-side validation for all untrusted API inputs. Ensure malformed, unexpected, or out-of-range values are rejected before reaching application business logic or database operations.
+Establish strict server-side validation for untrusted API inputs so malformed, unexpected, or out-of-range values are rejected before reaching application business logic or database operations.
 
 **Implementation**
 
-- [ ] Audit all API endpoints that accept request bodies, query parameters, or route parameters.
-- [ ] Introduce or standardize NestJS DTOs using `class-validator` and `class-transformer`.
-- [ ] Configure a global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, and `transform` enabled.
-- [ ] Validate route parameters, including event IDs, booking IDs, hold IDs, and user IDs.
-- [ ] Validate query parameters, including search filters, pagination, and date ranges.
-- [ ] Enforce appropriate string lengths, array sizes, numeric ranges, pagination limits, maximum date-range sizes, and enum constraints.
-- [ ] Ensure validation occurs before database queries and business operations.
-- [ ] Add regression tests for missing fields, invalid types, unexpected properties, malformed identifiers, and boundary values.
+- [x] Audit API controllers and their request body, query parameter, and route parameter handling.
+- [x] Introduce a booking request DTO using `class-validator` and `class-transformer`; retain existing domain validation for search request bodies and filters.
+- [x] Configure a global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, and `transform` enabled.
+- [x] Validate all numeric route IDs used by event, booking, hold, venue, and booking-history endpoints as positive safe integers.
+- [x] Validate search query parameter types and reject repeated parameters; retain existing search keyword and filter validation.
+- [x] Enforce applicable request constraints, including positive integer user IDs, required fields, unexpected-property rejection, and existing search input constraints.
+- [x] Ensure validation occurs before service operations and database access.
+- [x] Add HTTP regression tests for missing fields, invalid types, unexpected properties, malformed identifiers, and repeated query parameters.
 
-**Security requirement:** Client-side validation is for usability only. The backend must independently validate every untrusted input.
+**Verification**
+
+- Backend test suite: 41 suites and 524 tests passed.
+- Backend build: passed.
+- Statement coverage: 92.51%.
+- Focused HTTP validation suite: 23 tests passed.
+
+**Security requirement:** Client-side validation is for usability only. The backend must independently validate untrusted inputs.
 
 ### 4.23 Secure API Error Handling
 

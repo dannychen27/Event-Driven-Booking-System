@@ -8,6 +8,7 @@ import {
   Query,
 } from '@nestjs/common';
 import { EventsService } from './events.service';
+import { ParsePositiveIntPipe } from '../common/pipes/parse-positive-int.pipe';
 import { validateEventSearchKeyword } from '../helpers/search/event-search-validation.helpers';
 import { NaturalLanguageSearchService } from '../search/natural-language-search.service';
 
@@ -25,9 +26,17 @@ export class EventsController {
 
   @Get('search')
   searchEvents(
-    @Query('keyword') keyword?: string,
-    @Query('filters') filters?: string,
+    @Query('keyword') keyword?: unknown,
+    @Query('filters') filters?: unknown,
   ) {
+    if (keyword !== undefined && typeof keyword !== 'string') {
+      throw new BadRequestException('keyword must be a string');
+    }
+
+    if (filters !== undefined && typeof filters !== 'string') {
+      throw new BadRequestException('filters must be a JSON string');
+    }
+
     validateEventSearchKeyword(keyword);
 
     let parsedFilters: unknown;
@@ -52,12 +61,12 @@ export class EventsController {
   }
 
   @Get(':id/availability')
-  getAvailability(@Param('id') event_id: string) {
-    return this.eventsService.getAvailability(Number(event_id));
+  getAvailability(@Param('id', ParsePositiveIntPipe) event_id: number) {
+    return this.eventsService.getAvailability(event_id);
   }
 
   @Get(':id')
-  getEvent(@Param('id') event_id: string) {
-    return this.eventsService.getEvent(Number(event_id));
+  getEvent(@Param('id', ParsePositiveIntPipe) event_id: number) {
+    return this.eventsService.getEvent(event_id);
   }
 }
