@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46769504928",
+  "runId": "46769553481",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-01T23:24:48.000Z",
-  "generatedAt": "2026-12-01T23:28:58.675Z",
-  "generatedAtDisplay": "December 01, 2026 at 06:28:58 p.m.",
-  "commit": "9430df16b92eecc81bd51fc05d06bc26daf37997",
-  "commitShort": "9430df1",
-  "branch": "dependabot/npm_and_yarn/3.-frontend/vitest-5.1.2",
+  "runStartedAt": "2026-12-01T23:25:06.000Z",
+  "generatedAt": "2026-12-01T23:29:18.861Z",
+  "generatedAtDisplay": "December 01, 2026 at 06:29:18 p.m.",
+  "commit": "1aa7fcf6dd72855a98b7c194daa7e874df7db745",
+  "commitShort": "1aa7fcf",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/vitest/coverage-v8-5.1.2",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46769504928",
+  "sourceRunId": "46769553481",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-01T23:24:48.000Z"
+  "sourceRunStartedAt": "2026-12-01T23:25:06.000Z"
 }
