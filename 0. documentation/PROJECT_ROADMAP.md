@@ -197,7 +197,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the Render-hosted booking application is publicly accessible.
 - [x] Verify the deployed backend permits the Render frontend origin through CORS.
 - [x] Verify production GET and OPTIONS requests return the expected CORS headers.
-- [ ] Verify client-side routing and direct page refreshes.
+- [x] Verify client-side routing and direct page refreshes.
 - [x] Verify HTTPS.
 - [ ] Ensure secrets and privileged configuration are never exposed to the frontend.
 
@@ -231,7 +231,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected Render frontend CORS origin.
 - [x] Verify the browser reports no CORS errors or uncaught exceptions.
 
-- [ ] Verify the production Venues and Booking History pages.
+- [x] Verify the production Venues and Booking History pages.
 - [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
 - [ ] Verify Gemini-powered natural-language search in production.
 - [ ] Verify booking creation, cancellation, and history.
