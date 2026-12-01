@@ -109,20 +109,37 @@ jobs:
               existing_attempt=$(jq -r '.runAttempt // empty' "$path")
               existing_sha=$(jq -r '.commit // empty' "$path")
 
-              if [[ "$existing_run_id" == "$RUN_ID" &&
-                    "$existing_attempt" == "$RUN_ATTEMPT" &&
-                    "$existing_sha" == "$SOURCE_SHA" ]]; then
-                echo "This CI run attempt is already archived."
-                saved=true
-                break
+              if [[ "$existing_run_id" != "$RUN_ID" ||
+                    "$existing_attempt" != "$RUN_ATTEMPT" ||
+                    "$existing_sha" != "$SOURCE_SHA" ]]; then
+                echo "Conflicting history record: $path"
+                exit 1
               fi
 
-              echo "Conflicting history record: $path"
-              exit 1
+              echo "This CI run attempt is already archived."
+            else
+              cp "$RUNNER_TEMP/coverage-history-record.json" "$path"
             fi
 
-            cp "$RUNNER_TEMP/coverage-history-record.json" "$path"
-            git add "$path"
+            jq -s '
+              sort_by([
+                .runStartedAt,
+                (.runAttempt | tonumber),
+                (.runId | tonumber)
+              ]) | last
+            ' records/*.json > latest.json
+
+            test -s latest.json
+            jq -e '.runId and .runAttempt and .commit' latest.json >/dev/null
+
+            git add "$path" latest.json
+
+            if git diff --cached --quiet; then
+              echo "Archive and latest.json are already up to date."
+              saved=true
+              break
+            fi
+
             git commit -m "Archive coverage run $RUN_ID attempt $RUN_ATTEMPT"
 
             if push_output=$(git push origin "HEAD:refs/heads/coverage-history" 2>&1); then
@@ -148,7 +165,7 @@ jobs:
           done
 
           if [[ "$saved" != "true" ]]; then
-            echo "Metrics archival failed after five attempts."
+            echo "Metrics archival failed after ${max_attempts} attempts."
             exit 1
           fi
 
