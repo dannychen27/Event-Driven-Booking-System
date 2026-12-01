@@ -30,6 +30,8 @@ jobs:
 
     outputs:
       is_latest: ${{ steps.freshness.outputs.is_latest }}
+      artifact_run_id: ${{ steps.freshness.outputs.artifact_run_id }}
+      artifact_run_attempt: ${{ steps.freshness.outputs.artifact_run_attempt }}
 
     steps:
       - name: Check whether this is the latest successful CI run
@@ -95,22 +97,18 @@ jobs:
           echo "Branch: $latest_branch"
           echo "Current run: $CURRENT_RUN_ID (attempt $CURRENT_RUN_ATTEMPT)"
 
-          if [[ "$latest_run_id" == "$CURRENT_RUN_ID" &&
-                "$latest_run_attempt" == "$CURRENT_RUN_ATTEMPT" ]]; then
-            echo "is_latest=true" >> "$GITHUB_OUTPUT"
-            echo "This run is eligible for publishing."
-          else
-            echo "is_latest=false" >> "$GITHUB_OUTPUT"
-            echo "A newer eligible CI run exists. Skipping."
-          fi
+          echo "artifact_run_id=$latest_run_id" >> "$GITHUB_OUTPUT"
+          echo "artifact_run_attempt=$latest_run_attempt" >> "$GITHUB_OUTPUT"
+          echo "is_latest=true" >> "$GITHUB_OUTPUT"
+          echo "Publishing the newest eligible CI artifact."
 
       - name: Download prepared Pages site
         if: steps.freshness.outputs.is_latest == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: pages-site-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          name: pages-site-${{ steps.freshness.outputs.artifact_run_id }}-${{ steps.freshness.outputs.artifact_run_attempt }}
           repository: ${{ github.repository }}
-          run-id: ${{ github.event.workflow_run.id }}
+          run-id: ${{ steps.freshness.outputs.artifact_run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: site
 
