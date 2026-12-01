@@ -1,3 +1,4 @@
+import type { Application } from 'express';
 import { createAppValidationPipe } from './config/validation';
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
@@ -9,6 +10,11 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
+
+  // Render proxy chain verified with a three-hop trust configuration.
+  const expressInstance: unknown = app.getHttpAdapter().getInstance();
+  const expressApp = expressInstance as Application;
+  expressApp.set('trust proxy', 3);
 
   app.useLogger(app.get(StructuredLogger));
 

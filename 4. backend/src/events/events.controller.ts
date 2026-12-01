@@ -7,6 +7,8 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITS } from '../config/rate-limits';
 import { EventsService } from './events.service';
 import { ParsePositiveIntPipe } from '../common/pipes/parse-positive-int.pipe';
 import { validateEventSearchKeyword } from '../helpers/search/event-search-validation.helpers';
@@ -56,6 +58,7 @@ export class EventsController {
   }
 
   @Post('natural-language-search')
+  @Throttle({ default: { ...RATE_LIMITS.aiSearch } })
   searchEventsInNaturalLanguage(@Body() body: unknown) {
     return this.naturalLanguageSearchService.searchNaturalLanguage(body);
   }

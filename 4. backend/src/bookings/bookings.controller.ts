@@ -7,6 +7,8 @@ import {
   Param,
   Post,
 } from '@nestjs/common';
+import { Throttle } from '@nestjs/throttler';
+import { RATE_LIMITS } from '../config/rate-limits';
 import { BookingsService } from './bookings.service';
 import { BookingUserDto } from './dto/booking-user.dto';
 import { ParsePositiveIntPipe } from '../common/pipes/parse-positive-int.pipe';
@@ -16,6 +18,7 @@ export class BookingsController {
   constructor(private readonly bookingsService: BookingsService) {}
 
   @Post('events/:id/book')
+  @Throttle({ default: { ...RATE_LIMITS.bookingWrite } })
   createBooking(
     @Param('id', ParsePositiveIntPipe) event_id: number,
     @Body() body: BookingUserDto,
@@ -29,6 +32,7 @@ export class BookingsController {
   }
 
   @Post('booking-holds/:id/confirm')
+  @Throttle({ default: { ...RATE_LIMITS.bookingWrite } })
   confirmHold(
     @Param('id', ParsePositiveIntPipe) hold_id: number,
     @Body() body: BookingUserDto,
@@ -42,6 +46,7 @@ export class BookingsController {
   }
 
   @Delete('booking-holds/:id')
+  @Throttle({ default: { ...RATE_LIMITS.bookingWrite } })
   cancelHold(
     @Param('id', ParsePositiveIntPipe) hold_id: number,
     @Body() body: BookingUserDto,
@@ -50,6 +55,7 @@ export class BookingsController {
   }
 
   @Delete('bookings/:id')
+  @Throttle({ default: { ...RATE_LIMITS.bookingWrite } })
   cancelBooking(
     @Param('id', ParsePositiveIntPipe) booking_id: number,
     @Body() body: BookingUserDto,

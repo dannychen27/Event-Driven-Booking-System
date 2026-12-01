@@ -1082,55 +1082,98 @@ Ensure unexpected server errors expose only a generic response to API clients wh
 
 **Priority:** Medium
 
-**Status:** Planned — implementation has not started.
+**Status:** Implemented and verified — endpoint-specific limits, retry headers, backend build, lint, full backend test suite, and Render proxy-hop verification pass.
 
 Protect the backend against excessive request volume and abuse of sensitive or resource-intensive operations.
 
 **Implementation**
 
-- [ ] Evaluate and integrate NestJS rate limiting using `@nestjs/throttler`.
-- [ ] Establish a reasonable global request limit.
-- [ ] Configure stricter limits for natural-language event search and Gemini-powered operations.
-- [ ] Apply appropriate limits to booking creation, hold confirmation, cancellation, and hold deletion.
-- [ ] Return HTTP `429 Too Many Requests` when limits are exceeded.
-- [ ] Include appropriate retry information where practical.
-- [ ] Configure proxy and client-IP handling securely for the Render deployment.
-- [ ] Add regression tests for requests within and beyond configured limits, including endpoint-specific limits.
-- [ ] Document rate-limit settings and their operational trade-offs.
+- [x] Integrate NestJS rate limiting using `@nestjs/throttler`.
+- [x] Establish a global limit of 100 requests per minute.
+- [x] Configure a stricter limit of 5 requests per minute for natural-language event search.
+- [x] Apply a limit of 10 requests per minute to booking creation, hold confirmation, cancellation, and hold deletion.
+- [x] Return HTTP `429 Too Many Requests` when a configured limit is exceeded.
+- [x] Verify retry information provided by the throttler and document its behavior.
+- [x] Verify the three-hop trusted proxy configuration against the actual Render deployment topology, including forged X-Forwarded-For headers.
+- [x] Add HTTP regression tests for requests within and beyond an endpoint-specific limit.
+- [x] Add application-level regression coverage for the production `AppModule` wiring and actual 5/minute and 10/minute endpoint settings.
+- [x] Centralize rate-limit values in `4. backend/src/config/rate-limits.ts`.
 
-**Technical consideration:** In-memory rate limiting is sufficient for a single backend instance. Evaluate shared storage, such as Redis, if the application moves to multiple backend instances.
+**Verification**
+
+- [x] Backend production build passed.
+- [x] Full backend suite passed: 44 suites and 535 tests.
+- [x] Focused HTTP rate-limit tests passed: 2 suites and 7 tests.
+- [x] Backend lint passed.
+- [x] `git diff --check` passed.
+
+**Header behavior:** Allowed requests receive `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. Rejected requests receive `Retry-After`. Reset and retry values are expressed in seconds.
+
+**Technical consideration:** Rate limits currently use in-memory storage and are suitable for a single backend instance. Evaluate shared storage, such as Redis, if the application moves to multiple backend instances. The configured `trust proxy` value assumes one trusted proxy hop and must be confirmed against Render's actual deployment topology.
 
 **Security requirement:** Rate limiting must complement existing idempotency, transaction, and concurrency protections rather than replace them.
+
+**Render proxy verification — December 1, 2026**
+
+- Confirmed the deployed three-hop proxy configuration reports the actual client IP.
+- Tested normal and forged `X-Forwarded-For` headers; the forged address did not alter `req.ip`.
+- Confirmed the final deployment was Live on the consolidated commit and the temporary diagnostic endpoint returned HTTP 404 after cleanup.
 
 ### 4.25 Automated Dependency Security Auditing
 
 **Priority:** Medium
 
-**Status:** In progress — initial dependency audit and safe vulnerability remediation completed; continuous monitoring remains outstanding.
+**Status:** In progress — initial audits and safe vulnerability remediation completed; reusable audit reporting, CI enforcement, and Dependabot configuration remain.
 
 Introduce continuous vulnerability monitoring for the project's npm dependencies and establish a controlled process for addressing vulnerable packages.
 
+**Initial audit baseline — December 1, 2026**
+
+| Dependency tree | Full audit | Production-only audit |
+|---|---:|---:|
+| Root | 0 | 0 |
+| Frontend | 0 | 0 |
+| Backend | 19 moderate | 0 |
+| **Total** | **19 moderate** | **0** |
+
+- Resolved the backend's high-severity `ws` vulnerability using a non-forced npm audit fix.
+- Remaining backend findings involve `glob` and `minimatch` through development tooling, including Nest CLI and Jest dependencies.
+- The suggested complete remediation requires a breaking Nest CLI 12 upgrade. This upgrade is deferred pending a deliberate compatibility review.
+- No high- or critical-severity vulnerabilities remain in the current full dependency audits.
+- All three production-only audits report zero vulnerabilities.
+
 **Implementation**
 
-- [x] Audit existing dependencies and lockfiles across the root, frontend, and backend npm projects.
-- [x] Run `npm audit` and review reported vulnerabilities by severity, exploitability, dependency usage, and available fixes.
-- [x] Resolve actionable high- and critical-severity vulnerabilities without introducing unnecessary breaking upgrades.
-- [ ] Define CI vulnerability severity thresholds and failure behavior.
-- [ ] Add automated dependency auditing to GitHub Actions.
-- [ ] Configure GitHub Dependabot for npm dependency updates.
-- [x] Review dependency updates and inspect associated lockfile changes.
-- [x] Run relevant frontend and backend unit tests and production builds after dependency updates.
-- [ ] Document accepted vulnerabilities, unavailable fixes, and any explicitly deferred upgrades.
+- [x] Audit dependencies and lockfiles across the root, frontend, and backend npm projects.
+- [x] Run `npm audit` and review reported vulnerabilities by severity, dependency usage, and available fixes.
+- [x] Resolve actionable high-severity vulnerabilities without introducing unnecessary breaking upgrades.
+- [x] Verify production-only audits report zero vulnerabilities across all three projects.
+- [x] Document remaining moderate development-dependency findings and the deferred breaking upgrade.
+- [ ] Create a reusable root command, `npm run audit:all`, that audits all three dependency trees and reports vulnerability counts by severity.
+- [ ] Include production-only audit results in the consolidated report.
+- [ ] Define CI severity thresholds and failure behavior.
+- [ ] Add the consolidated audit command to GitHub Actions.
+- [ ] Configure GitHub Dependabot for root npm dependencies, frontend npm dependencies, backend npm dependencies, and GitHub Actions.
+- [ ] Review dependency update pull requests and inspect associated lockfile changes.
+- [ ] Run relevant unit, browser, E2E, and integration tests after dependency updates.
+- [ ] Verify the automated audit workflow in GitHub Actions after pushing the changes.
 
-**Initial audit and remediation (December 1, 2026)**
+**Immediate Tasks**
 
-- Audited root, frontend, and backend npm dependency trees.
-- Resolved all reported frontend vulnerabilities using a non-forced `npm audit fix`.
-- Resolved the backend's critical `cross-spawn` vulnerability using a non-forced `npm audit fix`.
-- Confirmed zero production dependency vulnerabilities in both frontend and backend.
-- Backend development dependencies still report 19 moderate vulnerabilities involving `glob` and `minimatch`, through development tooling. The available automated fix requires a breaking NestJS CLI major-version upgrade; this was deliberately deferred.
-- Backend verification passed: 501 tests across 40 suites and `nest build`.
-- CI auditing, Dependabot, and formal vulnerability acceptance documentation remain outstanding.
+1. [ ] Implement `npm run audit:all` with a consolidated report for root, frontend, and backend dependencies.
+2. [ ] Include full and production-only vulnerability counts, grouped by severity.
+3. [ ] Configure the audit command to fail on high- or critical-severity vulnerabilities while reporting moderate and low findings without failing.
+4. [ ] Add the audit command to the GitHub Actions CI workflow.
+5. [ ] Add weekly Dependabot configuration for all three npm projects and GitHub Actions.
+6. [ ] Run the audit command locally and verify its reporting and exit behavior.
+7. [ ] Push the changes and verify the GitHub Actions audit step succeeds.
+
+**CI vulnerability policy**
+
+- High or critical vulnerabilities in any dependency tree: fail CI.
+- Moderate or low vulnerabilities: report in the audit output without failing CI.
+- Documented moderate development-dependency findings may remain until a safe compatible upgrade is available.
+- Production dependencies must remain free of high- and critical-severity findings.
 
 **Security requirement:** Dependency updates must be reviewed and tested. Do not automatically apply potentially breaking upgrades using `npm audit fix --force`.
 
