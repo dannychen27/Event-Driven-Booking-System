@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46769274691",
+  "runId": "46769387430",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-01T23:23:22.000Z",
-  "generatedAt": "2026-12-01T23:27:03.495Z",
-  "generatedAtDisplay": "December 01, 2026 at 06:27:03 p.m.",
-  "commit": "9dc07d526111e9d32d4364371b4e10f685f0041b",
-  "commitShort": "9dc07d5",
-  "branch": "main",
+  "runStartedAt": "2026-12-01T23:24:03.000Z",
+  "generatedAt": "2026-12-01T23:27:04.255Z",
+  "generatedAtDisplay": "December 01, 2026 at 06:27:04 p.m.",
+  "commit": "092946c9181462a8e77133f245cdec1c3effe265",
+  "commitShort": "092946c",
+  "branch": "dependabot/github_actions/actions/upload-artifact-7",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46769274691",
+  "sourceRunId": "46769387430",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-01T23:23:22.000Z"
+  "sourceRunStartedAt": "2026-12-01T23:24:03.000Z"
 }
