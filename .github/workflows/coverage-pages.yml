@@ -6,18 +6,12 @@ on:
       - CI
     types:
       - completed
-    branches:
-      - main
-      - 'feat/**'
-      - 'feature/**'
-      - 'ci/**'
-      - 'chore/**'
-      - 'docs/**'
-      - 'fix/**'
-      - 'task-*'
-      - 'test/**'
-      - 'week-*'
-  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
 
 concurrency:
   group: pages
@@ -26,12 +20,8 @@ concurrency:
 jobs:
   build:
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (
-        github.event_name == 'workflow_run' &&
-        github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push'
-      )
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
     permissions:
       actions: read
@@ -42,172 +32,114 @@ jobs:
       is_latest: ${{ steps.freshness.outputs.is_latest }}
 
     steps:
-      - name: Check out trusted default-branch code
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event_name == 'workflow_run' && github.event.repository.default_branch || github.sha }}
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
       - name: Check whether this is the latest successful CI run
         id: freshness
-        if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CURRENT_RUN_ID: ${{ github.event.workflow_run.id }}
           CURRENT_RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
         run: |
-          latest_run=$(gh api --paginate \
+          set -euo pipefail
+
+          # Find successful push-triggered CI runs across all branches.
+          successful_runs=$(gh api --paginate \
             "repos/${GITHUB_REPOSITORY}/actions/workflows/ci.yml/runs?status=completed&event=push&per_page=100" \
             --jq '
               .workflow_runs[]
               | select(.conclusion == "success")
-              | select(
-                  .head_branch == "main" or
-                  (.head_branch | startswith("feat/")) or
-                  (.head_branch | startswith("feature/")) or
-                  (.head_branch | startswith("ci/")) or
-                  (.head_branch | startswith("chore/")) or
-                  (.head_branch | startswith("docs/")) or
-                  (.head_branch | startswith("fix/")) or
-                  (.head_branch | startswith("task-")) or
-                  (.head_branch | startswith("test/")) or
-                  (.head_branch | startswith("week-"))
-                )
               | {
                   id,
                   run_attempt,
                   updated_at,
                   head_branch
                 }
-            ' | jq -s 'sort_by(.updated_at) | last')
+            ')
+
+          # Only consider runs that actually produced their Pages artifact.
+          eligible_runs=""
+
+          while IFS= read -r run; do
+            [[ -n "$run" ]] || continue
+
+            run_id=$(jq -r '.id' <<< "$run")
+            run_attempt=$(jq -r '.run_attempt' <<< "$run")
+            artifact_name="pages-site-${run_id}-${run_attempt}"
+
+            artifacts=$(gh api \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/${run_id}/artifacts?per_page=100")
+
+            has_artifact=$(jq --arg name "$artifact_name" \
+              'any(.artifacts[]; .name == $name and (.expired | not))' \
+              <<< "$artifacts")
+
+            if [[ "$has_artifact" == "true" ]]; then
+              eligible_runs+="${run}"$'\\n'
+            fi
+          done <<< "$successful_runs"
+
+          latest_run=$(printf '%s' "$eligible_runs" | \
+            jq -s 'sort_by(.updated_at) | last // empty')
 
           if [[ -z "$latest_run" || "$latest_run" == "null" ]]; then
-            echo "Could not identify the latest successful eligible CI run."
-            exit 1
+            echo "No successful CI run with a Pages artifact was found."
+            echo "is_latest=false" >> "$GITHUB_OUTPUT"
+            exit 0
           fi
 
           latest_run_id=$(jq -r '.id' <<< "$latest_run")
           latest_run_attempt=$(jq -r '.run_attempt' <<< "$latest_run")
           latest_branch=$(jq -r '.head_branch' <<< "$latest_run")
 
-          echo "Latest successful eligible run: $latest_run_id (attempt $latest_run_attempt, branch $latest_branch)"
-          echo "Current triggering run: $CURRENT_RUN_ID (attempt $CURRENT_RUN_ATTEMPT)"
+          echo "Latest eligible run: $latest_run_id"
+          echo "Branch: $latest_branch"
+          echo "Current run: $CURRENT_RUN_ID (attempt $CURRENT_RUN_ATTEMPT)"
 
           if [[ "$latest_run_id" == "$CURRENT_RUN_ID" &&
                 "$latest_run_attempt" == "$CURRENT_RUN_ATTEMPT" ]]; then
             echo "is_latest=true" >> "$GITHUB_OUTPUT"
-            echo "This run is current. Publishing may proceed."
+            echo "This run is eligible for publishing."
           else
             echo "is_latest=false" >> "$GITHUB_OUTPUT"
-            echo "A newer successful eligible run exists. Skipping this deployment."
+            echo "A newer eligible CI run exists. Skipping."
           fi
 
-      - name: Download coverage artifact from successful CI run
-        if: >-
-          github.event_name == 'workflow_run' &&
-          steps.freshness.outputs.is_latest == 'true'
+      - name: Download prepared Pages site
+        if: steps.freshness.outputs.is_latest == 'true'
         uses: actions/download-artifact@v4
         with:
-          name: coverage-reports-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
+          name: pages-site-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
           repository: ${{ github.repository }}
           run-id: ${{ github.event.workflow_run.id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
-          path: .
+          path: site
 
-      - name: Restore test result files
-        if: >-
-          github.event_name == 'workflow_run' &&
-          steps.freshness.outputs.is_latest == 'true'
+      - name: Verify downloaded site
+        if: steps.freshness.outputs.is_latest == 'true'
         run: |
-          cp coverage-test-results/backend-test-results.json \
-            "$RUNNER_TEMP/backend-test-results.json"
+          set -euo pipefail
 
-          cp coverage-test-results/frontend-test-results.json \
-            "$RUNNER_TEMP/frontend-test-results.json"
+          test -s site/index.html
+          test -s site/404.html
+          test -s site/coverage/index.html
+          test -s site/coverage/coverage-info.json
+          test -s site/coverage/backend/index.html
+          test -s site/coverage/frontend/index.html
 
-      - name: Install backend dependencies for manual publishing
-        if: github.event_name == 'workflow_dispatch'
-        run: npm ci --prefix "4. backend"
-
-      - name: Install frontend dependencies
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
-        run: npm ci --prefix "3. frontend"
-
-      - name: Generate backend coverage for manual publishing
-        if: github.event_name == 'workflow_dispatch'
-        run: >
-          npm run coverage:backend --
-          --json
-          --outputFile="$RUNNER_TEMP/backend-test-results.json"
-
-      - name: Generate frontend coverage for manual publishing
-        if: github.event_name == 'workflow_dispatch'
-        run: >
-          npm run coverage:frontend --
-          --reporter=json
-          --outputFile="$RUNNER_TEMP/frontend-test-results.json"
-
-      - name: Prepare Pages site
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
-        env:
-          COVERAGE_SOURCE_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
-          COVERAGE_SOURCE_BRANCH: ${{ github.event.workflow_run.head_branch || github.ref_name }}
-        run: |
-          mkdir -p site/coverage/backend site/coverage/frontend
-
-          cp site/index.html site/coverage/index.html
-          cp site/styles.css site/coverage/styles.css
-          cp site/coverage.js site/coverage/coverage.js
-
-          cp -R "4. backend/coverage/lcov-report/." site/coverage/backend/
-          cp -R "3. frontend/coverage/lcov-report/." site/coverage/frontend/
-
-          node scripts/generate-coverage-metadata.cjs
-
-          cp site/coverage-info.json site/coverage/coverage-info.json
-
-      - name: Build booking application for GitHub Pages
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
-        env:
-          GITHUB_PAGES: "true"
-          VITE_API_BASE_URL: https://event-booking-backend-ecxz.onrender.com
-        run: |
-          npm run build --prefix "3. frontend"
-          cp -R "3. frontend/dist/." site/
-          cp site/index.html site/404.html
+          echo "PASS: Complete Pages site artifact verified."
 
       - name: Configure GitHub Pages
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
+        if: steps.freshness.outputs.is_latest == 'true'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages artifact
-        if: >-
-          github.event_name == 'workflow_dispatch' ||
-          steps.freshness.outputs.is_latest == 'true'
+        if: steps.freshness.outputs.is_latest == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: site
 
   deploy:
     needs: build
-    if: >-
-      github.event_name == 'workflow_dispatch' ||
-      (
-        github.event_name == 'workflow_run' &&
-        needs.build.outputs.is_latest == 'true'
-      )
+    if: needs.build.outputs.is_latest == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write
