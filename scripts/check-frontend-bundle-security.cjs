@@ -42,11 +42,17 @@ function collectSecretValues() {
   const secrets = [];
 
   for (const name of SECRET_ENV_NAMES) {
-    const value = process.env[name] || fileEnvironment[name];
+    const processValue = process.env[name];
+    const fileValue = fileEnvironment[name];
+    const value = processValue || fileValue;
 
     // Avoid scanning short, generic values that can create false positives.
     if (typeof value === "string" && value.length >= 12) {
-      secrets.push({ name, value });
+      secrets.push({
+        name,
+        value,
+        source: processValue ? "process.env" : ".env",
+      });
     }
   }
 
@@ -66,8 +72,33 @@ function collectFiles(directory) {
     }
   }
 
-  return files;
+  return files.sort();
 }
+
+function printSection(title) {
+  console.log(`\n${title}`);
+  console.log("-".repeat(title.length));
+}
+
+function printFileCoverage(files) {
+  for (const file of files) {
+    console.log(`      - ${file}`);
+  }
+}
+
+function printCheckResult(label, checkedFiles, matchedFiles, details = "") {
+  console.log(`  - ${label}${details}`);
+  console.log(`    Checked in (${checkedFiles.length} files):`);
+  printFileCoverage(checkedFiles);
+
+  console.log(
+    `    Matches: ${
+      matchedFiles.length > 0 ? matchedFiles.join(", ") : "none"
+    }`,
+  );
+}
+
+// main section begins here
 
 if (!fs.existsSync(distDirectory)) {
   console.error(
@@ -76,15 +107,21 @@ if (!fs.existsSync(distDirectory)) {
   process.exit(1);
 }
 
-const files = collectFiles(distDirectory);
-if (files.length === 0) {
+const absoluteFiles = collectFiles(distDirectory);
+
+if (absoluteFiles.length === 0) {
   console.error("FAIL: Frontend production bundle is empty.");
   process.exit(1);
 }
 
-const privateNamePattern = new RegExp(
-  `\\b(?:${PRIVATE_ENV_NAMES.join("|")})\\b`,
+const files = absoluteFiles.map((file) =>
+    path.relative(projectRoot, file),
 );
+
+const fileContents = absoluteFiles.map((file) => ({
+  path: path.relative(projectRoot, file),
+  content: fs.readFileSync(file, "utf8"),
+}));
 
 const credentialPatterns = [
   {
@@ -108,35 +145,92 @@ const credentialPatterns = [
 const secrets = collectSecretValues();
 const findings = [];
 
+const privateNameResults = PRIVATE_ENV_NAMES.map((name) => {
+  const pattern = new RegExp(`\\b${name}\\b`);
+  const matchedFiles = fileContents
+    .filter(({ content }) => pattern.test(content))
+    .map(({ path }) => path);
+
+  for (const file of matchedFiles) {
+    findings.push(
+      `${file}: private environment variable name (${name})`,
+    );
+  }
+
+  return { name, matchedFiles };
+});
+
+const secretResults = secrets.map((secret) => {
+  const matchedFiles = fileContents
+    .filter(({ content }) => content.includes(secret.value))
+    .map(({ path }) => path);
+
+  for (const file of matchedFiles) {
+    findings.push(
+      `${file}: populated private environment value (${secret.name})`,
+    );
+  }
+
+  return {
+    name: secret.name,
+    source: secret.source,
+    matchedFiles,
+  };
+});
+
+const credentialResults = credentialPatterns.map((credential) => {
+  const matchedFiles = fileContents
+    .filter(({ content }) => credential.pattern.test(content))
+    .map(({ path }) => path);
+
+  for (const file of matchedFiles) {
+    findings.push(
+      `${file}: credential pattern (${credential.label})`,
+    );
+  }
+
+  return {
+    label: credential.label,
+    matchedFiles,
+  };
+});
+
+console.log("Frontend Production Bundle Security Scan");
+console.log("=========================================");
+
+printSection(`SCANNED FILES (${files.length})`);
 for (const file of files) {
-  const relativePath = path.relative(projectRoot, file);
-  const content = fs.readFileSync(file, "utf8");
+  console.log(`  - ${file}`);
+}
 
-  for (const name of PRIVATE_ENV_NAMES) {
-    const pattern = new RegExp(`\\b${name}\\b`);
+printSection(`PRIVATE ENVIRONMENT NAMES (${PRIVATE_ENV_NAMES.length})`);
+for (const result of privateNameResults) {
+  printCheckResult(result.name, files, result.matchedFiles);
+}
 
-    if (pattern.test(content)) {
-      findings.push(`${relativePath}: private environment variable name (${name})`);
-    }
-  }
+printSection(`POPULATED SECRET VALUES (${secrets.length})`);
+if (secretResults.length === 0) {
+  console.log("  - No configured secret values met the minimum length.");
+}
 
-  for (const secret of secrets) {
-    if (content.includes(secret.value)) {
-      findings.push(
-        `${relativePath}: populated private environment value (${secret.name})`,
-      );
-    }
-  }
+for (const result of secretResults) {
+  printCheckResult(
+    result.name,
+    files,
+    result.matchedFiles,
+    ` (source: ${result.source})`,
+  );
+}
 
-  for (const credential of credentialPatterns) {
-    if (credential.pattern.test(content)) {
-      findings.push(`${relativePath}: credential pattern (${credential.label})`);
-    }
-  }
+printSection(`CREDENTIAL PATTERNS (${credentialPatterns.length})`);
+for (const result of credentialResults) {
+  printCheckResult(result.label, files, result.matchedFiles);
 }
 
 if (findings.length > 0) {
-  console.error("FAIL: Potential private configuration exposure in frontend bundle.");
+  console.error(
+    "\nFAIL: Potential private configuration exposure in frontend bundle.",
+  );
 
   for (const finding of [...new Set(findings)]) {
     console.error(`  - ${finding}`);
@@ -148,8 +242,5 @@ if (findings.length > 0) {
   process.exit(1);
 }
 
-console.log("PASS: Frontend production bundle security scan.");
-console.log(`Scanned files: ${files.length}`);
-console.log(`Private environment names checked: ${PRIVATE_ENV_NAMES.length}`);
-console.log(`Populated secret values checked: ${secrets.length}`);
-console.log(`Credential patterns checked: ${credentialPatterns.length}`);
+console.log("\nRESULT: PASS");
+console.log("No private environment names, populated secret values, or credential patterns were detected.");
