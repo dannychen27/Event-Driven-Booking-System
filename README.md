@@ -47,6 +47,53 @@ The application is deployed and available to try below.
 
 **Application:** [Open Event Booking System](https://event-driven-booking-system.onrender.com)
 
+## Production Architecture and Deployment
+
+The public application uses the following production architecture:
+
+| Component | Hosting | Configuration |
+| --- | --- | --- |
+| React frontend | Render Static Site | `VITE_API_BASE_URL` |
+| NestJS backend | Render Web Service | `DATABASE_URL`, `FRONTEND_ORIGIN`, optional `GEMINI_API_KEY` |
+| PostgreSQL database | Neon | Backend-only database connection |
+| CI and automated tests | GitHub Actions | `.github/workflows/ci.yml` |
+| Deployment verification | GitHub Actions and Render | `.github/workflows/register-render-deployment.yml` |
+| Coverage publication | GitHub Releases | `.github/workflows/coverage-history.yml` |
+
+### Production URLs
+
+- **Application:** https://event-driven-booking-system.onrender.com
+- **Backend API:** https://event-booking-backend-ecxz.onrender.com
+
+### Environment Configuration
+
+Configure production environment variables in the corresponding service's hosting dashboard.
+
+**Frontend (Render Static Site):**
+
+- `VITE_API_BASE_URL`: Public HTTPS URL of the backend API.
+
+This value is included in the frontend build and is not a secret. Never place credentials or privileged configuration in frontend environment variables.
+
+**Backend (Render Web Service):**
+
+- `DATABASE_URL`: PostgreSQL connection URL for the production Neon database. Configure the connection to require TLS.
+- `FRONTEND_ORIGIN`: Exact HTTPS origin of the deployed frontend.
+- `GEMINI_API_KEY`: Optional server-side API key for Gemini-powered natural-language search.
+
+Database credentials and third-party API keys must remain in backend environment configuration. Never expose them through frontend code or commit them to the repository.
+
+For local development, see the environment-variable instructions and `.env.example` above. The local `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, and `DB_SSL` settings are separate from the production `DATABASE_URL` configuration.
+
+### Continuous Integration and Deployment
+
+- `ci.yml` runs builds, browser tests, database-safety checks, unit tests, end-to-end tests, and integration tests on pushes and pull requests.
+- The Render services are configured to deploy from the production branch after successful CI checks.
+- `register-render-deployment.yml` monitors successful CI push runs on `feature/public-demo`. When frontend changes are present, it verifies that the matching commit becomes live on Render, checks the public application response, and registers the verified deployment with GitHub.
+- `coverage-history.yml` archives coverage results from successful CI push runs and publishes downloadable coverage reports through GitHub Releases.
+
+The Render services are configured through the Render dashboard; this repository does not currently contain a `render.yaml` Blueprint. Keep the service settings and required environment variables documented and configured in Render.
+
 ## Screenshots
 
 Screenshots of the application's interface will be added here.
@@ -55,10 +102,9 @@ Screenshots of the application's interface will be added here.
 
 The public demo provides access to a preconfigured instance of the booking application.
 
-### Demo Account
+### Demo Access
 
-- **Email:** Coming soon
-- **Password:** Coming soon
+Authentication is not currently implemented, so no demo account or login credentials are required.
 
 ### Available Workflows
 
@@ -70,9 +116,9 @@ The public demo provides access to a preconfigured instance of the booking appli
 
 ### Demo Environment
 
-- Frontend: Coming soon
-- Backend API: Coming soon
-- Database: PostgreSQL
+- Frontend: https://event-driven-booking-system.onrender.com
+- Backend API: https://event-booking-backend-ecxz.onrender.com
+- Database: Neon-hosted PostgreSQL
 
 ### Historical Demo Data
 
@@ -696,7 +742,7 @@ and utilities to keep time-filtering behavior consistent across both application
 - **Live Gemini integration is not yet verified end to end.** During development, requests returned `503 UNAVAILABLE` from the provider. Successful live operation remains unverified.
 - **Authentication is not implemented.** The booking service checks that the supplied user ID owns a booking before cancellation, but requests do not establish that the caller is actually that user.
 - **Kafka-based event processing is planned for Phase 2.**
-- **The current deployment workflow is intended for local development.**
+- **Production deployment is hosted on Render.** The frontend and backend are separate Render services configured through the Render dashboard. GitHub Actions runs CI and the production deployment-registration workflow verifies the matching frontend commit. Coverage reports are archived and published separately through GitHub Releases.
 
 ### Dependency Audit
 

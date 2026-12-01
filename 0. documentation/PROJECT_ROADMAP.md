@@ -61,12 +61,12 @@ Status: In Progress.
 Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
 
 - [x] Keep the Render-hosted booking application as the primary **Live Demo** destination.
-- [x] Keep the GitHub Pages-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
-- [ ] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
+- [x] Keep the GitHub Releases-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
+- [x] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
 - [x] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
-- [x] Ensure the Render demo, GitHub Pages application, and GitHub Pages coverage report have distinct, descriptive public URLs.
+- [x] Ensure the Render demo and GitHub Releases coverage reports have distinct, descriptive public URLs.
 - [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
-- [ ] Verify successful CI runs automatically publish updated coverage reports.
+- [x] Verify successful CI runs automatically publish updated coverage reports.
 - [ ] Verify coverage report publishing does not affect the live booking application.
 
 ### AI Search Observability
@@ -177,7 +177,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
 - [x] Select hosting based on cost, reliability, and operational simplicity.
 - [x] Configure and verify the production frontend API URL and backend CORS allowlist.
-- [ ] Document the production architecture, environment variables, and deployment configuration in the README.
+- [x] Document the production architecture, environment variables, and deployment configuration in the README.
 
 #### Backend and Database Deployment
 
@@ -190,12 +190,12 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 #### Frontend Deployment
 
-- [x] Build and deploy the React frontend.
+- [x] Build and deploy the React frontend to Render.
 - [x] Configure the production backend URL.
-- [x] Configure GitHub Pages to publish the production frontend application at the site root.
-- [x] Preserve the coverage dashboard under the separate `/coverage/` path.
-- [x] Verify the GitHub Pages booking application is publicly accessible.
-- [x] Verify the deployed backend permits the GitHub Pages origin through CORS.
+- [x] Host the production booking application on Render rather than GitHub Pages.
+- [x] Publish backend and frontend coverage reports through GitHub Releases.
+- [x] Verify the Render-hosted booking application is publicly accessible.
+- [x] Verify the deployed backend permits the Render frontend origin through CORS.
 - [x] Verify production GET and OPTIONS requests return the expected CORS headers.
 - [ ] Verify client-side routing and direct page refreshes.
 - [x] Verify HTTPS.
@@ -211,7 +211,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify a failed CI run prevents automatic deployment (`b81b1a8`).
 - [x] Confirm both deployed services run the expected commit (`35acccd`).
 - [x] Verify the recovery commit passes CI and automatically deploys to both Render services (`c55cf69`).
-- [x] Verify the GitHub Pages publishing workflow completes successfully.
+- [x] Verify the coverage-history workflow archives and publishes coverage reports successfully.
 - [x] Verify the CORS fix deploys successfully through the existing Render deployment pipeline (`8f5bb08`).
 
 #### Production Verification
@@ -228,7 +228,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the production Events page displays event cards.
 - [x] Verify production keyword search finds `Coffee, Careers & Connections`.
 - [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
-- [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected GitHub Pages CORS origin.
+- [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected Render frontend CORS origin.
 - [x] Verify the browser reports no CORS errors or uncaught exceptions.
 
 - [ ] Verify the production Venues and Booking History pages.
@@ -244,7 +244,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify the browser console has no errors or uncaught exceptions.
 - [ ] Inspect backend logs for production errors.
 - [ ] Confirm the application works without local development dependencies.
-- [ ] Record the public application URL and deployment instructions in the README.
+- [x] Record the public application URL and deployment instructions in the README.
 
 #### Deployment Constraints
 
@@ -260,7 +260,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] The frontend and backend are publicly accessible.
 - [ ] The deployed application uses the intended production database and showcase data.
 - [ ] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
-- [ ] Production configuration and deployment instructions are documented.
+- [x] Production configuration and deployment instructions are documented.
 
 ### 2.3 Final Portfolio Presentation
 
@@ -1270,7 +1270,7 @@ This section records completed work for historical reference. New work should be
 - [x] EventCard regression tests passed (14/14).
 - [x] Frontend production build passed.
 - [x] Manually verify card sizing, image proportions, badge placement, search controls, and calendar controls across the tested viewport widths.
-- [ ] Run final `git diff --check` before committing.
+- [x] Run final `git diff --check` before committing.
 - [ ] Review the complete diff and confirm no unrelated changes are included.
 
 #### Remaining Calendar Filter Status Correction
@@ -1429,7 +1429,7 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 
 ### 5.22 Repository Hooks and Automated Coverage Reporting
 
-**Status:** In Progress — November 30, 2026
+**Status:** Completed — November 30, 2026
 
 #### Repository Hooks
 - [x] Add lightweight Git hooks under `.githooks`.
@@ -1452,7 +1452,10 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - CI run: `46378462029`
 - Release asset: `coverage-reports-run-46378462029-attempt-1.zip`
 
-**Remaining presentation work:** README links to the Live Demo and Coverage Report remain tracked under Section 2.1 and are not considered complete here.
+**Completion Notes:**
+- Automated coverage archiving and publication are verified.
+- GitHub Releases contain downloadable backend and frontend HTML coverage reports.
+- README links direct visitors to the Render Live Demo and GitHub Releases Coverage Report.
 
 
 ### 5.23 Legacy Database Reset Workflow Consistency
