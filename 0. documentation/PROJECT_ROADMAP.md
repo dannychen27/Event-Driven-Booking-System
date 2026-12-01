@@ -199,7 +199,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify production GET and OPTIONS requests return the expected CORS headers.
 - [x] Verify client-side routing and direct page refreshes.
 - [x] Verify HTTPS.
-- [ ] Ensure secrets and privileged configuration are never exposed to the frontend.
+- [x] Ensure secrets and privileged configuration are never exposed to the frontend.
 
 #### Continuous Integration and Deployment
 
@@ -991,6 +991,161 @@ Allow event creators to manage their own published events while preserving exist
 
 1. [ ] Implement event editing, ownership authorization, and validation.
 2. [ ] Add capacity-update safeguards and concurrent-edit protection.
+
+### 4.21 Security Regression Coverage
+
+**Status:** Implementation Complete — CI Verification Pending.
+
+Add automated regression checks to prevent accidental exposure of private backend configuration and unintended API response fields.
+
+**API Response Shape Protection**
+
+- [x] Add exact response-key assertions for public event endpoints.
+- [x] Add exact response-key assertions for public venue endpoints.
+- [x] Add exact response-key assertions for booking creation and booking history.
+- [x] Verify response shapes at the HTTP serialization boundary through E2E tests.
+
+**Frontend Production Bundle Security**
+
+- [x] Add an automated scanner for private environment variable names.
+- [x] Check the production bundle against populated private environment values without printing secrets.
+- [x] Detect common credential patterns, including PostgreSQL connection URLs, Google API keys, AWS access keys, and PEM private keys.
+- [x] Integrate the scanner into CI immediately after the frontend production build.
+- [x] Reuse the verified production build in subsequent CI steps rather than rebuilding it.
+
+**Verification**
+
+- [x] Verify the frontend security scanner locally.
+- [x] Verify the updated API response-shape E2E tests locally.
+- [x] Commit the security regression suite.
+- [ ] Push changes and verify the updated GitHub Actions workflow passes.
+- [ ] Verify CI artifact generation and uploads remain functional.
+
+### 4.22 Strict API Input Validation
+
+**Priority:** High
+
+**Status:** Planned — implementation has not started.
+
+Establish strict server-side validation for all untrusted API inputs. Ensure malformed, unexpected, or out-of-range values are rejected before reaching application business logic or database operations.
+
+**Implementation**
+
+- [ ] Audit all API endpoints that accept request bodies, query parameters, or route parameters.
+- [ ] Introduce or standardize NestJS DTOs using `class-validator` and `class-transformer`.
+- [ ] Configure a global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, and `transform` enabled.
+- [ ] Validate route parameters, including event IDs, booking IDs, hold IDs, and user IDs.
+- [ ] Validate query parameters, including search filters, pagination, and date ranges.
+- [ ] Enforce appropriate string lengths, array sizes, numeric ranges, pagination limits, maximum date-range sizes, and enum constraints.
+- [ ] Ensure validation occurs before database queries and business operations.
+- [ ] Add regression tests for missing fields, invalid types, unexpected properties, malformed identifiers, and boundary values.
+
+**Security requirement:** Client-side validation is for usability only. The backend must independently validate every untrusted input.
+
+### 4.23 Secure API Error Handling
+
+**Priority:** High
+
+**Status:** Planned — implementation has not started.
+
+Ensure API errors expose only information appropriate for clients while retaining sufficient server-side diagnostics for debugging.
+
+**Implementation**
+
+- [ ] Audit existing controller, service, database, and external API error handling.
+- [ ] Standardize safe API error responses using NestJS exception handling.
+- [ ] Ensure unexpected server errors do not expose stack traces, SQL statements, database details, or internal configuration.
+- [ ] Preserve appropriate HTTP status codes and safe messages for expected errors, including validation failures, missing resources, and booking conflicts.
+- [ ] Keep detailed exception diagnostics in server-side logs.
+- [ ] Ensure logs redact credentials, API keys, connection strings, authorization headers, and sensitive request data.
+- [ ] Verify Gemini and database failures are translated into controlled API responses.
+- [ ] Add regression tests for validation errors, database failures, external service failures, and unexpected exceptions.
+- [ ] Verify the public health endpoint continues to expose only its intended response fields.
+
+**Security requirement:** Internal diagnostics must remain server-side and must not be included in public API responses.
+
+### 4.24 API Rate Limiting and Abuse Protection
+
+**Priority:** Medium
+
+**Status:** Planned — implementation has not started.
+
+Protect the backend against excessive request volume and abuse of sensitive or resource-intensive operations.
+
+**Implementation**
+
+- [ ] Evaluate and integrate NestJS rate limiting using `@nestjs/throttler`.
+- [ ] Establish a reasonable global request limit.
+- [ ] Configure stricter limits for natural-language event search and Gemini-powered operations.
+- [ ] Apply appropriate limits to booking creation, hold confirmation, cancellation, and hold deletion.
+- [ ] Return HTTP `429 Too Many Requests` when limits are exceeded.
+- [ ] Include appropriate retry information where practical.
+- [ ] Configure proxy and client-IP handling securely for the Render deployment.
+- [ ] Add regression tests for requests within and beyond configured limits, including endpoint-specific limits.
+- [ ] Document rate-limit settings and their operational trade-offs.
+
+**Technical consideration:** In-memory rate limiting is sufficient for a single backend instance. Evaluate shared storage, such as Redis, if the application moves to multiple backend instances.
+
+**Security requirement:** Rate limiting must complement existing idempotency, transaction, and concurrency protections rather than replace them.
+
+### 4.25 Automated Dependency Security Auditing
+
+**Priority:** Medium
+
+**Status:** Planned — implementation has not started.
+
+Introduce continuous vulnerability monitoring for the project's npm dependencies and establish a controlled process for addressing vulnerable packages.
+
+**Implementation**
+
+- [ ] Audit existing dependencies and lockfiles across the root, frontend, and backend npm projects.
+- [ ] Run `npm audit` and review reported vulnerabilities by severity, exploitability, dependency usage, and available fixes.
+- [ ] Resolve actionable high- and critical-severity vulnerabilities without introducing unnecessary breaking upgrades.
+- [ ] Define CI vulnerability severity thresholds and failure behavior.
+- [ ] Add automated dependency auditing to GitHub Actions.
+- [ ] Configure GitHub Dependabot for npm dependency updates.
+- [ ] Review dependency update pull requests and inspect associated lockfile changes.
+- [ ] Run relevant unit, browser, E2E, and integration tests after dependency updates.
+- [ ] Document accepted vulnerabilities, unavailable fixes, and any explicitly deferred upgrades.
+
+**Security requirement:** Dependency updates must be reviewed and tested. Do not automatically apply potentially breaking upgrades using `npm audit fix --force`.
+
+### 4.26 Authentication and Authorization
+
+**Priority:** Critical — required before supporting multiple real users.
+
+**Status:** Planned — implementation has not started.
+
+Implement authentication and server-side authorization so users can access and modify only resources they are permitted to use.
+
+**Implementation**
+
+- [ ] Implement authentication and secure session/token management.
+- [ ] Implement server-side authorization for user-owned resources.
+- [ ] Restrict booking-history access to the authenticated user.
+- [ ] Authorize booking and hold creation, confirmation, cancellation, deletion, and modification against the authenticated user's identity.
+- [ ] Validate resource ownership across every user-specific API endpoint.
+- [ ] Prevent users from confirming, cancelling, or modifying bookings and holds belonging to other users.
+- [ ] Add regression tests for unauthenticated access to protected endpoints, unauthorized cross-user access, and privilege escalation attempts.
+
+**Security requirement:** Never treat a client-supplied `user_id` as proof of identity or resource ownership. Derive the authenticated user's identity from the verified session or token.
+
+### Suggested Security Hardening Implementation Order
+
+1. [ ] Complete an initial npm dependency vulnerability assessment.
+2. [ ] Implement strict API input validation.
+3. [ ] Implement secure API error handling.
+4. [ ] Implement authentication and authorization before supporting multiple real users.
+5. [ ] Implement API rate limiting and abuse protection.
+6. [ ] Integrate automated dependency auditing into CI and establish ongoing Dependabot review.
+
+**Completion standard for each task**
+
+- [ ] Implementation complete.
+- [ ] Automated regression tests added.
+- [ ] Existing relevant test suites pass.
+- [ ] CI integration verified, where applicable.
+- [ ] Security limitations and technical decisions documented.
 
 ## 5. Completed Milestones
 
