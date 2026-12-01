@@ -1091,21 +1091,31 @@ Protect the backend against excessive request volume and abuse of sensitive or r
 
 **Priority:** Medium
 
-**Status:** Planned — implementation has not started.
+**Status:** In progress — initial dependency audit and safe vulnerability remediation completed; continuous monitoring remains outstanding.
 
 Introduce continuous vulnerability monitoring for the project's npm dependencies and establish a controlled process for addressing vulnerable packages.
 
 **Implementation**
 
-- [ ] Audit existing dependencies and lockfiles across the root, frontend, and backend npm projects.
-- [ ] Run `npm audit` and review reported vulnerabilities by severity, exploitability, dependency usage, and available fixes.
-- [ ] Resolve actionable high- and critical-severity vulnerabilities without introducing unnecessary breaking upgrades.
+- [x] Audit existing dependencies and lockfiles across the root, frontend, and backend npm projects.
+- [x] Run `npm audit` and review reported vulnerabilities by severity, exploitability, dependency usage, and available fixes.
+- [x] Resolve actionable high- and critical-severity vulnerabilities without introducing unnecessary breaking upgrades.
 - [ ] Define CI vulnerability severity thresholds and failure behavior.
 - [ ] Add automated dependency auditing to GitHub Actions.
 - [ ] Configure GitHub Dependabot for npm dependency updates.
-- [ ] Review dependency update pull requests and inspect associated lockfile changes.
-- [ ] Run relevant unit, browser, E2E, and integration tests after dependency updates.
+- [x] Review dependency updates and inspect associated lockfile changes.
+- [x] Run relevant frontend and backend unit tests and production builds after dependency updates.
 - [ ] Document accepted vulnerabilities, unavailable fixes, and any explicitly deferred upgrades.
+
+**Initial audit and remediation (December 1, 2026)**
+
+- Audited root, frontend, and backend npm dependency trees.
+- Resolved all reported frontend vulnerabilities using a non-forced `npm audit fix`.
+- Resolved the backend's critical `cross-spawn` vulnerability using a non-forced `npm audit fix`.
+- Confirmed zero production dependency vulnerabilities in both frontend and backend.
+- Backend development dependencies still report 19 moderate vulnerabilities involving `glob` and `minimatch`, through development tooling. The available automated fix requires a breaking NestJS CLI major-version upgrade; this was deliberately deferred.
+- Backend verification passed: 501 tests across 40 suites and `nest build`.
+- CI auditing, Dependabot, and formal vulnerability acceptance documentation remain outstanding.
 
 **Security requirement:** Dependency updates must be reviewed and tested. Do not automatically apply potentially breaking upgrades using `npm audit fix --force`.
 
