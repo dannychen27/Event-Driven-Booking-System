@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46769454599",
+  "runId": "46769459950",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-01T23:24:28.000Z",
-  "generatedAt": "2026-12-01T23:27:09.797Z",
-  "generatedAtDisplay": "December 01, 2026 at 06:27:09 p.m.",
-  "commit": "707b6103e979187015b4231006d63f834bccc2fe",
-  "commitShort": "707b610",
-  "branch": "dependabot/npm_and_yarn/pg-8.23.1",
+  "runStartedAt": "2026-12-01T23:24:31.000Z",
+  "generatedAt": "2026-12-01T23:27:23.189Z",
+  "generatedAtDisplay": "December 01, 2026 at 06:27:23 p.m.",
+  "commit": "77866e45f4410d57d5b80143483134450101e7de",
+  "commitShort": "77866e4",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/multi-75c0a8599d",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46769454599",
+  "sourceRunId": "46769459950",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-01T23:24:28.000Z"
+  "sourceRunStartedAt": "2026-12-01T23:24:31.000Z"
 }
