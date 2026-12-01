@@ -110,7 +110,19 @@ describe("EventsService.searchEvents", () => {
 
         const sql = db.query.mock.calls[0][0] as string;
         expect(sql).not.toContain('ILIKE');
-        expect(sql).toContain('e.*');
+        for (const column of [
+            "e.id",
+            "e.name",
+            "e.description",
+            "e.venue_id",
+            "e.start_time",
+            "e.end_time",
+            "e.capacity",
+            "e.image_url",
+        ]) {
+            expect(sql).toContain(column);
+        }
+        expect(sql).not.toContain("e.*");
         expect(sql).toContain('ORDER BY e.start_time ASC');
     });
 

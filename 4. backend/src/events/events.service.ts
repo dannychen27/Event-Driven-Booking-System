@@ -19,7 +19,14 @@ export class EventsService {
   async getAllEvents() {
     const result = await this.db.query(`
       SELECT
-        e.*,
+        e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
         v.name AS venue_name,
         v.address AS venue_address,
         COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
@@ -123,7 +130,14 @@ export class EventsService {
     const result = await this.db.query<EventWithAttendeeCount>(
       `
             SELECT
-                e.*,
+                e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
                 v.name AS venue_name,
                 v.address AS venue_address,
                 COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
@@ -174,7 +188,14 @@ export class EventsService {
     const result = await this.db.query<EventWithAttendeeCount>(
       `
         SELECT
-          e.*,
+          e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
           v.name AS venue_name,
           v.address AS venue_address,
           COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
@@ -199,7 +220,14 @@ export class EventsService {
     const eventResult = await this.db.query(
       `
         SELECT
-            e.*,
+            e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
             v.name AS venue_name,
             v.address AS venue_address
         FROM events e

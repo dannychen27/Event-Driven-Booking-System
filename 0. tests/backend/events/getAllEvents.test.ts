@@ -25,7 +25,19 @@ describe("EventsService.getAllEvents", () => {
         expect(result).toEqual(allEventsFixture);
         expect(db.query).toHaveBeenCalledTimes(1);
 
-        expectNthQuery(db, 1, "e.*");
+        for (const column of [
+            "e.id",
+            "e.name",
+            "e.description",
+            "e.venue_id",
+            "e.start_time",
+            "e.end_time",
+            "e.capacity",
+            "e.image_url",
+        ]) {
+            expectNthQuery(db, 1, column);
+        }
+        expect(db.query.mock.calls[0][0]).not.toContain("e.*");
         expectNthQuery(db, 1, "JOIN venues");
         expectNthQuery(db, 1, "v.name AS venue_name");
         expectNthQuery(db, 1, "v.address AS venue_address");
