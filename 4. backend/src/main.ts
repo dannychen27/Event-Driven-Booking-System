@@ -15,7 +15,7 @@ async function bootstrap() {
   const frontendOrigin = resolveFrontendOrigin();
 
   app.enableCors({
-    origin: [frontendOrigin, 'https://dannychen27.github.io'],
+    origin: [frontendOrigin],
   });
 
   await app.listen(process.env.PORT ?? 3000, '0.0.0.0');

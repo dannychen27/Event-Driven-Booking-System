@@ -1,28 +1,27 @@
 # Concurrency-Safe Event Booking System
 
-[![Coverage Reports](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-pages.yml/badge.svg)](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-pages.yml)
-[![Coverage updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.generatedAtDisplay&label=Coverage%20updated%20%28Toronto%20time%29&style=flat&cacheSeconds=300&v=2)](https://dannychen27.github.io/Event-Driven-Booking-System/)
-[![Coverage commit](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.commitShort&label=Coverage%20commit&style=flat&cacheSeconds=300)](https://github.com/dannychen27/Event-Driven-Booking-System/commits/main/)
+[![Coverage Reports](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-history.yml/badge.svg)](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-history.yml)
+[![Coverage updated](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.generatedAtDisplay&label=Coverage%20updated%20%28Toronto%20time%29&style=flat&cacheSeconds=300&v=2)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Coverage commit](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.commitShort&label=Coverage%20commit&style=flat&cacheSeconds=300)](https://github.com/dannychen27/Event-Driven-Booking-System/commits/main/)
 
-[![Total Tests Passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.totalTestsPassedDisplay&label=Total%20Tests%20Passed&style=flat&color=brightgreen&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/)
-[![Total Tests Failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.totalTestsFailedDisplay&label=Total%20Tests%20Failed&style=flat&color=red&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/)
+[![Total Tests Passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.totalTestsPassedDisplay&label=Total%20Tests%20Passed&style=flat&color=brightgreen&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Total Tests Failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.totalTestsFailedDisplay&label=Total%20Tests%20Failed&style=flat&color=red&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
 
-[![Backend passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendTestsPassedDisplay&label=Backend%20passed&style=flat&color=brightgreen&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
-[![Backend failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendTestsFailedDisplay&label=Backend%20failed&style=flat&color=red&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
+[![Backend passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendTestsPassedDisplay&label=Backend%20passed&style=flat&color=brightgreen&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Backend failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendTestsFailedDisplay&label=Backend%20failed&style=flat&color=red&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
 
-[![Backend Statements](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendStatements&label=Backend%20Statements&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
-[![Backend Branches](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendBranches&label=Backend%20Branches&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
-[![Backend Functions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendFunctions&label=Backend%20Functions&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
-[![Backend Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.backendLines&label=Backend%20Lines&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
+[![Backend Statements](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendStatements&label=Backend%20Statements&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Backend Branches](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendBranches&label=Backend%20Branches&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Backend Functions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendFunctions&label=Backend%20Functions&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Backend Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.backendLines&label=Backend%20Lines&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
 
-[![Frontend passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendTestsPassedDisplay&label=Frontend%20passed&style=flat&color=brightgreen&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-[![Frontend failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendTestsFailedDisplay&label=Frontend%20failed&style=flat&color=red&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
+[![Frontend passed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendTestsPassedDisplay&label=Frontend%20passed&style=flat&color=brightgreen&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Frontend failed](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendTestsFailedDisplay&label=Frontend%20failed&style=flat&color=red&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
 
-[![Frontend Statements](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendStatements&label=Frontend%20Statements&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-[![Frontend Branches](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendBranches&label=Frontend%20Branches&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-[![Frontend Functions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendFunctions&label=Frontend%20Functions&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-[![Frontend Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fdannychen27.github.io%2FEvent-Driven-Booking-System%2Fcoverage-info.json&query=%24.frontendLines&label=Frontend%20Lines&suffix=%25&style=flat&cacheSeconds=300)](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-
+[![Frontend Statements](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendStatements&label=Frontend%20Statements&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Frontend Branches](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendBranches&label=Frontend%20Branches&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Frontend Functions](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendFunctions&label=Frontend%20Functions&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
+[![Frontend Lines](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json&query=%24.frontendLines&label=Frontend%20Lines&suffix=%25&style=flat&cacheSeconds=300)](https%3A%2F%2Fraw.githubusercontent.com%2Fdannychen27%2FEvent-Driven-Booking-System%2Fcoverage-history%2Flatest.json)
 
 ## Project Links
 
@@ -399,25 +398,21 @@ settings before running these commands.
 
 Generate backend and frontend coverage reports from the project root.
 
-```bash
-npm run coverage
-```
+Run `npm run coverage` to execute the backend Jest coverage suite
+followed by the frontend Vitest coverage suite.
 
-This runs the backend Jest coverage suite followed by the frontend
-Vitest coverage suite.
+GitHub Actions generates detailed HTML coverage reports for both
+the backend and frontend, then publishes them as downloadable ZIP archives
+on GitHub Releases.
 
-GitHub Actions publishes detailed HTML coverage reports and
-uploads coverage reports as downloadable workflow artifacts.
+View the published coverage reports:
 
-View the latest published coverage reports:
+- [Coverage report releases](https://github.com/dannychen27/Event-Driven-Booking-System/releases)
+- [Coverage history workflow runs](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-history.yml)
 
-- [Backend coverage report](https://dannychen27.github.io/Event-Driven-Booking-System/backend/)
-- [Frontend coverage report](https://dannychen27.github.io/Event-Driven-Booking-System/frontend/)
-- [Coverage workflow runs and artifacts](https://github.com/dannychen27/Event-Driven-Booking-System/actions/workflows/coverage-pages.yml)
-
-Backend coverage is measured using Jest,
-while frontend coverage uses Vitest with the V8 coverage provider.
-Aggregate figures include test-support files and other files included by each coverage configuration.
+Backend coverage is measured using Jest, while frontend coverage uses
+Vitest with the V8 coverage provider. Aggregate figures include
+test-support files and other files included by each coverage configuration.
 
 ## Quick Start
 
