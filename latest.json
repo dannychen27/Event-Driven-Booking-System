@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46779232755",
+  "runId": "46779249092",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-02T00:28:49.000Z",
-  "generatedAt": "2026-12-02T00:31:43.131Z",
-  "generatedAtDisplay": "December 01, 2026 at 07:31:43 p.m.",
-  "commit": "ff89a6862fa8f15c8d8718b1f59728a503f2d340",
-  "commitShort": "ff89a68",
-  "branch": "dependabot/npm_and_yarn/3.-frontend/multi-75c0a8599d",
+  "runStartedAt": "2026-12-02T00:28:56.000Z",
+  "generatedAt": "2026-12-02T00:31:46.001Z",
+  "generatedAtDisplay": "December 01, 2026 at 07:31:46 p.m.",
+  "commit": "0d13d5fc4afc4252fed9d5e7eb316b5e03732d2e",
+  "commitShort": "0d13d5f",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/eslint-plugin-react-refresh-0.5.8",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46779232755",
+  "sourceRunId": "46779249092",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-02T00:28:49.000Z"
+  "sourceRunStartedAt": "2026-12-02T00:28:56.000Z"
 }
