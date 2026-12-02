@@ -1123,11 +1123,11 @@ Protect the backend against excessive request volume and abuse of sensitive or r
 
 **Priority:** Medium
 
-**Status:** In progress — initial audits and safe vulnerability remediation completed; reusable audit reporting, CI enforcement, and Dependabot configuration remain.
+**Status:** Implementation complete — consolidated dependency auditing, CI enforcement, and weekly Dependabot updates are configured and verified. Initial Dependabot update review and regression testing are in progress.
 
 Introduce continuous vulnerability monitoring for the project's npm dependencies and establish a controlled process for addressing vulnerable packages.
 
-**Initial audit baseline — December 1, 2026**
+**Initial dependency audit — December 1, 2026**
 
 | Dependency tree | Full audit | Production-only audit |
 |---|---:|---:|
@@ -1136,46 +1136,44 @@ Introduce continuous vulnerability monitoring for the project's npm dependencies
 | Backend | 19 moderate | 0 |
 | **Total** | **19 moderate** | **0** |
 
-- Resolved the backend's high-severity `ws` vulnerability using a non-forced npm audit fix.
-- Remaining backend findings involve `glob` and `minimatch` through development tooling, including Nest CLI and Jest dependencies.
-- The suggested complete remediation requires a breaking Nest CLI 12 upgrade. This upgrade is deferred pending a deliberate compatibility review.
-- No high- or critical-severity vulnerabilities remain in the current full dependency audits.
+- Resolved the actionable high-severity `ws` vulnerability without forcing breaking upgrades.
+- Remaining findings involve moderate-severity development dependencies, including `glob` and `minimatch`, through Nest CLI and Jest tooling.
+- Complete remediation may require a breaking Nest CLI major-version upgrade. This remains deferred pending compatibility review.
+- No high- or critical-severity vulnerabilities remain in the full dependency audits.
 - All three production-only audits report zero vulnerabilities.
 
 **Implementation**
 
 - [x] Audit dependencies and lockfiles across the root, frontend, and backend npm projects.
-- [x] Run `npm audit` and review reported vulnerabilities by severity, dependency usage, and available fixes.
+- [x] Run `npm audit` and review vulnerabilities by severity, dependency usage, and available fixes.
 - [x] Resolve actionable high-severity vulnerabilities without introducing unnecessary breaking upgrades.
 - [x] Verify production-only audits report zero vulnerabilities across all three projects.
-- [x] Document remaining moderate development-dependency findings and the deferred breaking upgrade.
-- [ ] Create a reusable root command, `npm run audit:all`, that audits all three dependency trees and reports vulnerability counts by severity.
-- [ ] Include production-only audit results in the consolidated report.
-- [ ] Define CI severity thresholds and failure behavior.
-- [ ] Add the consolidated audit command to GitHub Actions.
-- [ ] Configure GitHub Dependabot for root npm dependencies, frontend npm dependencies, backend npm dependencies, and GitHub Actions.
-- [ ] Review dependency update pull requests and inspect associated lockfile changes.
-- [ ] Run relevant unit, browser, E2E, and integration tests after dependency updates.
-- [ ] Verify the automated audit workflow in GitHub Actions after pushing the changes.
+- [x] Document remaining moderate development-dependency findings and deferred breaking upgrades.
+- [x] Create reusable root command `npm run audit:all` to audit all three dependency trees.
+- [x] Include production-only audit results in the consolidated report.
+- [x] Define CI severity thresholds and failure behavior.
+- [x] Add the consolidated audit command to GitHub Actions.
+- [x] Configure weekly Dependabot updates for root npm, frontend npm, backend npm, and GitHub Actions.
+- [x] Confirm Dependabot recognizes all four dependency manifests and workflow configuration on the default branch.
+- [x] Verify the automated dependency audit workflow in GitHub Actions.
+- [x] Review initial Dependabot update jobs and their outcomes.
+- [ ] Inspect dependency and lockfile changes before accepting updates.
+- [ ] Run relevant unit, browser, E2E, and integration tests after accepted dependency updates.
 
-**Immediate Tasks**
+**Initial Dependabot run — December 1, 2026**
 
-1. [ ] Implement `npm run audit:all` with a consolidated report for root, frontend, and backend dependencies.
-2. [ ] Include full and production-only vulnerability counts, grouped by severity.
-3. [ ] Configure the audit command to fail on high- or critical-severity vulnerabilities while reporting moderate and low findings without failing.
-4. [ ] Add the audit command to the GitHub Actions CI workflow.
-5. [ ] Add weekly Dependabot configuration for all three npm projects and GitHub Actions.
-6. [ ] Run the audit command locally and verify its reporting and exit behavior.
-7. [ ] Push the changes and verify the GitHub Actions audit step succeeds.
+- Dependabot opened 17 update pull requests (#31–#47).
+- Frontend and backend update checks reached GitHub's default five-open-PR limit; no dependency-resolution failure was reported.
+- Root npm and GitHub Actions update checks completed successfully.
 
-**CI vulnerability policy**
+**CI security policy**
 
-- High or critical vulnerabilities in any dependency tree: fail CI.
-- Moderate or low vulnerabilities: report in the audit output without failing CI.
-- Documented moderate development-dependency findings may remain until a safe compatible upgrade is available.
-- Production dependencies must remain free of high- and critical-severity findings.
+- High- or critical-severity vulnerabilities in any dependency tree fail the audit.
+- Moderate- and low-severity findings are reported but do not fail CI.
+- Production dependencies must remain free of high- and critical-severity vulnerabilities.
+- Dependency updates must be reviewed and tested before acceptance.
 
-**Security requirement:** Dependency updates must be reviewed and tested. Do not automatically apply potentially breaking upgrades using `npm audit fix --force`.
+**Security requirement:** Continue monitoring accepted development-dependency vulnerabilities and revisit deferred upgrades when compatible fixes become available. Never use `npm audit fix --force` to bypass breaking changes.
 
 ### 4.26 Authentication and Authorization
 
