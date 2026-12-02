@@ -121,19 +121,38 @@ function validateRelativeDateRange(input: unknown): RelativeDateRange {
     case 'TODAY':
     case 'TOMORROW':
     case 'YESTERDAY':
+    case 'THIS_WEEK':
+    case 'NEXT_WEEK':
+    case 'LAST_WEEK':
     case 'THIS_WEEKEND':
     case 'NEXT_WEEKEND':
+    case 'WEEKEND':
+    case 'THIS_MONTH':
+    case 'NEXT_MONTH':
+    case 'LAST_MONTH':
+    case 'THIS_YEAR':
+    case 'NEXT_YEAR':
+    case 'LAST_YEAR':
+    case 'THIS_DECADE':
+    case 'NEXT_DECADE':
+    case 'LAST_DECADE':
+    case 'THIS_CENTURY':
+    case 'NEXT_CENTURY':
+    case 'LAST_CENTURY':
+    case 'THIS_HOUR':
+    case 'NEXT_HOUR':
+    case 'LAST_HOUR':
+    case 'RIGHT_NOW':
     case 'NEXT_BUSINESS_DAY':
     case 'PREVIOUS_BUSINESS_DAY':
       validateExactKeys(value, ['kind']);
-      return { kind: value.kind };
+      return { kind: value.kind } as RelativeDateRange;
 
     case 'DAYS_FROM_NOW':
     case 'DAYS_AGO':
     case 'BUSINESS_DAYS_FROM_NOW':
     case 'BUSINESS_DAYS_AGO': {
       validateExactKeys(value, ['kind', 'days']);
-
       if (
         typeof value.days !== 'number' ||
         !Number.isInteger(value.days) ||
@@ -144,11 +163,103 @@ function validateRelativeDateRange(input: unknown): RelativeDateRange {
           'relativeDate.days must be an integer between 1 and 365',
         );
       }
+      return { kind: value.kind, days: value.days };
+    }
 
-      return {
-        kind: value.kind,
-        days: value.days,
-      };
+    case 'WEEKS_FROM_NOW':
+    case 'WEEKS_AGO': {
+      validateExactKeys(value, ['kind', 'weeks']);
+      if (
+        typeof value.weeks !== 'number' ||
+        !Number.isInteger(value.weeks) ||
+        value.weeks < 1 ||
+        value.weeks > 52
+      ) {
+        throw new Error(
+          'relativeDate.weeks must be an integer between 1 and 52',
+        );
+      }
+      return { kind: value.kind, weeks: value.weeks };
+    }
+
+    case 'MONTHS_FROM_NOW':
+    case 'MONTHS_AGO': {
+      validateExactKeys(value, ['kind', 'months']);
+      if (
+        typeof value.months !== 'number' ||
+        !Number.isInteger(value.months) ||
+        value.months < 1 ||
+        value.months > 24
+      ) {
+        throw new Error(
+          'relativeDate.months must be an integer between 1 and 24',
+        );
+      }
+      return { kind: value.kind, months: value.months };
+    }
+
+    case 'YEARS_FROM_NOW':
+    case 'YEARS_AGO': {
+      validateExactKeys(value, ['kind', 'years']);
+      if (
+        typeof value.years !== 'number' ||
+        !Number.isInteger(value.years) ||
+        value.years < 1 ||
+        value.years > 10
+      ) {
+        throw new Error(
+          'relativeDate.years must be an integer between 1 and 10',
+        );
+      }
+      return { kind: value.kind, years: value.years };
+    }
+
+    case 'HOURS_FROM_NOW':
+    case 'HOURS_AGO': {
+      validateExactKeys(value, ['kind', 'hours']);
+      if (
+        typeof value.hours !== 'number' ||
+        !Number.isInteger(value.hours) ||
+        value.hours < 1 ||
+        value.hours > 720
+      ) {
+        throw new Error(
+          'relativeDate.hours must be an integer between 1 and 720',
+        );
+      }
+      return { kind: value.kind, hours: value.hours };
+    }
+
+    case 'MINUTES_FROM_NOW':
+    case 'MINUTES_AGO': {
+      validateExactKeys(value, ['kind', 'minutes']);
+      if (
+        typeof value.minutes !== 'number' ||
+        !Number.isInteger(value.minutes) ||
+        value.minutes < 1 ||
+        value.minutes > 1440
+      ) {
+        throw new Error(
+          'relativeDate.minutes must be an integer between 1 and 1440',
+        );
+      }
+      return { kind: value.kind, minutes: value.minutes };
+    }
+
+    case 'SECONDS_FROM_NOW':
+    case 'SECONDS_AGO': {
+      validateExactKeys(value, ['kind', 'seconds']);
+      if (
+        typeof value.seconds !== 'number' ||
+        !Number.isInteger(value.seconds) ||
+        value.seconds < 1 ||
+        value.seconds > 86400
+      ) {
+        throw new Error(
+          'relativeDate.seconds must be an integer between 1 and 86400',
+        );
+      }
+      return { kind: value.kind, seconds: value.seconds };
     }
 
     case 'WEEKDAY':
@@ -175,7 +286,7 @@ function validateRelativeDateRange(input: unknown): RelativeDateRange {
       };
 
     default:
-      throw new Error('Unsupported relative date kind');
+      throw new Error(`Unsupported relative date kind: ${value.kind}`);
   }
 }
 

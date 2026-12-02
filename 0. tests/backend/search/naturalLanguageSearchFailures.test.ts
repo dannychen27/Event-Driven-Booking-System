@@ -1,4 +1,5 @@
 import {
+    Logger,
     ServiceUnavailableException,
     BadGatewayException,
 } from '@nestjs/common';
@@ -47,6 +48,10 @@ describe("NaturalLanguageSearchService", () => {
             interpreter as unknown as GeminiEventSearchInterpreter,
             ranker as unknown as GeminiEventRanker,
         );
+    });
+
+    afterEach(() => {
+        jest.restoreAllMocks();
     });
 
     it('maps interpreter service-unavailable errors to ServiceUnavailableException', async () => {
@@ -105,6 +110,10 @@ describe("NaturalLanguageSearchService", () => {
     });
 
     it('maps invalid Gemini search plans to BadGatewayException', async () => {
+        const loggerErrorSpy = jest
+            .spyOn(Logger.prototype, 'error')
+            .mockImplementation(() => {});
+
         interpreter.interpret.mockRejectedValueOnce(
             new InvalidGeminiSearchPlanError('Gemini returned an invalid search plan'),
         );
@@ -117,5 +126,14 @@ describe("NaturalLanguageSearchService", () => {
 
         expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
         expect(ranker.rank).not.toHaveBeenCalled();
+
+        expect(loggerErrorSpy).toHaveBeenCalled();
+        expect(loggerErrorSpy.mock.calls[0][0]).toEqual(
+            expect.objectContaining({
+                event: 'gemini.search_plan.invalid',
+                errorName: 'InvalidGeminiSearchPlanError',
+                errorMessage: 'Gemini returned an invalid search plan',
+            }),
+        );
     });
 });
