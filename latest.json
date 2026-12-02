@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46779249092",
+  "runId": "46799964501",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-02T00:28:56.000Z",
-  "generatedAt": "2026-12-02T00:31:46.001Z",
-  "generatedAtDisplay": "December 01, 2026 at 07:31:46 p.m.",
-  "commit": "0d13d5fc4afc4252fed9d5e7eb316b5e03732d2e",
-  "commitShort": "0d13d5f",
-  "branch": "dependabot/npm_and_yarn/3.-frontend/eslint-plugin-react-refresh-0.5.8",
+  "runStartedAt": "2026-12-02T03:05:29.000Z",
+  "generatedAt": "2026-12-02T03:07:37.669Z",
+  "generatedAtDisplay": "December 01, 2026 at 10:07:37 p.m.",
+  "commit": "f02064521dc2f511782893d55e0e3426a8714671",
+  "commitShort": "f020645",
+  "branch": "dependabot/npm_and_yarn/4.-backend/prettier-3.10.1",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46779249092",
+  "sourceRunId": "46799964501",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-02T00:28:56.000Z"
+  "sourceRunStartedAt": "2026-12-02T03:05:29.000Z"
 }
