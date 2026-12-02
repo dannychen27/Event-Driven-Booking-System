@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46777764765",
+  "runId": "46778147111",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-02T00:18:46.000Z",
-  "generatedAt": "2026-12-02T00:21:37.588Z",
-  "generatedAtDisplay": "December 01, 2026 at 07:21:37 p.m.",
-  "commit": "d024b9c858e5ff5d45a10d1ca70eedca1cba74bc",
-  "commitShort": "d024b9c",
-  "branch": "main",
+  "runStartedAt": "2026-12-02T00:21:15.000Z",
+  "generatedAt": "2026-12-02T00:24:07.409Z",
+  "generatedAtDisplay": "December 01, 2026 at 07:24:07 p.m.",
+  "commit": "058024d272b1738c5a542c5065638e17ebc39f59",
+  "commitShort": "058024d",
+  "branch": "dependabot/npm_and_yarn/prisma/client-7.10.1",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46777764765",
+  "sourceRunId": "46778147111",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-02T00:18:46.000Z"
+  "sourceRunStartedAt": "2026-12-02T00:21:15.000Z"
 }
