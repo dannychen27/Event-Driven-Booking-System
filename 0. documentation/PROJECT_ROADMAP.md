@@ -268,13 +268,13 @@ Broader backend validation, provider-failure, and loading/error-state verificati
 - [ ] Never expose database credentials or privileged backend configuration to the frontend.
 - [ ] Do not use destructive database initialization or reset scripts in production.
 - [x] Preserve existing database safety protections.
-- [ ] Keep deployment reproducible and document the required configuration.
+- [x] Keep deployment reproducible and document the required configuration.
 - [ ] Avoid introducing infrastructure solely to add résumé keywords.
 
 #### Definition of Done
 
 - [x] The frontend and backend are publicly accessible.
-- [ ] The deployed application uses the intended production database and showcase data.
+- [x] The deployed application uses the intended production database and showcase data.
 - [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
 - [x] Production configuration and deployment instructions are documented.
 
