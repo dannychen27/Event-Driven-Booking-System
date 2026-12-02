@@ -7,6 +7,8 @@ import { StructuredLogger } from './observability/structured-logger';
 import { resolveFrontendOrigin } from './config/frontend-origin';
 
 async function bootstrap() {
+  console.log(`[Runtime] Node.js ${process.version}`);
+
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });
