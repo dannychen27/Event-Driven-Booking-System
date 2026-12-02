@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "46778923392",
+  "runId": "46779232755",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-02T00:26:38.000Z",
-  "generatedAt": "2026-12-02T00:28:54.773Z",
-  "generatedAtDisplay": "December 01, 2026 at 07:28:54 p.m.",
-  "commit": "2679a31b1f074d031db73f849c3e18de02e68d79",
-  "commitShort": "2679a31",
-  "branch": "main",
+  "runStartedAt": "2026-12-02T00:28:49.000Z",
+  "generatedAt": "2026-12-02T00:31:43.131Z",
+  "generatedAtDisplay": "December 01, 2026 at 07:31:43 p.m.",
+  "commit": "ff89a6862fa8f15c8d8718b1f59728a503f2d340",
+  "commitShort": "ff89a68",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/multi-75c0a8599d",
   "backendStatements": 90.99,
   "backendBranches": 87.96,
   "backendFunctions": 90.14,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "46778923392",
+  "sourceRunId": "46779232755",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-02T00:26:38.000Z"
+  "sourceRunStartedAt": "2026-12-02T00:28:49.000Z"
 }
