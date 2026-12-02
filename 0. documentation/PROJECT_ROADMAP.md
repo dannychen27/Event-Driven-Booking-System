@@ -233,7 +233,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 
 - [x] Verify the production Venues and Booking History pages.
 - [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
-- [ ] Verify Gemini-powered natural-language search in production.
+- [x] Verify Gemini-powered natural-language search in production.
 - [x] Verify booking creation, cancellation, and history.
 - [ ] Verify deployed backend validation behavior.
 - [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
@@ -245,6 +245,22 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [ ] Inspect backend logs for production errors.
 - [ ] Confirm the application works without local development dependencies.
 - [x] Record the public application URL and deployment instructions in the README.
+
+##### Gemini Relative-Date Search — December 1, 2026
+
+**Deployment verified:** Render deployment `d55fe6b`.
+
+- [x] Verify the original query, "Find technology meetups this week", no longer returns HTTP 502.
+- [x] Verify the natural-language search endpoint returns HTTP 201 for the original reproducing query.
+- [x] Verify "Find technology meetups next week" returns Toronto AI Builders Meetup on December 10, 2026.
+- [x] Verify "Find events this weekend" returns Coffee, Careers & Connections on December 5, 2026.
+- [x] Confirm the returned event dates are consistent with the relative-date queries.
+- [x] Verify backend startup succeeds and the health endpoint returns HTTP 200.
+
+The original `THIS_WEEK` validation regression is resolved in production. Three representative
+relative-date searches were successfully exercised against the deployed Gemini-powered search
+workflow. The backend started successfully and its health endpoint responded as expected.
+Broader backend validation, provider-failure, and loading/error-state verification remain open.
 
 #### Deployment Constraints
 
