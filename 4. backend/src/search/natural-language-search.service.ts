@@ -1,5 +1,6 @@
 import {
   Injectable,
+  Logger,
   ServiceUnavailableException,
   BadGatewayException,
 } from '@nestjs/common';
@@ -25,6 +26,7 @@ import { InvalidGeminiSearchPlanError } from '../events/search/InvalidGeminiSear
 
 @Injectable()
 export class NaturalLanguageSearchService {
+  private readonly logger = new Logger(NaturalLanguageSearchService.name);
   constructor(
     private readonly eventsService: EventsService,
     private readonly interpreter: GeminiEventSearchInterpreter,
@@ -118,6 +120,15 @@ export class NaturalLanguageSearchService {
       };
     } catch (error: unknown) {
       if (error instanceof InvalidGeminiSearchPlanError) {
+        this.logger.error(
+          {
+            event: 'gemini.search_plan.invalid',
+            errorName: error.name,
+            errorMessage: error.message,
+          },
+          error.stack,
+        );
+
         throw new BadGatewayException(
           'I couldn’t interpret that search correctly. Please try rephrasing your request.',
         );
