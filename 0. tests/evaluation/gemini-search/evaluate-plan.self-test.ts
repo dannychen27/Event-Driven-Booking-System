@@ -33,6 +33,54 @@ function runSelfTest(): void {
   assert.equal(correctRelativeResult.resolutionCorrect, true);
   console.log('PASS an exact relative-date plan and its resolved boundaries score correctly');
 
+  const mixedDateRepresentations = evaluatePlan(
+    relativeCase,
+    {
+      ...correctRelativePlan,
+      startAfter: '2026-12-10T00:00:00-05:00',
+      startBefore: '2026-12-11T00:00:00-05:00',
+    },
+  );
+
+  assert.equal(mixedDateRepresentations.structuralCorrect, false);
+  assert.equal(mixedDateRepresentations.temporalCorrect, false);
+  assert.equal(mixedDateRepresentations.resolutionCorrect, false);
+  console.log('PASS mixed relative and explicit date representations fail scoring');
+
+  const thisMonthCase = getCase('relative-07');
+  const explicitMonthPlan: NaturalLanguageSearchPlan = {
+    startAfter: '2026-12-01T00:00:00-05:00',
+    startBefore: '2027-01-01T00:00:00-05:00',
+  };
+
+  const explicitMonthResult = evaluatePlan(
+    thisMonthCase,
+    explicitMonthPlan,
+  );
+
+  assert.equal(explicitMonthResult.structuralCorrect, true);
+  assert.equal(explicitMonthResult.temporalCorrect, true);
+  assert.equal(explicitMonthResult.resolutionCorrect, true);
+  console.log('PASS equivalent explicit month boundaries pass all correctness scores');
+
+  const nextMonthCase = getCase('combined-07');
+  const explicitNextMonthPlan: NaturalLanguageSearchPlan = {
+    intent: 'science talks',
+    startAfter: '2027-01-01T00:00:00-05:00',
+    startBefore: '2027-02-01T00:00:00-05:00',
+    timeOfDay: ['MORNING', 'AFTERNOON'],
+  };
+
+  const explicitNextMonthResult = evaluatePlan(
+    nextMonthCase,
+    explicitNextMonthPlan,
+  );
+
+  assert.equal(explicitNextMonthResult.structuralCorrect, true);
+  assert.equal(explicitNextMonthResult.temporalCorrect, true);
+  assert.equal(explicitNextMonthResult.resolutionCorrect, true);
+  console.log('PASS equivalent next-month boundaries preserve other temporal constraints');
+
   const incorrectExpectedRange = evaluatePlan(
     {
       ...relativeCase,
@@ -44,10 +92,10 @@ function runSelfTest(): void {
     correctRelativePlan,
   );
 
-  assert.equal(incorrectExpectedRange.structuralCorrect, true);
-  assert.equal(incorrectExpectedRange.temporalCorrect, true);
+  assert.equal(incorrectExpectedRange.temporalCorrect, false);
   assert.equal(incorrectExpectedRange.resolutionCorrect, false);
-  console.log('PASS independent expected boundaries detect a resolver mismatch');
+  assert.equal(incorrectExpectedRange.structuralCorrect, false);
+  console.log('PASS incorrect expected boundaries fail semantic temporal and structural scoring');
 
   const missingRelativeExpression = evaluatePlan(
     relativeCase,

@@ -5,8 +5,16 @@ export type GeminiClient = {
       contents: string;
       config: {
         responseMimeType: string;
-        responseSchema: object;
-      };
+      } & (
+        | {
+            responseSchema: object;
+            responseJsonSchema?: never;
+          }
+        | {
+            responseJsonSchema: object;
+            responseSchema?: never;
+          }
+      );
     }) => Promise<{ text?: string }>;
   };
 };

@@ -68,6 +68,60 @@ function fieldsMatch(
 }
 
 
+function getActualResolvedRange(
+  testCase: BenchmarkCase,
+  actual: NaturalLanguageSearchPlan,
+): { startAfter: string; startBefore: string } | null {
+  if (
+    actual.relativeDate &&
+    (actual.startAfter !== undefined || actual.startBefore !== undefined)
+  ) {
+    return null;
+  }
+
+  if (actual.relativeDate) {
+    try {
+      return resolveRelativeDateRange(
+        actual.relativeDate,
+        new Date(testCase.referenceDate),
+      );
+    } catch {
+      return null;
+    }
+  }
+
+  if (
+    typeof actual.startAfter === 'string' &&
+    typeof actual.startBefore === 'string'
+  ) {
+    return {
+      startAfter: actual.startAfter,
+      startBefore: actual.startBefore,
+    };
+  }
+
+  return null;
+}
+
+function dateRangesMatch(
+  actual: { startAfter: string; startBefore: string } | null,
+  expected: { startAfter: string; startBefore: string },
+): boolean {
+  if (!actual) return false;
+
+  const actualStart = Date.parse(actual.startAfter);
+  const actualEnd = Date.parse(actual.startBefore);
+  const expectedStart = Date.parse(expected.startAfter);
+  const expectedEnd = Date.parse(expected.startBefore);
+
+  return (
+    Number.isFinite(actualStart) &&
+    Number.isFinite(actualEnd) &&
+    actualStart === expectedStart &&
+    actualEnd === expectedEnd
+  );
+}
+
 function resolutionMatches(
   testCase: BenchmarkCase,
   actual: NaturalLanguageSearchPlan,
@@ -75,21 +129,72 @@ function resolutionMatches(
   const expected = testCase.expectedResolvedRange;
 
   if (!expected) return null;
-  if (!actual.relativeDate) return false;
 
-  try {
-    const resolved = resolveRelativeDateRange(
-      actual.relativeDate,
-      new Date(testCase.referenceDate),
-    );
+  return dateRangesMatch(
+    getActualResolvedRange(testCase, actual),
+    expected,
+  );
+}
 
-    return (
-      Date.parse(resolved.startAfter) === Date.parse(expected.startAfter) &&
-      Date.parse(resolved.startBefore) === Date.parse(expected.startBefore)
-    );
-  } catch {
-    return false;
+function structuralFieldsMatch(
+  testCase: BenchmarkCase,
+  actual: NaturalLanguageSearchPlan,
+  fields: readonly (keyof NaturalLanguageSearchPlan)[],
+): boolean {
+  const expected = testCase.expected;
+  const hasExpectedDate =
+    expected.relativeDate !== undefined ||
+    expected.startAfter !== undefined ||
+    expected.startBefore !== undefined;
+
+  if (!hasExpectedDate || !testCase.expectedResolvedRange) {
+    return fieldsMatch(actual, expected, fields);
   }
+
+  const nonDateFields = fields.filter(
+    (field) =>
+      field !== 'relativeDate' &&
+      field !== 'startAfter' &&
+      field !== 'startBefore',
+  );
+
+  return (
+    fieldsMatch(actual, expected, nonDateFields) &&
+    dateRangesMatch(
+      getActualResolvedRange(testCase, actual),
+      testCase.expectedResolvedRange,
+    )
+  );
+}
+
+function temporalFieldsMatch(
+  testCase: BenchmarkCase,
+  actual: NaturalLanguageSearchPlan,
+): boolean {
+  const expected = testCase.expected;
+  const hasExpectedDate =
+    expected.relativeDate !== undefined ||
+    expected.startAfter !== undefined ||
+    expected.startBefore !== undefined;
+
+  if (!hasExpectedDate || !testCase.expectedResolvedRange) {
+    return fieldsMatch(actual, expected, TEMPORAL_FIELDS);
+  }
+
+  const nonDateTemporalFields = TEMPORAL_FIELDS.filter(
+    (field) =>
+      field !== 'relativeDate' &&
+      field !== 'startAfter' &&
+      field !== 'startBefore',
+  );
+
+  return (
+    fieldsMatch(actual, expected, nonDateTemporalFields) &&
+    dateRangesMatch(
+      getActualResolvedRange(testCase, actual),
+      testCase.expectedResolvedRange,
+    )
+  );
 }
 
 export function evaluatePlan(
@@ -101,8 +206,6 @@ export function evaluatePlan(
   const structuralFields = ALL_PLAN_FIELDS.filter(
     (field) => !(testCase.reviewIntent && field === 'intent'),
   );
-
-  const temporalFields = TEMPORAL_FIELDS;
 
   const hasExpectedTemporalFields = expectedFields.some((field) =>
     TEMPORAL_FIELDS.includes(
@@ -116,11 +219,11 @@ export function evaluatePlan(
     schemaValid: true,
     structuralCorrect:
       expectedFields.length > 0
-        ? fieldsMatch(actual, testCase.expected, structuralFields)
+        ? structuralFieldsMatch(testCase, actual, structuralFields)
         : null,
     temporalCorrect:
       hasExpectedTemporalFields
-        ? fieldsMatch(actual, testCase.expected, temporalFields)
+        ? temporalFieldsMatch(testCase, actual)
         : null,
     resolutionCorrect: resolutionMatches(testCase, actual),
     errors: [],

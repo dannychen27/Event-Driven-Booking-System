@@ -21,6 +21,23 @@ describe("GeminiSearchInterpreter errors", () => {
         ).rejects.toThrow(/unsupported natural-language search field/i);
     });
 
+    it("should include the rejected relative date in validation errors", () => {
+        const invalidPlan = {
+            relativeDate: {
+                kind: "WEEKDAY",
+                weekday: "FRIDAY",
+                occurrence: "THIS",
+                days: 1,
+            },
+        };
+
+        expect(() =>
+            parseNaturalLanguageSearchPlan(JSON.stringify(invalidPlan)),
+        ).toThrow(
+            'Gemini returned an invalid search plan: Invalid fields in relative date range; relativeDate={"kind":"WEEKDAY","weekday":"FRIDAY","occurrence":"THIS","days":1}',
+        );
+    });
+
     it("should reject invalid JSON", () => {
         expect(() => parseNaturalLanguageSearchPlan("not JSON"))
             .toThrow("Gemini returned invalid JSON");
