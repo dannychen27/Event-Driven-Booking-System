@@ -60,6 +60,8 @@ export class GeminiEventSearchInterpreter {
         'Use THIS_WEEK, NEXT_WEEK, or LAST_WEEK for calendar-week expressions. Weeks run Sunday through Saturday in the America/Toronto timezone.',
         'Use THIS_WEEKEND or NEXT_WEEKEND for weekend expressions.',
         'Use DAYS_FROM_NOW or DAYS_AGO for calendar-day offsets.',
+        'Use YEARS_FROM_NOW or YEARS_AGO for offsets relative to the same calendar date in another year.',
+        'Use THIS_YEAR, NEXT_YEAR, or LAST_YEAR for calendar-year periods. "This date last year" and "one year ago" mean YEARS_AGO; "last year" and "during the previous calendar year" mean LAST_YEAR.',
         'Use WEEKDAY with exactly three fields: kind, weekday, and occurrence.',
         'Set weekday to the named day and occurrence to THIS, NEXT, or LAST according to the user wording.',
         'For example, "this Friday" means { kind: "WEEKDAY", weekday: "FRIDAY", occurrence: "THIS" }.',

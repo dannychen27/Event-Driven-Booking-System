@@ -96,6 +96,8 @@ describe("GeminiSearchInterpreter", () => {
         expect(prompt).toContain("For explicit absolute dates or date ranges");
         expect(prompt).toContain('"this month" as { kind: "THIS_MONTH" }');
         expect(prompt).toContain('"next month" as { kind: "NEXT_MONTH" }');
+        expect(prompt).toContain('Use YEARS_FROM_NOW or YEARS_AGO for offsets relative to the same calendar date in another year.');
+        expect(prompt).toContain('"This date last year" and "one year ago" mean YEARS_AGO; "last year" and "during the previous calendar year" mean LAST_YEAR.');
         expect(prompt).toContain("Never use 23:59:59 as an end boundary.");
         expect(prompt).toContain("Timezone: America/Toronto.");
 
