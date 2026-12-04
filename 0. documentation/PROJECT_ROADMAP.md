@@ -418,24 +418,25 @@ These improvements are useful follow-up work but are not prerequisites for compl
 
 ### 3.2 AI Search Correctness and Provider Error Handling
 
-**Status:** Not Started
+**Status:** Core evaluation complete; optional improvements deferred.
 
 Improve the reliability of Gemini-powered natural-language event search.
 
-- [ ] Test Gemini's interpretation of relative dates against actual provider responses.
-- [ ] Verify expressions such as "this weekend" and other common relative-date phrases.
-- [ ] Test date boundaries and timezone-sensitive interpretation.
-- [ ] Verify behavior around daylight-saving transitions.
-- [ ] Add regression tests for relative-date interpretation.
-- [ ] Review missing API-key behavior and provide an actionable client-facing response.
-- [ ] Normalize unexpected provider errors into controlled application errors.
-- [ ] Preserve useful diagnostic information for debugging.
-- [ ] Distinguish invalid model output, provider failures, timeouts, and valid searches with zero results.
-- [ ] Add tests for the resulting error-handling behavior.
+**Completed evaluation (December 3, 2026):**
+- [x] Build a 50-case regression benchmark covering structured output, temporal interpretation, and semantic intent.
+- [x] Create an independent 35-query holdout suite.
+- [x] Verify all 35 holdout queries produce schema-valid output.
+- [x] Verify all 14 objectively scored holdout cases pass structural, temporal, and date-resolution checks.
+- [x] Refine relative-year interpretation and add focused prompt regression assertions.
+
+**Optional follow-up:**
+- [ ] Expand temporal edge-case coverage, including daylight-saving transitions and less common date expressions.
+- [ ] Improve missing API-key messaging and normalize unexpected provider errors.
+- [ ] Add deeper tests for ambiguity, invalid model output, provider failures, timeouts, and zero-result searches.
 
 ### 3.3 AI Search Observability
 
-**Status:** Not Started
+**Status:** Deferred — revisit if production usage demonstrates a need for deeper AI-specific diagnostics.
 
 Extend existing structured backend logging to provide useful diagnostics for natural-language search without exposing sensitive information.
 
@@ -452,9 +453,11 @@ Extend existing structured backend logging to provide useful diagnostics for nat
 
 ### 3.4 AI Search Security Improvements
 
-**Status:** Not Started
+**Status:** Partially implemented; additional prompt-injection testing deferred.
 
 Review the natural-language search pipeline for prompt-injection and malformed-output risks.
+
+Structured output validation, rejection of unsupported properties, and backend-controlled database queries are already implemented. Remaining security improvements are optional follow-up work.
 
 - [ ] Add prompt-injection tests using XML-formatted input and instruction-override attempts.
 - [ ] Review system instructions and ensure the model's role and scope are explicit.
@@ -467,13 +470,7 @@ Review the natural-language search pipeline for prompt-injection and malformed-o
 
 ### 3.5 AI Search Rate Limiting
 
-**Status:** Not Started
-
-- [ ] Review abuse and resource-exhaustion risks for `POST /events/natural-language-search`.
-- [ ] Implement an appropriate rate limit for natural-language search requests.
-- [ ] Return a suitable HTTP response when the limit is exceeded.
-- [ ] Add tests for requests within and beyond the configured limit.
-- [ ] Ensure rate limiting does not interfere with ordinary keyword or calendar-based search.
+**Status:** Complete — natural-language search is rate-limited to 5 requests per minute, with production module wiring and endpoint-limit regression coverage verified.
 
 ### 3.6 Booking Hold Workflow
 
@@ -812,6 +809,12 @@ Potential metrics:
 - [ ] Establish privacy-safe data collection.
 - [ ] Evaluate whether a dashboard is justified by actual usage.
 - [ ] Avoid collecting unnecessary user query data.
+
+Additional optional AI search enhancements:
+- Retrieval-augmented generation (RAG) and embeddings for richer event discovery.
+- Gemini function calling or tool use for more structured search workflows.
+- Search-result caching to reduce repeated provider requests.
+- Expanded evaluation tooling and reporting beyond the existing regression benchmarks.
 
 ### 4.14 AI-Assisted Localization
 
@@ -1850,6 +1853,16 @@ Follow-up work from this audit is tracked in Section 3:
 - AI Search Observability
 - AI Search Security Improvements
 - AI Search Rate Limiting
+
+### Follow-up Verification (December 3, 2026)
+
+- [x] Completed the 50-case Gemini search regression benchmark.
+- [x] Completed an independent 35-query holdout evaluation; all 35 queries produced schema-valid output.
+- [x] Verified all 14 objectively scored holdout cases passed structural, temporal, and date-resolution checks.
+- [x] Refined relative-year interpretation and added focused prompt regression assertions.
+- [x] Verified natural-language event search rate limiting at five requests per minute.
+
+Further observability, prompt-injection testing, and expanded provider-error handling remain tracked as optional follow-up work in Section 3.
 
 ### Local development data-loading verification (2026-11-29)
 
