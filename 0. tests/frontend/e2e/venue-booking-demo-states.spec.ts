@@ -42,7 +42,7 @@ test.describe("Venues demo states", () => {
     await page.goto("/venues?demoState=empty");
 
     await expect(
-      page.getByText("No venues are available right now."),
+      page.getByText("No venues to explore yet"),
     ).toBeVisible();
 
     expect(getRequests()).toBe(0);

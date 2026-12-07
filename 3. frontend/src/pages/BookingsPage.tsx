@@ -4,7 +4,6 @@ import { getBookingHistory } from "../api/bookings.ts";
 import { BOOKING_USER_ID } from "../constants/bookings/booking.ts";
 import "../styles/pages/booking-page.css";
 import TimeFormatToggle from "../components/ui/TimeFormatToggle.tsx";
-import "../styles/errors/empty-state-message.css";
 import ErrorState from "../components/ui/ErrorState";
 import LoadingState from "../components/ui/LoadingState";
 import Skeleton from "../components/ui/Skeleton";

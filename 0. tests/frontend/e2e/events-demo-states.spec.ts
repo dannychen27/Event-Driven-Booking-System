@@ -41,7 +41,7 @@ test("demoState=empty renders the empty state without fetching events", async ({
   await page.goto("/events?demoState=empty");
 
   await expect(
-    page.getByText("No upcoming events are available right now."),
+    page.getByText("No upcoming events"),
   ).toBeVisible();
 
   await expect(

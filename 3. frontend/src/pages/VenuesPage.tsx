@@ -4,9 +4,9 @@ import type { Venue } from "../types/venues/Venue.ts";
 import "../styles/pages/venues-page.css";
 import "../styles/venues/venue-filters.css";
 import "../styles/errors/error-message.css";
-import "../styles/errors/empty-state-message.css";
 import ErrorState from "../components/ui/ErrorState";
 import LoadingState from "../components/ui/LoadingState";
+import EmptyState from "../components/ui/EmptyState.tsx";
 import Skeleton from "../components/ui/Skeleton";
 import VenueCardSkeleton from "../components/ui/skeletons/VenueCardSkeleton";
 import VenueFilters from "../components/forms/VenueFilters.tsx";
@@ -262,9 +262,11 @@ export default function VenuesPage() {
                     {venues.length === 0 ? (
                         displayNoVenues()
                     ) : filteredVenues.length === 0 ? (
-                        <p className="empty-state-message">
-                            No venues match your selected filters.
-                        </p>
+                        <EmptyState
+                            variant="venues"
+                            title="No matching venues"
+                            description="No venues match your selected filters. Try changing or clearing your filters."
+                        />
                     ) : (
                         <div className="venues-page__grid">
                             {displayAllVenues(filteredVenues)}

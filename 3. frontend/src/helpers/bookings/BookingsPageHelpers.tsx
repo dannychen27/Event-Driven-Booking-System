@@ -3,6 +3,7 @@ import type {
     BookingStatus,
 } from "../../types/bookings/Booking.ts";
 import BookingCard from "../../components/cards/BookingCard.tsx";
+import EmptyState from "../../components/ui/EmptyState.tsx";
 
 export type BookingFilter =
     | "all"
@@ -73,9 +74,11 @@ export function getBookingFilterEmptyMessage(filter: BookingFilter): string {
 
 export function displayNoBookings(filter: BookingFilter = "all") {
     return (
-        <p className="empty-state-message">
-            {getBookingFilterEmptyMessage(filter)}
-        </p>
+        <EmptyState
+            variant="bookings"
+            title={filter === "all" ? "Your next experience starts here" : "No bookings to show"}
+            description={getBookingFilterEmptyMessage(filter)}
+        />
     );
 }
 

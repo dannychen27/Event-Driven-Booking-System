@@ -13,7 +13,6 @@ import type { BookingHistoryStatus } from "../types/events/EventCard.types.ts";
 import "../styles/pages/events-page.css";
 import "../styles/errors/error-message.css";
 import "../styles/errors/status-message.css";
-import "../styles/errors/empty-state-message.css";
 import {
     handleApplyCalendarFilters,
     handleClearSearch,
@@ -27,6 +26,7 @@ import { getBookingHistory } from "../api/bookings.ts";
 import { BOOKING_USER_ID } from "../constants/bookings/booking.ts";
 import ErrorState from "../components/ui/ErrorState";
 import LoadingState from "../components/ui/LoadingState";
+import EmptyState from "../components/ui/EmptyState.tsx";
 import EventCardSkeleton from "../components/ui/skeletons/EventCardSkeleton";
 import EventSearchForm from "../components/forms/EventSearchForm.tsx";
 import AiSearchForm from "../components/forms/AiSearchForm";
@@ -328,6 +328,7 @@ export default function EventsPage() {
     useEffect(() => {
         if (selectedVenueId === null) return;
 
+        const venueId = selectedVenueId;
         let isActive = true;
 
         async function fetchSelectedVenue() {
@@ -337,17 +338,17 @@ export default function EventsPage() {
                 if (!isActive) return;
 
                 const selectedVenue = venues.find(
-                    (venue) => venue.id === selectedVenueId,
+                    (venue) => venue.id === venueId,
                 );
 
                 setSelectedVenueName({
-                    venueId: selectedVenueId,
+                    venueId,
                     name: selectedVenue?.name.trim() || null,
                 });
             } catch {
                 if (isActive) {
                     setSelectedVenueName({
-                        venueId: selectedVenueId,
+                        venueId,
                         name: null,
                     });
                 }
@@ -872,11 +873,13 @@ export default function EventsPage() {
             {!searching && displayedEvents.length === 0
                 ? selectedVenueId !== null
                     ? (
-                        <p className="empty-state-message">
-                            {isSearchActive
-                                ? `No events match your search at ${displayedVenueName}.`
+                        <EmptyState
+                            variant="events"
+                            title={isSearchActive ? "No matching events" : "No upcoming events"}
+                            description={isSearchActive
+                                ? `No events match your search at ${displayedVenueName}. Try adjusting your search or filters.`
                                 : `No upcoming events are listed at ${displayedVenueName}.`}
-                        </p>
+                        />
                     )
                     : displayNoEvents(isSearchActive)
                 : displayAllEvents(

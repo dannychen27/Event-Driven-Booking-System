@@ -1,5 +1,6 @@
 import type { Venue } from "../../types/venues/Venue.ts";
 import VenueCard from "../../components/cards/VenueCard.tsx";
+import EmptyState from "../../components/ui/EmptyState.tsx";
 
 export interface VenueFilterCriteria {
     keyword: string;
@@ -41,7 +42,13 @@ export function filterVenues(
 }
 
 export function displayNoVenues() {
-    return <p className="empty-state-message">No venues are available right now.</p>;
+    return (
+        <EmptyState
+            variant="venues"
+            title="No venues to explore yet"
+            description="There are no venues available right now. Check back soon for new places to discover."
+        />
+    );
 }
 
 export function displayAllVenues(venues: Venue[]) {
