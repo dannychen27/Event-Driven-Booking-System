@@ -15,7 +15,7 @@ Focus on completing the user-facing experience and preparing a convincing, relia
 1. [x] Complete meaningful EventCard, VenueCard, and BookingCard content and presentation.
 2. [x] Verify showcase data and demonstrate the end-to-end booking workflow.
 3. [x] Deploy the application and verify production readiness.
-4. [x] Complete application-wide visual and functional QA across supported devices, themes, and page states.
+4. [ ] Complete application-wide visual and functional QA across supported devices, themes, and page states.
 5. [ ] Finalize portfolio screenshots and README presentation.
 
 ---
@@ -267,10 +267,10 @@ Broader backend validation, provider-failure, and loading/error-state verificati
 - [x] Never commit secrets or production credentials.
 - [x] Never expose database credentials or privileged backend configuration to the frontend.
 > **Design note:** See [ADR-001](decisions/ADR-001-security-scanner-test-fixtures.md) for the rationale behind splitting credential-like test fixtures and the planned improvement to make the source scanner fixture-aware.
-- [ ] Do not use destructive database initialization or reset scripts in production.
+- [x] Do not use destructive database initialization or reset scripts in production.
 - [x] Preserve existing database safety protections.
 - [x] Keep deployment reproducible and document the required configuration.
-- [ ] Avoid introducing infrastructure solely to add résumé keywords.
+- [x] Avoid introducing infrastructure solely to add résumé keywords.
 
 #### Definition of Done
 
