@@ -35,3 +35,4 @@ test-logs/*
 /0. tests/evaluation/gemini-search/schema-full-results.json
 /0. tests/evaluation/gemini-search/holdout-results.json
 /0. tests/evaluation/gemini-search/holdout-results.json.tmp
+coverage-test-results/

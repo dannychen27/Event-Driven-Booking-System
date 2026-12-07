@@ -110,9 +110,11 @@ describe("Venue filtering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByText(
-                "No upcoming events are currently listed for Moss Park Espresso.",
-            ),
+            await screen.findByRole("heading", { name: "No upcoming events" }),
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByText("No upcoming events are listed at Moss Park Espresso."),
         ).toBeInTheDocument();
 
         expect(

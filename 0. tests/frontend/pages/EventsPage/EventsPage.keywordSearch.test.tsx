@@ -186,7 +186,7 @@ describe("Keyword search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         expect(
-            await screen.findByText("No matching events found.")
+            await screen.findByRole("heading", { name: "No matching events" })
         ).toBeInTheDocument();
     });
 

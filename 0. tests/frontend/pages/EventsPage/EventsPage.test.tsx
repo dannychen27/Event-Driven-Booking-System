@@ -160,9 +160,12 @@ describe("Initial loading and rendering", () => {
 
         render(<EventsPage />);
 
-        expect(
-            await screen.findByText("No available events right now."),
-        ).toBeInTheDocument();
+        expect(await screen.findByRole("heading", {
+            name: "No upcoming events",
+        })).toBeInTheDocument();
+        expect(screen.getByText(
+            "There are no events available right now. Check back soon for new listings.",
+        )).toBeInTheDocument();
 
         expect(screen.queryByText("Loading events...")).not.toBeInTheDocument();
     });
@@ -180,10 +183,6 @@ describe("Events API failure and recovery", () => {
             await screen.findByRole("heading", {
                 name: "We couldn't load the events.",
             }),
-        ).toBeInTheDocument();
-
-        expect(
-            screen.getByText("We couldn't retrieve the events."),
         ).toBeInTheDocument();
 
         expect(

@@ -99,7 +99,7 @@ describe("Natural-language search", () => {
         resolveSearch(successfulResponse([]));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
         expect(
             screen.queryByText("Searching events..."),
@@ -121,7 +121,7 @@ describe("Natural-language search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
     });
 
@@ -301,7 +301,7 @@ describe("Natural-language search", () => {
         fireEvent.click(applyButton);
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
 
         expect(searchEventsNaturalLanguage).toHaveBeenNthCalledWith(1, {
@@ -366,7 +366,7 @@ describe("Natural-language search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
 
         expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({

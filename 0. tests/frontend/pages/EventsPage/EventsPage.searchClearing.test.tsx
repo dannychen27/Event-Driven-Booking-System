@@ -95,7 +95,7 @@ describe("Clearing search", () => {
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
-        await screen.findByText("No matching events found.");
+        await screen.findByRole("heading", { name: "No matching events" });
 
         fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
 
@@ -129,13 +129,13 @@ describe("Clearing search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         expect(
-            await screen.findByText("No matching events found.")
+            await screen.findByRole("heading", { name: "No matching events" })
         ).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
 
         expect(await screen.findByText("Searching events...")).toBeInTheDocument();
-        expect(screen.queryByText("No matching events found.")).not.toBeInTheDocument();
+        expect(screen.queryByRole("heading", { name: "No matching events" })).not.toBeInTheDocument();
 
         resolveReload([initialEventFixture]);
 
@@ -164,7 +164,7 @@ describe("Clearing search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         expect(
-            await screen.findByText("No matching events found.")
+            await screen.findByRole("heading", { name: "No matching events" })
         ).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
