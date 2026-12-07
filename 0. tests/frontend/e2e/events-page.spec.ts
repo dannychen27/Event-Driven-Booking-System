@@ -236,7 +236,8 @@ test("shows an empty state when keyword search returns no events", async ({
   await page.getByRole("button", { name: "Search", exact: true }).click();
 
   await expect(page.locator(".event-card")).toHaveCount(0);
-  await expect(page.locator(".empty-state-message")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "No matching events" })).toBeVisible();
+  await expect(page.getByText("Try adjusting your search or filters.")).toBeVisible();
 
   await expect(
     page.getByRole("button", {
@@ -414,4 +415,30 @@ test("recovers from an initial event-loading failure when retry is selected", as
   await expect(
     page.getByRole("heading", { name: "Events", exact: true }),
   ).toBeVisible();
+});
+
+test("toggles between light and dark themes", async ({ page }) => {
+  await mockEventsApi(page);
+  await page.goto("/events");
+
+  const app = page.locator("#app");
+  const toggle = page.getByRole("button", { name: "Switch to dark mode" });
+
+  await expect(app).toHaveAttribute("data-theme", "light");
+  await expect(toggle).toBeVisible();
+  expect(await app.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe("rgb(255, 255, 255)");
+
+  await toggle.click();
+
+  await expect(app).toHaveAttribute("data-theme", "dark");
+  await expect(
+    page.getByRole("button", { name: "Switch to light mode" }),
+  ).toBeVisible();
+  expect(await app.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe("rgb(34, 34, 34)");
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+
+  await expect(app).toHaveAttribute("data-theme", "light");
 });

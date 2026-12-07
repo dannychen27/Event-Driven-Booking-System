@@ -293,3 +293,20 @@ test("keeps booking cards within the viewport at common screen sizes", async ({
     );
   }
 });
+
+test("toggles between light and dark themes", async ({ page }) => {
+  await page.goto("/bookings");
+
+  const app = page.locator("#app");
+
+  await expect(app).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+
+  await expect(app).toHaveAttribute("data-theme", "dark");
+  expect(await app.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe("rgb(34, 34, 34)");
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+
+  await expect(app).toHaveAttribute("data-theme", "light");
+});

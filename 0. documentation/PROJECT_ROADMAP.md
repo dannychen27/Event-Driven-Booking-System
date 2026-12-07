@@ -240,7 +240,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify loading, empty, and error states.
 - [x] Verify behavior when the Gemini API key is missing or the provider is unavailable.
 - [x] Verify showcase data and bookings persist across backend restarts and redeployments.
-- [ ] Verify responsive layouts and light/dark themes.
+- [x] Verify responsive layouts and light/dark themes.
 - [x] Verify the browser console has no errors or uncaught exceptions.
 - [x] Inspect backend logs for production errors.
 - [x] Confirm the application works without local development dependencies.

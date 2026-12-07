@@ -243,7 +243,7 @@ test("shows an empty state when no venues match the filters", async ({
 
   await expect(page.locator(".venue-card")).toHaveCount(0);
   await expect(
-    page.getByText("No venues match your filters."),
+    page.getByText("No venues match your selected filters. Try changing or clearing your filters."),
   ).toBeVisible();
 
   await expect(
@@ -349,4 +349,21 @@ test("keeps loaded venue layout within the viewport at common screen sizes", asy
       );
     }
   }
+});
+
+test("toggles between light and dark themes", async ({ page }) => {
+  await page.goto("/venues");
+
+  const app = page.locator("#app");
+
+  await expect(app).toHaveAttribute("data-theme", "light");
+  await page.getByRole("button", { name: "Switch to dark mode" }).click();
+
+  await expect(app).toHaveAttribute("data-theme", "dark");
+  expect(await app.evaluate((el) => getComputedStyle(el).backgroundColor))
+    .toBe("rgb(34, 34, 34)");
+
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+
+  await expect(app).toHaveAttribute("data-theme", "light");
 });
