@@ -235,7 +235,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
 - [x] Verify Gemini-powered natural-language search in production.
 - [x] Verify booking creation, cancellation, and history.
-- [ ] Verify deployed backend validation behavior.
+- [x] Verify deployed backend validation behavior.
 - [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
 - [ ] Verify loading, empty, and error states.
 - [ ] Verify behavior when the Gemini API key is missing or the provider is unavailable.
@@ -1231,6 +1231,21 @@ Implement authentication and server-side authorization so users can access and m
 - [ ] Existing relevant test suites pass.
 - [ ] CI integration verified, where applicable.
 - [ ] Security limitations and technical decisions documented.
+
+### 4.27 Advanced Production Booking Smoke Tests
+
+**Priority:** Low
+**Status:** Deferred
+
+Explore an automated production-like booking lifecycle smoke-test suite.
+
+- [ ] Verify booking creation and cancellation using dedicated test fixtures.
+- [ ] Verify booking hold creation and confirmation.
+- [ ] Verify idempotency and capacity restoration.
+- [ ] Ensure test data is isolated from showcase bookings.
+- [ ] Implement reliable cleanup and safeguards against unintended production mutations.
+- [ ] Prefer a dedicated staging environment with an isolated PostgreSQL database.
+- [ ] Require explicit opt-in before running any mutation tests.
 
 ## 5. Completed Milestones
 
