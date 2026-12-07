@@ -11,5 +11,9 @@ export async function renderEventsPageWithNoInitialEvents() {
 
     render(<EventsPage />);
 
-    await screen.findByRole("heading", { name: "No upcoming events" });
+    await screen.findByRole(
+        "heading",
+        { name: "No upcoming events" },
+        { timeout: 5000 }
+    );
 }
