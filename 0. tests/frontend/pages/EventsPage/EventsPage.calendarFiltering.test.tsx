@@ -58,7 +58,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
@@ -94,7 +94,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
@@ -133,7 +133,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
@@ -180,7 +180,7 @@ describe("Calendar filtering", () => {
         );
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
 
         fireEvent.click(
@@ -234,7 +234,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
@@ -270,7 +270,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
@@ -309,7 +309,7 @@ describe("Calendar filtering", () => {
             );
 
             expect(
-                await screen.findByText("No matching events found."),
+                await screen.findByRole("heading", { name: "No matching events" }),
             ).toBeInTheDocument();
 
             expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({

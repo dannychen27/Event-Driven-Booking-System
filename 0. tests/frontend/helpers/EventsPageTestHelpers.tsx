@@ -11,5 +11,5 @@ export async function renderEventsPageWithNoInitialEvents() {
 
     render(<EventsPage />);
 
-    await screen.findByText("No available events right now.");
+    await screen.findByRole("heading", { name: "No upcoming events" });
 }

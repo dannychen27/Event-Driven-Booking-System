@@ -57,8 +57,12 @@ describe("VenuesPage", () => {
 
             render(<VenuesPage />);
 
-            expect(await screen.findByText("No available venues right now."))
-                .toBeInTheDocument();
+            expect(await screen.findByRole("heading", {
+                name: "No venues to explore yet",
+            })).toBeInTheDocument();
+            expect(screen.getByText(
+                "There are no venues available right now. Check back soon for new places to discover.",
+            )).toBeInTheDocument();
             expect(screen.queryByText("Loading venues..."))
                 .not.toBeInTheDocument();
         });
@@ -156,8 +160,12 @@ describe("VenuesPage", () => {
                 name: "Apply location",
             }));
 
-            expect(screen.getByText("No venues match your filters."))
-                .toBeInTheDocument();
+            expect(screen.getByRole("heading", {
+                name: "No matching venues",
+            })).toBeInTheDocument();
+            expect(screen.getByText(
+                "No venues match your selected filters. Try changing or clearing your filters.",
+            )).toBeInTheDocument();
         });
 
         it("clears all active filters", async () => {
@@ -291,8 +299,12 @@ describe("VenuesPage", () => {
             });
             fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
-            expect(screen.getByText("No venues match your filters."))
-                .toBeInTheDocument();
+            expect(screen.getByRole("heading", {
+                name: "No matching venues",
+            })).toBeInTheDocument();
+            expect(screen.getByText(
+                "No venues match your selected filters. Try changing or clearing your filters.",
+            )).toBeInTheDocument();
             expect(screen.getByText("0 venues")).toBeInTheDocument();
             expect(screen.getByRole("button", { name: "Clear query" }))
                 .toBeEnabled();
@@ -313,10 +325,6 @@ describe("VenuesPage", () => {
                 screen.getByRole("heading", {
                     name: "We couldn't load the venues.",
                 }),
-            ).toBeInTheDocument();
-
-            expect(
-                screen.getByText("We couldn't retrieve the venues."),
             ).toBeInTheDocument();
 
             expect(

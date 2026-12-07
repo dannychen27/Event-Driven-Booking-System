@@ -87,7 +87,10 @@ describe("BookingsPage", () => {
 
             render(<BookingsPage />);
 
-            expect(await screen.findByText("No bookings right now."))
+            expect(await screen.findByRole("heading", {
+                name: "Your next experience starts here",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You haven't made any bookings yet."))
                 .toBeInTheDocument();
             expect(screen.queryByText("Loading bookings..."))
                 .not.toBeInTheDocument();
@@ -107,7 +110,13 @@ describe("BookingsPage", () => {
                 name: "We couldn't load your bookings.",
             })).toBeInTheDocument();
 
-            expect(screen.getByText("We couldn't retrieve your booking history."))
+            expect(screen.getByText("You can try the following:"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Check your internet connection and try again."))
+                .toBeInTheDocument();
+            expect(screen.getByText("Refresh the page."))
+                .toBeInTheDocument();
+            expect(screen.getByText("Wait a moment and try again."))
                 .toBeInTheDocument();
             expect(screen.getByRole("button", { name: "Try again" }))
                 .toBeInTheDocument();
@@ -247,7 +256,10 @@ describe("BookingsPage", () => {
             await screen.findByText("Mock Booking Card: 1");
             await user.click(screen.getByRole("button", { name: "Upcoming" }));
 
-            expect(screen.getByText("No upcoming bookings."))
+            expect(screen.getByRole("heading", {
+                name: "No bookings to show",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You have no upcoming bookings."))
                 .toBeInTheDocument();
         });
     });
@@ -281,7 +293,10 @@ describe("BookingsPage", () => {
 
             expect(screen.queryByText("Mock Booking Card: 10"))
                 .not.toBeInTheDocument();
-            expect(screen.getByText("No upcoming bookings."))
+            expect(screen.getByRole("heading", {
+                name: "No bookings to show",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You have no upcoming bookings."))
                 .toBeInTheDocument();
 
             await user.click(screen.getByRole("button", { name: "Cancelled" }));
