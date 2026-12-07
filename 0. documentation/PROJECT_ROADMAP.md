@@ -242,7 +242,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [ ] Verify showcase data and bookings persist across backend restarts and redeployments.
 - [ ] Verify responsive layouts and light/dark themes.
 - [x] Verify the browser console has no errors or uncaught exceptions.
-- [ ] Inspect backend logs for production errors.
+- [x] Inspect backend logs for production errors.
 - [x] Confirm the application works without local development dependencies.
 - [x] Record the public application URL and deployment instructions in the README.
 
