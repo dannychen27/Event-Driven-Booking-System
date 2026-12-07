@@ -237,7 +237,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [x] Verify booking creation, cancellation, and history.
 - [x] Verify deployed backend validation behavior.
 - [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
-- [ ] Verify loading, empty, and error states.
+- [x] Verify loading, empty, and error states.
 - [x] Verify behavior when the Gemini API key is missing or the provider is unavailable.
 - [ ] Verify showcase data and bookings persist across backend restarts and redeployments.
 - [ ] Verify responsive layouts and light/dark themes.

@@ -4,7 +4,7 @@ export interface ActiveFilterSummaryItem {
     id: string;
     label: string;
     value: string;
-    onRemove: () => void;
+    onRemove?: () => void;
 }
 
 interface ActiveFilterSummaryProps {
@@ -13,6 +13,7 @@ interface ActiveFilterSummaryProps {
     resultNoun: string;
     hint: string;
     onClearAll: () => void;
+    onRemoveFilter?: (filterId: string) => void;
 }
 
 export default function ActiveFilterSummary({
@@ -21,6 +22,7 @@ export default function ActiveFilterSummary({
     resultNoun,
     hint,
     onClearAll,
+    onRemoveFilter,
 }: ActiveFilterSummaryProps) {
     if (filters.length === 0) {
         return null;
@@ -41,7 +43,13 @@ export default function ActiveFilterSummary({
                         type="button"
                         className="active-filter-summary__chip"
                         aria-label={`Remove ${filter.label} filter: ${filter.value}`}
-                        onClick={filter.onRemove}
+                        onClick={() => {
+                            if (onRemoveFilter) {
+                                onRemoveFilter(filter.id);
+                            } else {
+                                filter.onRemove?.();
+                            }
+                        }}
                     >
                         <span>{filter.label}: {filter.value}</span>
                         <span aria-hidden="true">×</span>

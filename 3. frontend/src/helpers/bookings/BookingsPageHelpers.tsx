@@ -61,11 +61,11 @@ export function filterBookings(
 
 export function getBookingFilterEmptyMessage(filter: BookingFilter): string {
     const messages: Record<BookingFilter, string> = {
-        all: "No bookings right now.",
-        upcoming: "No upcoming bookings.",
-        "happening-now": "No events happening right now.",
-        past: "No past bookings.",
-        cancelled: "No cancelled bookings.",
+        all: "You haven't made any bookings yet.",
+        upcoming: "You have no upcoming bookings.",
+        "happening-now": "You have no bookings happening right now.",
+        past: "You have no past bookings.",
+        cancelled: "You have no cancelled bookings.",
     };
 
     return messages[filter];

@@ -41,7 +41,7 @@ export function filterVenues(
 }
 
 export function displayNoVenues() {
-    return <p className="empty-state-message">No available venues right now.</p>;
+    return <p className="empty-state-message">No venues are available right now.</p>;
 }
 
 export function displayAllVenues(venues: Venue[]) {

@@ -6,8 +6,8 @@ export function displayNoEvents(isSearchActive: boolean) {
     return (
         <p className="empty-state-message">
             {isSearchActive
-                ? "No matching events found."
-                : "No available events right now."}
+                ? "No events match your search."
+                : "No upcoming events are available right now."}
         </p>
     );
 }

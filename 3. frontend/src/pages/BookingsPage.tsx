@@ -32,12 +32,27 @@ export default function BookingsPage() {
         let isActive = true;
 
         async function fetchBookings() {
-            // TEMPORARY: Enable with ?skeleton=bookings during local UI inspection.
-            if (
-              import.meta.env.DEV &&
-              new URLSearchParams(window.location.search).get("skeleton") === "bookings"
-            ) {
-              return;
+            if (import.meta.env.DEV) {
+                const searchParams = new URLSearchParams(window.location.search);
+                const demoState = searchParams.get("demoState");
+                const legacySkeleton = searchParams.get("skeleton") === "bookings";
+
+                if (demoState === "loading" || legacySkeleton) {
+                    return;
+                }
+
+                if (demoState === "empty") {
+                    setBookings([]);
+                    setError("");
+                    setLoading(false);
+                    return;
+                }
+
+                if (demoState === "error") {
+                    setError("failed");
+                    setLoading(false);
+                    return;
+                }
             }
 
             try {
@@ -63,7 +78,7 @@ export default function BookingsPage() {
         return () => {
             isActive = false;
         };
-    }, [bookingsRetry]);
+    }, [bookingsRetry, user_id]);
 
     function retryBookings() {
         setError("");
@@ -135,7 +150,6 @@ export default function BookingsPage() {
                 title="We couldn't load your bookings."
                 description={
                     <>
-                        <p>We couldn't retrieve your booking history.</p>
                         <p>You can try the following:</p>
                         <ul>
                             <li>Check your internet connection and try again.</li>
@@ -158,12 +172,10 @@ export default function BookingsPage() {
             <h1>Booking History</h1>
 
             <div className="bookings-page__toolbar">
-                {bookings.length > 0 && (
-                    <BookingFilters
-                        activeFilter={activeFilter}
-                        onFilterChange={setActiveFilter}
-                    />
-                )}
+                <BookingFilters
+                    activeFilter={activeFilter}
+                    onFilterChange={setActiveFilter}
+                />
 
                 <TimeFormatToggle className="bookings-page__time-format" />
             </div>

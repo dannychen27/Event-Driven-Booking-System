@@ -26,6 +26,7 @@ import { getVenues } from "../api/venues.ts";
 import { getBookingHistory } from "../api/bookings.ts";
 import { BOOKING_USER_ID } from "../constants/bookings/booking.ts";
 import ErrorState from "../components/ui/ErrorState";
+import LoadingState from "../components/ui/LoadingState";
 import EventCardSkeleton from "../components/ui/skeletons/EventCardSkeleton";
 import EventSearchForm from "../components/forms/EventSearchForm.tsx";
 import AiSearchForm from "../components/forms/AiSearchForm";
@@ -110,7 +111,7 @@ export default function EventsPage() {
     const [selectedVenueId, setSelectedVenueId] =
         useState<number | null>(readSelectedVenueId);
     const [selectedVenueName, setSelectedVenueName] =
-        useState<string | null>(null);
+        useState<{ venueId: number; name: string | null } | null>(null);
 
     const [dateSelection, setDateSelection] = useState<
         ExplicitSelection<CalendarDateRange> | undefined
@@ -215,12 +216,28 @@ export default function EventsPage() {
         let isActive = true;
 
         async function fetchEvents() {
-            // TEMPORARY: Enable with ?skeleton=events during local UI inspection.
-            if (
-              import.meta.env.DEV &&
-              new URLSearchParams(window.location.search).get("skeleton") === "events"
-            ) {
-              return;
+            const searchParams = new URLSearchParams(window.location.search);
+
+            if (import.meta.env.DEV) {
+                const demoState = searchParams.get("demoState");
+                const legacySkeleton = searchParams.get("skeleton") === "events";
+
+                if (demoState === "loading" || legacySkeleton) {
+                    return;
+                }
+
+                if (demoState === "empty") {
+                    setEvents([]);
+                    setError("");
+                    setLoading(false);
+                    return;
+                }
+
+                if (demoState === "error") {
+                    setError("failed");
+                    setLoading(false);
+                    return;
+                }
             }
 
             try {
@@ -252,6 +269,20 @@ export default function EventsPage() {
         let isActive = true;
 
         async function fetchBookingHistory() {
+            const searchParams = new URLSearchParams(window.location.search);
+            const demoState = searchParams.get("demoState");
+            const isDemoState =
+                demoState === "loading" ||
+                demoState === "empty" ||
+                demoState === "error" ||
+                searchParams.get("skeleton") === "events";
+
+            if (import.meta.env.DEV && isDemoState) {
+                setBookedEventIds(new Set());
+                setBookingHistoryStatus("ready");
+                return;
+            }
+
             setBookingHistoryStatus("loading");
 
             try {
@@ -295,14 +326,9 @@ export default function EventsPage() {
 
     // Resolve the venue name for the selected venue context.
     useEffect(() => {
-        if (selectedVenueId === null) {
-            setSelectedVenueName(null);
-            return;
-        }
+        if (selectedVenueId === null) return;
 
         let isActive = true;
-
-        setSelectedVenueName(null);
 
         async function fetchSelectedVenue() {
             try {
@@ -314,12 +340,16 @@ export default function EventsPage() {
                     (venue) => venue.id === selectedVenueId,
                 );
 
-                setSelectedVenueName(
-                    selectedVenue?.name.trim() || null,
-                );
+                setSelectedVenueName({
+                    venueId: selectedVenueId,
+                    name: selectedVenue?.name.trim() || null,
+                });
             } catch {
                 if (isActive) {
-                    setSelectedVenueName(null);
+                    setSelectedVenueName({
+                        venueId: selectedVenueId,
+                        name: null,
+                    });
                 }
             }
         }
@@ -373,7 +403,6 @@ export default function EventsPage() {
         window.history.replaceState({}, "", nextUrl);
 
         setSelectedVenueId(null);
-        setSelectedVenueName(null);
     }
 
     async function removeActiveFilter(filterId: string) {
@@ -489,7 +518,10 @@ export default function EventsPage() {
     }
 
     const displayedVenueName =
-        selectedVenueName || `Venue #${selectedVenueId}`;
+        selectedVenueName?.venueId === selectedVenueId &&
+        selectedVenueName.name
+            ? selectedVenueName.name
+            : `Venue #${selectedVenueId}`;
 
     const activeFilterItems: ActiveFilterSummaryItem[] = [];
 
@@ -498,7 +530,6 @@ export default function EventsPage() {
             id: "keyword",
             label: "Keyword",
             value: submittedKeyword,
-            onRemove: () => void removeActiveFilter("keyword"),
         });
     }
 
@@ -507,7 +538,6 @@ export default function EventsPage() {
             id: "ai",
             label: "AI search",
             value: appliedNaturalLanguageQuery,
-            onRemove: () => void removeActiveFilter("ai"),
         });
     }
 
@@ -516,7 +546,6 @@ export default function EventsPage() {
             id: "date",
             label: "Date",
             value: formatDateFilter(appliedDateSelection),
-            onRemove: () => void removeActiveFilter("date"),
         });
     }
 
@@ -525,7 +554,6 @@ export default function EventsPage() {
             id: "time",
             label: "Time",
             value: formatTimeFilter(appliedTimeSelection),
-            onRemove: () => void removeActiveFilter("time"),
         });
     }
 
@@ -534,7 +562,6 @@ export default function EventsPage() {
             id: "venue",
             label: "Venue",
             value: displayedVenueName,
-            onRemove: () => void removeActiveFilter("venue"),
         });
     }
 
@@ -549,14 +576,9 @@ export default function EventsPage() {
                 className="events-page skeleton-loading"
                 aria-busy="true"
               >
+                <LoadingState message="Loading events..." />
+
                 <h1>Events</h1>
-                <span
-                  className="visually-hidden"
-                  role="status"
-                  aria-busy="true"
-                >
-                  Loading events...
-                </span>
 
                 <div
                   className="events-page__search-row"
@@ -619,7 +641,6 @@ export default function EventsPage() {
                 title="We couldn't load the events."
                 description={
                     <>
-                        <p>We couldn't retrieve the events.</p>
                         <p>You can try the following:</p>
                         <ul>
                             <li>Check your internet connection and try again.</li>
@@ -788,6 +809,7 @@ export default function EventsPage() {
                 resultNoun="event"
                 hint="Filters reflect the last successful search. Calendar edits take effect when you apply them."
                 onClearAll={clearAllActiveFilters}
+                onRemoveFilter={removeActiveFilter}
             />
             {clarificationConflicts && (
                 <SearchFilterClarification
@@ -852,8 +874,8 @@ export default function EventsPage() {
                     ? (
                         <p className="empty-state-message">
                             {isSearchActive
-                                ? `No matching events found at ${displayedVenueName}.`
-                                : `No upcoming events are currently listed for ${displayedVenueName}.`}
+                                ? `No events match your search at ${displayedVenueName}.`
+                                : `No upcoming events are listed at ${displayedVenueName}.`}
                         </p>
                     )
                     : displayNoEvents(isSearchActive)
