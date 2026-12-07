@@ -54,7 +54,7 @@ no-results states.
 
 The reusable Active Filter Summary is implemented and verified across Events and Venues, including individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
 
-### Public Demo and Coverage Report Presentation
+#### Public Demo and Coverage Report Presentation
 
 Status: In Progress.
 
@@ -69,7 +69,7 @@ Make the live booking application and its coverage reports independently discove
 - [x] Verify successful CI runs automatically publish updated coverage reports.
 - [x] Verify coverage report publishing does not affect the live booking application.
 
-### AI Search Observability
+#### AI Search Observability
 
 The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
 
