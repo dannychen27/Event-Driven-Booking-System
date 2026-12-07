@@ -159,6 +159,26 @@ describe("Natural-language search", () => {
         expect(screen.getByRole("button", { name: "Ask AI" })).toBeEnabled();
     });
 
+    it("shows a friendly message when AI search is unavailable", async () => {
+        vi.mocked(searchEventsNaturalLanguage).mockRejectedValue(
+            new Error(
+                "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+            ),
+        );
+
+        await renderEventsPageWithNoInitialEvents();
+
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
+            target: { value: "Find coffee events" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+        );
+        expect(screen.getByRole("button", { name: "Search" })).toBeEnabled();
+    });
+
     it("recovers when natural-language search succeeds after a failure", async () => {
         vi.mocked(searchEventsNaturalLanguage)
             .mockRejectedValueOnce(

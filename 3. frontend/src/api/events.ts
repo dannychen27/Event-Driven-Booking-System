@@ -46,6 +46,12 @@ export async function searchEventsNaturalLanguage(
     );
 
     if (!response.ok) {
+        if (response.status === 503) {
+            throw new Error(
+                "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+            );
+        }
+
         throw new Error(
             await getApiErrorMessage(
                 response,

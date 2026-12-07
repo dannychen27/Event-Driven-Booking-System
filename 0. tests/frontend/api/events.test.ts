@@ -172,6 +172,18 @@ describe("searchEventsNaturalLanguage", () => {
             );
     });
 
+    it("shows a friendly message when AI search returns HTTP 503", async () => {
+        mockFetchResponse(
+            { message: "Internal server error" },
+            { ok: false, status: 503 },
+        );
+
+        await expect(searchEventsNaturalLanguage(request))
+            .rejects.toThrow(
+                "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+            );
+    });
+
     it("uses a fallback message when the error response cannot be parsed", async () => {
         mockFetchResponse(null, {
             ok: false,
