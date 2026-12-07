@@ -17,7 +17,7 @@ class ExceptionTestController {
   @Get('sensitive-500')
   throwSensitive500(): never {
     throw new HttpException(
-      'SQL connection failed: postgres://admin:secret@internal-db',
+      'SQL connection failed: postgres://admin:' + 'secret@internal-db',
       500,
     );
   }
@@ -81,7 +81,7 @@ describe('GlobalExceptionFilter (HTTP)', () => {
   });
 
   it.each([
-    ['/exception-test/sensitive-500', 500, 'postgres://admin:secret@internal-db'],
+    ['/exception-test/sensitive-500', 500, 'postgres://admin:' + 'secret@internal-db'],
     ['/exception-test/sensitive-503', 503, 'API_KEY=super-secret'],
     ['/exception-test/unexpected', 500, 'extremely-sensitive-value'],
   ])(

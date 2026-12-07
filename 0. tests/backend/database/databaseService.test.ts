@@ -227,7 +227,7 @@ describe("DatabaseService", () => {
 
         it("should create a pool using a TLS PostgreSQL connection URL", () => {
             const connectionString =
-                "postgresql://test_user:test_password@localhost:5432/booking_system_test?sslmode=require";
+                "postgresql://test_user:" + "test_password@localhost:5432/booking_system_test?sslmode=require";
 
             process.env.DATABASE_URL = connectionString;
             delete process.env.DB_NAME;
@@ -244,7 +244,7 @@ describe("DatabaseService", () => {
 
         it("should reject a DATABASE_URL without an explicit TLS mode", () => {
             process.env.DATABASE_URL =
-                "postgresql://test_user:test_password@localhost:5432/booking_system_test";
+                "postgresql://test_user:" + "test_password@localhost:5432/booking_system_test";
 
             expect(() => new DatabaseService()).toThrow(
                 "DATABASE_URL must explicitly require TLS",

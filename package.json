@@ -35,7 +35,7 @@
     "coverage:frontend": "npm test --prefix \"3. frontend\" -- --coverage",
     "test:browser": "npm run test:browser --prefix \"3. frontend\"",
     "hooks:install": "bash scripts/install-git-hooks.sh",
-    "test:frontend-security": "npm run build:frontend && node scripts/check-frontend-bundle-security.cjs",
+    "test:frontend-security": "npm run build:frontend && node scripts/check-frontend-bundle-security.cjs && node scripts/check-source-security.cjs && node scripts/check-source-security.cjs --self-test",
     "evaluate:gemini-search": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-benchmark.ts\"",
     "evaluate:gemini-search:holdout": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-holdout.ts\""
   }

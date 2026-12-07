@@ -67,7 +67,7 @@ Make the live booking application and its coverage reports independently discove
 - [x] Ensure the Render demo and GitHub Releases coverage reports have distinct, descriptive public URLs.
 - [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
 - [x] Verify successful CI runs automatically publish updated coverage reports.
-- [ ] Verify coverage report publishing does not affect the live booking application.
+- [x] Verify coverage report publishing does not affect the live booking application.
 
 ### AI Search Observability
 
@@ -243,7 +243,7 @@ Deploy the application so recruiters and other viewers can access a working demo
 - [ ] Verify responsive layouts and light/dark themes.
 - [x] Verify the browser console has no errors or uncaught exceptions.
 - [ ] Inspect backend logs for production errors.
-- [ ] Confirm the application works without local development dependencies.
+- [x] Confirm the application works without local development dependencies.
 - [x] Record the public application URL and deployment instructions in the README.
 
 ##### Gemini Relative-Date Search — December 1, 2026
@@ -264,8 +264,9 @@ Broader backend validation, provider-failure, and loading/error-state verificati
 
 #### Deployment Constraints
 
-- [ ] Never commit secrets or production credentials.
-- [ ] Never expose database credentials or privileged backend configuration to the frontend.
+- [x] Never commit secrets or production credentials.
+- [x] Never expose database credentials or privileged backend configuration to the frontend.
+> **Design note:** See [ADR-001](decisions/ADR-001-security-scanner-test-fixtures.md) for the rationale behind splitting credential-like test fixtures and the planned improvement to make the source scanner fixture-aware.
 - [ ] Do not use destructive database initialization or reset scripts in production.
 - [x] Preserve existing database safety protections.
 - [x] Keep deployment reproducible and document the required configuration.

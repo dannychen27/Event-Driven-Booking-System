@@ -81,6 +81,12 @@ jobs:
       - name: Scan production bundle security
         run: node scripts/check-frontend-bundle-security.cjs
 
+      - name: Scan tracked source security
+        run: node scripts/check-source-security.cjs
+
+      - name: Verify source security scanner
+        run: node scripts/check-source-security.cjs --self-test
+
       - name: Build backend
         run: npm run build --prefix "4. backend"
 
