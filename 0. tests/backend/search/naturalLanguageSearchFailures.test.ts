@@ -71,6 +71,31 @@ describe("NaturalLanguageSearchService", () => {
             .rejects.toThrow(ServiceUnavailableException);
     });
 
+    it('maps a missing Gemini API key during interpretation to ServiceUnavailableException', async () => {
+        interpreter.interpret.mockRejectedValueOnce(
+            new Error('Gemini API key is required'),
+        );
+
+        await expect(
+            service.searchNaturalLanguage({ query: 'Find coffee events' }),
+        ).rejects.toThrow(ServiceUnavailableException);
+
+        expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+        expect(ranker.rank).not.toHaveBeenCalled();
+    });
+
+    it('maps a missing Gemini API key during ranking to ServiceUnavailableException', async () => {
+        ranker.rank.mockRejectedValueOnce(
+            new Error('Gemini API key is required'),
+        );
+
+        await expect(
+            service.searchNaturalLanguage({ query: 'Find coffee events' }),
+        ).rejects.toThrow(ServiceUnavailableException);
+
+        expect(eventsService.searchEventCandidates).toHaveBeenCalled();
+    });
+
     it('returns a controlled unavailable error when Gemini interpretation times out', async () => {
         const timeoutError = new Error('The operation was aborted.');
         timeoutError.name = 'AbortError';

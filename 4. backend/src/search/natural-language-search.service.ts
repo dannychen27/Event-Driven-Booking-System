@@ -134,6 +134,15 @@ export class NaturalLanguageSearchService {
         );
       }
 
+      if (
+        error instanceof Error &&
+        error.message === 'Gemini API key is required'
+      ) {
+        throw new ServiceUnavailableException(
+          'AI search is temporarily unavailable. Please try again later.',
+        );
+      }
+
       if (error instanceof Error && error.name === 'AbortError') {
         throw new ServiceUnavailableException(
           'AI search is temporarily unavailable. Please try again later.',
