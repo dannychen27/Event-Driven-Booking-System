@@ -113,10 +113,10 @@ Screenshots grouped by workflow. Select any image to view it at full size.
 
 <table align="center">
 <tr>
-<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%201%3A2%29.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%201%3A2%29.png" alt="Expanded search — part 1" width="420"></a><br><sub>Expanded search — part 1</sub></td>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop-part-1.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop-part-1.png" alt="Expanded search — part 1" width="420"></a><br><sub>Expanded search — part 1</sub></td>
 </tr>
 <tr>
-<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%202%3A2%29.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%202%3A2%29.png" alt="Expanded search — part 2" width="420"></a><br><sub>Expanded search — part 2</sub></td>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop-part-2.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop-part-2.png" alt="Expanded search — part 2" width="420"></a><br><sub>Expanded search — part 2</sub></td>
 </tr>
 <tr>
 <td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/events-search-expanded-mobile.png"><img src="./0.%20documentation/screenshots/mobile/events-search-expanded-mobile.png" alt="Mobile expanded search" width="190"></a><br><sub>Mobile expanded search</sub></td>
@@ -158,6 +158,78 @@ Screenshots grouped by workflow. Select any image to view it at full size.
 <td></td>
 </tr>
 </table>
+
+## UI States
+
+### Empty states
+
+#### Events
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/empty/events-empty-desktop.png"><img src="./0.%20documentation/screenshots/states/empty/events-empty-desktop.png" alt="Events empty — desktop" width="420"></a><br><sub>Events empty — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/empty/events-empty-mobile.png"><img src="./0.%20documentation/screenshots/states/empty/events-empty-mobile.png" alt="Events empty — mobile" width="190"></a><br><sub>Events empty — mobile</sub></td><td></td></tr>
+</table>
+
+#### Venues
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/empty/venues-empty-desktop.png"><img src="./0.%20documentation/screenshots/states/empty/venues-empty-desktop.png" alt="Venues empty — desktop" width="420"></a><br><sub>Venues empty — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/empty/venues-empty-mobile.png"><img src="./0.%20documentation/screenshots/states/empty/venues-empty-mobile.png" alt="Venues empty — mobile" width="190"></a><br><sub>Venues empty — mobile</sub></td><td></td></tr>
+</table>
+
+#### Bookings
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/empty/bookings-empty-desktop.png"><img src="./0.%20documentation/screenshots/states/empty/bookings-empty-desktop.png" alt="Bookings empty — desktop" width="420"></a><br><sub>Bookings empty — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/empty/bookings-empty-mobile.png"><img src="./0.%20documentation/screenshots/states/empty/bookings-empty-mobile.png" alt="Bookings empty — mobile" width="190"></a><br><sub>Bookings empty — mobile</sub></td><td></td></tr>
+</table>
+
+### Loading states
+
+#### Events
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/loading/events-loading-desktop.png"><img src="./0.%20documentation/screenshots/states/loading/events-loading-desktop.png" alt="Events loading — desktop" width="420"></a><br><sub>Events loading — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/loading/events-loading-mobile-part-1.png"><img src="./0.%20documentation/screenshots/states/loading/events-loading-mobile-part-1.png" alt="Events loading — mobile, part 1" width="190"></a><br><sub>Events loading — mobile, part 1</sub></td><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/loading/events-loading-mobile-part-2.png"><img src="./0.%20documentation/screenshots/states/loading/events-loading-mobile-part-2.png" alt="Events loading — mobile, part 2" width="190"></a><br><sub>Events loading — mobile, part 2</sub></td></tr>
+</table>
+
+#### Venues
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/loading/venues-loading-desktop.png"><img src="./0.%20documentation/screenshots/states/loading/venues-loading-desktop.png" alt="Venues loading — desktop" width="420"></a><br><sub>Venues loading — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/loading/venues-loading-mobile-part-1.png"><img src="./0.%20documentation/screenshots/states/loading/venues-loading-mobile-part-1.png" alt="Venues loading — mobile, part 1" width="190"></a><br><sub>Venues loading — mobile, part 1</sub></td><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/loading/venues-loading-mobile-part-2.png"><img src="./0.%20documentation/screenshots/states/loading/venues-loading-mobile-part-2.png" alt="Venues loading — mobile, part 2" width="190"></a><br><sub>Venues loading — mobile, part 2</sub></td></tr>
+</table>
+
+#### Bookings
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/loading/bookings-loading-desktop.png"><img src="./0.%20documentation/screenshots/states/loading/bookings-loading-desktop.png" alt="Bookings loading — desktop" width="420"></a><br><sub>Bookings loading — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/loading/bookings-loading-mobile.png"><img src="./0.%20documentation/screenshots/states/loading/bookings-loading-mobile.png" alt="Bookings loading — mobile" width="190"></a><br><sub>Bookings loading — mobile</sub></td><td></td></tr>
+</table>
+
+### Error states
+
+#### Events
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/error/events-error-desktop.png"><img src="./0.%20documentation/screenshots/states/error/events-error-desktop.png" alt="Events error — desktop" width="420"></a><br><sub>Events error — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/error/events-error-mobile.png"><img src="./0.%20documentation/screenshots/states/error/events-error-mobile.png" alt="Events error — mobile" width="190"></a><br><sub>Events error — mobile</sub></td><td></td></tr>
+</table>
+
+#### Venues
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/error/venues-error-desktop.png"><img src="./0.%20documentation/screenshots/states/error/venues-error-desktop.png" alt="Venues error — desktop" width="420"></a><br><sub>Venues error — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/error/venues-error-mobile.png"><img src="./0.%20documentation/screenshots/states/error/venues-error-mobile.png" alt="Venues error — mobile" width="190"></a><br><sub>Venues error — mobile</sub></td><td></td></tr>
+</table>
+
+#### Bookings
+
+<table align="center">
+<tr><td align="center" valign="top" colspan="2"><a href="./0.%20documentation/screenshots/states/error/bookings-error-desktop.png"><img src="./0.%20documentation/screenshots/states/error/bookings-error-desktop.png" alt="Bookings error — desktop" width="420"></a><br><sub>Bookings error — desktop</sub></td></tr>
+<tr><td align="center" valign="top"><a href="./0.%20documentation/screenshots/states/error/bookings-error-mobile.png"><img src="./0.%20documentation/screenshots/states/error/bookings-error-mobile.png" alt="Bookings error — mobile" width="190"></a><br><sub>Bookings error — mobile</sub></td><td></td></tr>
+</table>
+
 ## Demo Instructions
 
 The public demo provides access to a preconfigured instance of the booking application.
