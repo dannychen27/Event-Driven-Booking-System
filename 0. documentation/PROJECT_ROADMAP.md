@@ -303,12 +303,12 @@ Make the project easy to understand and evaluate. Present the implemented functi
 - [x] Include the deployed application URL.
 - [x] Include clear setup and deployment instructions.
 - [x] Present screenshots of the strongest implemented features.
-- [ ] Verify all README screenshot links resolve correctly on GitHub.
+- [x] Verify all README screenshot links resolve correctly on GitHub.
 - [ ] Ensure the README and roadmap agree on project status.
 
 #### Definition of Done
 
-- [ ] The README links to the working public application.
+- [x] The README links to the working public application.
 - [x] Screenshots communicate the main user workflows and responsive presentation.
 - [ ] Architecture, technology, and feature descriptions accurately reflect the implementation.
 

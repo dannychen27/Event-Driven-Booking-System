@@ -88,7 +88,6 @@ For local development, see the environment-variable instructions and `.env.examp
 ### Continuous Integration and Deployment
 
 - `ci.yml` runs builds, browser tests, database-safety checks, unit tests, end-to-end tests, and integration tests on pushes and pull requests.
-- The Render services are configured to deploy from the production branch after successful CI checks.
 - `register-render-deployment.yml` monitors successful CI push runs on `feature/public-demo`. When frontend changes are present, it verifies that the matching commit becomes live on Render, checks the public application response, and registers the verified deployment with GitHub.
 - `coverage-history.yml` archives coverage results from successful CI push runs and publishes downloadable coverage reports through GitHub Releases.
 
@@ -171,8 +170,7 @@ Authentication is not currently implemented, so no demo account or login credent
 
 - Browse events and venues.
 - Check event availability.
-- Create and manage booking holds.
-- Confirm or cancel bookings.
+- Create or cancel bookings.
 - Search for events using natural language.
 
 ### Demo Environment
@@ -199,7 +197,7 @@ New cancellations record their actual cancellation time in the database.
 - [x] **Client-side form validation**: validate booking input before submitting requests.
 - [x] **Responsive user interface**: adapt search forms, calendar filters, and page layouts to common desktop and mobile widths.
 - [x] **REST API integration**: connect the frontend to the backend through REST endpoints.
-- [x] **Booking ownership validation**: check that a booking belongs to the specified user before allowing cancellation.
+- [x] **Booking ownership consistency check**: verify that the supplied user ID matches the booking owner before cancellation. This does not authenticate the caller.
 - [x] **Transactional booking protection**: use database transactions and row-level locking to protect against double-booking.
 - [x] **Automated testing**: test the frontend, backend, integration workflows, and end-to-end application flows.
 
@@ -467,6 +465,8 @@ The endpoint returns a `400 Bad Request` if:
 | `POST` | `/booking-holds/:id/confirm` | Confirm an active booking hold and create a booking |
 | `DELETE` | `/booking-holds/:id` | Cancel an active booking hold |
 | `DELETE` | `/bookings/:id` | Cancel a booking |
+
+**Booking hold limitations:** The API supports confirming and cancelling existing holds, but does not expose an endpoint to acquire a new hold. The frontend currently uses the direct booking workflow and does not expose hold management.
 
 ## Testing
 
@@ -800,17 +800,17 @@ and utilities to keep time-filtering behavior consistent across both application
 
 ## Known Limitations
 
-- **Live Gemini integration is not yet verified end to end.** During development, requests returned `503 UNAVAILABLE` from the provider. Successful live operation remains unverified.
+- **Gemini integration:** Live production validation has confirmed representative natural-language searches, including relative-date interpretation. Broader backend validation, provider-failure, and loading/error-state verification remain open.
 - **Authentication is not implemented.** The booking service checks that the supplied user ID owns a booking before cancellation, but requests do not establish that the caller is actually that user.
 - **Kafka-based event processing is planned for Phase 2.**
 - **Production deployment is hosted on Render.** The frontend and backend are separate Render services configured through the Render dashboard. GitHub Actions runs CI and the production deployment-registration workflow verifies the matching frontend commit. Coverage reports are archived and published separately through GitHub Releases.
 
 ### Dependency Audit
 
-- The root dependency tree reports **0 vulnerabilities**.
-- The frontend dependency audit reports **11 vulnerabilities: 9 moderate and 2 high**, all affecting development dependencies. Its production-only audit reports **0 vulnerabilities**.
-- The backend dependency audit reports **20 vulnerabilities: 17 moderate and 3 high**. The production-only audit reports **3 high-severity vulnerabilities**, involving `body-parser` and `multer`.
-- Some findings have non-breaking fixes available through `npm audit fix`. Resolving all findings may require breaking dependency upgrades, so remediation requires compatibility testing.
+- The root production dependency audit reports **0 vulnerabilities**.
+- The frontend dependency audit reports **0 vulnerabilities**, including its production-only dependency tree.
+- The backend dependency audit reports **19 moderate vulnerabilities**, all in development/tooling dependencies. Its production-only audit reports **0 vulnerabilities**.
+- The reported backend findings involve `glob` and `minimatch`. npm indicates that resolving them requires a breaking upgrade of `@nestjs/cli`, so remediation requires compatibility testing.
 
 ## Project Roadmap
 
