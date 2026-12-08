@@ -15,9 +15,15 @@ CREATE TABLE users (
 
 
 CREATE TABLE venues (
-    id          SERIAL          PRIMARY KEY,
-    name        VARCHAR(255)    NOT NULL,
-    address     VARCHAR(255)    NOT NULL
+    id                      SERIAL          PRIMARY KEY,
+    name                    VARCHAR(255)    NOT NULL,
+    address                 VARCHAR(255)    NOT NULL,
+    description             TEXT,
+    venue_type              VARCHAR(100),
+    image_url               TEXT,
+    amenities               TEXT[]          NOT NULL DEFAULT '{}',
+    accessibility_features  TEXT[]          NOT NULL DEFAULT '{}',
+    transit_info            TEXT
 );
 
 
@@ -29,6 +35,7 @@ CREATE TABLE events (
     start_time  TIMESTAMPTZ     NOT NULL,
     end_time    TIMESTAMPTZ     NOT NULL,
     capacity    INT             NOT NULL CHECK (capacity > 0),
+    image_url   TEXT,
     CHECK (start_time < end_time)
 );
 
@@ -38,7 +45,9 @@ CREATE TABLE bookings (
     user_id     INT             NOT NULL REFERENCES users(id),
     event_id    INT             NOT NULL REFERENCES events(id),
     created_at  TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE (user_id, event_id)
+    cancelled_at TIMESTAMPTZ,
+    status      VARCHAR(20)     NOT NULL DEFAULT 'confirmed'
+                CHECK (status IN ('confirmed', 'cancelled'))
 );
 
 

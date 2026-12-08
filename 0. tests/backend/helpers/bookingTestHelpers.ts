@@ -7,6 +7,8 @@ const createBookingRow = (
     user_id: userId,
     event_id: eventId,
     created_at: "2026-09-05T20:00:00Z",
+    cancelled_at: null,
+    status: "confirmed",
 });
 
 export const mockBookingExists = (
@@ -102,14 +104,18 @@ export const mockInsertedBooking = (
 };
 
 
-export const mockDeletedBooking = (
+export const mockCancelledBooking = (
     client: any,
     bookingId: number,
     userId: number,
     eventId: number,
 ) => {
     client.query.mockResolvedValueOnce({
-        rows: [createBookingRow(bookingId, userId, eventId)],
+        rows: [{
+            ...createBookingRow(bookingId, userId, eventId),
+            cancelled_at: "2026-09-06T12:34:56.000Z",
+            status: "cancelled",
+        }],
     });
 };
 

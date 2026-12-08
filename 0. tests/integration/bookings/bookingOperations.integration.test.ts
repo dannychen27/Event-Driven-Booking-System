@@ -490,14 +490,18 @@ describe("booking operations", () => {
 
         expectOneFulfilledAndOneRejected(results);
 
-        expect(results.find(result => result.status === "rejected")).toMatchObject({
-            reason: {
-                message: `Event ${eventId} is fully booked`,
-            },
-        });
+        const rejectedResult = results.find(
+            (result): result is PromiseRejectedResult =>
+                result.status === "rejected",
+        );
+
+        expect(rejectedResult?.reason).toBeInstanceOf(ConflictException);
+        expect(rejectedResult?.reason.message).toBe(
+            `Event ${eventId} is fully booked`,
+        );
 
         const result = await db.query(
-            `SELECT id FROM bookings WHERE event_id = $1`,
+            `SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
             [eventId],
         );
 
@@ -525,11 +529,17 @@ describe("booking operations", () => {
             );
 
         const result = await db.query(
-            `SELECT id FROM bookings WHERE id = $1`,
+            `SELECT id, status, cancelled_at FROM bookings WHERE id = $1`,
             [booking.id],
         );
 
-        expect(result.rows).toHaveLength(0);
+        expect(result.rows).toEqual([
+            {
+                id: booking.id,
+                status: "cancelled",
+                cancelled_at: expect.any(Date),
+            },
+        ]);
     });
 
 
@@ -576,7 +586,8 @@ describe("booking operations", () => {
             SELECT id, user_id, event_id
             FROM bookings
             WHERE user_id = $1
-              AND event_id = ANY($2::int[]);
+              AND event_id = ANY($2::int[])
+              AND status = 'confirmed';
         `,
             [userId, [eventA.id, eventB.id]],
         );

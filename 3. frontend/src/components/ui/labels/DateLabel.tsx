@@ -1,10 +1,13 @@
 import { formatBookingDate, formatDate } from "../../../helpers/shared/DatesHelpers.ts";
 import { EVENT_DATE_FORMAT } from "../../../constants/shared/dates.ts";
 import type { DateLabelProps } from "../../../types/shared/DateLabel.types.ts";
+import { useTimeFormat } from "../../../contexts/TimeFormat.ts";
+import { CardMetadataLabel } from "./CardMetadataLabel.tsx";
 
 function getDateRange(
     startDateTime: string | null | undefined,
     endDateTime: string | null | undefined,
+    is12HourFormat: boolean,
 ) {
     if (!startDateTime && !endDateTime) {
         return "Date to be announced";
@@ -13,13 +16,19 @@ function getDateRange(
     let formattedStartDate: string;
     let formattedEndDate: string;
     if (startDateTime) {
-        formattedStartDate = formatDate(startDateTime, EVENT_DATE_FORMAT);
+        formattedStartDate = formatDate(startDateTime, {
+            ...EVENT_DATE_FORMAT,
+            is12HourFormat,
+        });
     } else {
         formattedStartDate = "Not set";
     }
 
     if (endDateTime) {
-        formattedEndDate = formatDate(endDateTime, EVENT_DATE_FORMAT);
+        formattedEndDate = formatDate(endDateTime, {
+            ...EVENT_DATE_FORMAT,
+            is12HourFormat,
+        });
     } else {
         formattedEndDate = "Not set";
     }
@@ -33,22 +42,27 @@ export function DateLabel({
     startDateTime,
     endDateTime,
 }: DateLabelProps) {
+    const { timeFormat } = useTimeFormat();
     const isDateRange =
         startDateTime !== undefined || endDateTime !== undefined;
 
     if (!isDateRange) {
         return (
-            <p>
-                {label}:{" "}
-                {dateTime ? formatBookingDate(dateTime) : "Not set"}
-            </p>
+            <CardMetadataLabel
+                label={label}
+                value={dateTime ? formatBookingDate(dateTime) : "Not set"}
+            />
         );
     }
 
     return (
-        <div className="event-datetime">
-            <h3>{label}</h3>
-            <p>{getDateRange(startDateTime, endDateTime)}</p>
-        </div>
+        <CardMetadataLabel
+            label={label}
+            value={getDateRange(
+                startDateTime,
+                endDateTime,
+                timeFormat === "12h",
+            )}
+        />
     );
 }

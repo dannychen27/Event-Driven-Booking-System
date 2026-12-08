@@ -79,6 +79,10 @@ describe("EventsService.searchEvents", () => {
         expect(result).toEqual(NO_FILTER_EVENTS_FIXTURE);
         expectNthQuery(db, 1, "JOIN venues", []);
         expectNthQuery(db, 1, "ORDER BY e.start_time ASC", []);
+        expectNthQuery(db, 1, "COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count", []);
+        expectNthQuery(db, 1, "FROM bookings", []);
+        expectNthQuery(db, 1, "GROUP BY event_id", []);
+        expect(db.query.mock.calls[0][0]).not.toContain("booking_holds");
         expect(db.query).toHaveBeenCalledTimes(1);
     });
 
@@ -106,7 +110,19 @@ describe("EventsService.searchEvents", () => {
 
         const sql = db.query.mock.calls[0][0] as string;
         expect(sql).not.toContain('ILIKE');
-        expect(sql).toContain('e.*');
+        for (const column of [
+            "e.id",
+            "e.name",
+            "e.description",
+            "e.venue_id",
+            "e.start_time",
+            "e.end_time",
+            "e.capacity",
+            "e.image_url",
+        ]) {
+            expect(sql).toContain(column);
+        }
+        expect(sql).not.toContain("e.*");
         expect(sql).toContain('ORDER BY e.start_time ASC');
     });
 
@@ -119,7 +135,7 @@ describe("EventsService.searchEvents", () => {
         expect(db.query).toHaveBeenCalledTimes(1);
 
         const sql = db.query.mock.calls[0][0] as string;
-        expect(sql).not.toContain('WHERE');
+        expect(sql).toMatch(/FROM bookings\s+WHERE status = 'confirmed'/i);
         expect(sql).not.toContain('ILIKE');
     });
 
@@ -190,7 +206,7 @@ describe("EventsService.searchEvents", () => {
 
         const sql = db.query.mock.calls[0][0] as string;
         expect(sql).not.toContain("statement_timestamp()");
-        expect(sql).not.toContain("WHERE");
+        expect(sql).toMatch(/FROM bookings\s+WHERE status = 'confirmed'/i);
     });
 
     it("should filter by time of day using Toronto local time", async () => {

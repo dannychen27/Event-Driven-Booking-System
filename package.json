@@ -1,23 +1,23 @@
 {
   "dependencies": {
-    "@prisma/client": "^7.9.1",
     "pg": "^8.23.1"
   },
   "devDependencies": {
-    "@types/pg": "^8.23.1",
-    "prisma": "^7.10.1"
+    "@types/pg": "^8.23.1"
   },
   "scripts": {
     "build": "npm run build:backend && npm run build:frontend",
     "build:backend": "npm run build --prefix \"4. backend\"",
     "build:frontend": "npm run build --prefix \"3. frontend\"",
-    "test": "npm run test:backend && npm run test:frontend && npm run test:e2e && npm run test:integration && npm run test:database-safety",
+    "test": "npm run test:frontend-security && npm run test:backend && npm run test:frontend && npm run test:browser && npm run test:e2e && npm run test:integration && npm run test:database-safety",
     "test:backend": "npm test --prefix \"4. backend\"",
+    "test:smoke": "\"4. backend/node_modules/.bin/jest\" --config \"4. backend/jest.production-smoke.config.js\"",
     "test:frontend": "npm test --prefix \"3. frontend\"",
     "test:e2e": "DB_NAME=booking_system_test \"0. tests/end-to-end/setup-e2e-db.sh\" && DB_NAME=booking_system_test \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.e2e.config.js\"",
     "test:integration": "DB_NAME=booking_system_test \"0. tests/end-to-end/setup-e2e-db.sh\" && DB_NAME=booking_system_test \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.integration.config.js\"",
     "test:database-safety": "bash \"0. tests/database-safety/database-setup-safety.test.sh\"",
     "lint": "npm run lint:backend && npm run lint:frontend",
+    "audit:all": "node scripts/audit-dependencies.cjs",
     "lint:backend": "npm run lint --prefix \"4. backend\"",
     "lint:frontend": "npm run lint --prefix \"3. frontend\"",
     "verify": "npm run verify:all",
@@ -34,6 +34,10 @@
     "coverage": "mkdir -p coverage-test-results && npm run coverage:backend -- --json --outputFile=\"$(pwd)/coverage-test-results/backend-test-results.json\" && npm run coverage:frontend -- --reporter=json --outputFile=\"$(pwd)/coverage-test-results/frontend-test-results.json\"",
     "coverage:backend": "npm test --prefix \"4. backend\" -- --coverage",
     "coverage:frontend": "npm test --prefix \"3. frontend\" -- --coverage",
-    "hooks:install": "bash scripts/install-git-hooks.sh"
+    "test:browser": "npm run test:browser --prefix \"3. frontend\"",
+    "hooks:install": "bash scripts/install-git-hooks.sh",
+    "test:frontend-security": "npm run build:frontend && node scripts/check-frontend-bundle-security.cjs && node scripts/check-source-security.cjs && node scripts/check-source-security.cjs --self-test",
+    "evaluate:gemini-search": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-benchmark.ts\"",
+    "evaluate:gemini-search:holdout": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-holdout.ts\""
   }
 }

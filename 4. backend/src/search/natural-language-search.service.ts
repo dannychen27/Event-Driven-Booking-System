@@ -1,7 +1,15 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+  BadGatewayException,
+} from '@nestjs/common';
 import { EventsService } from '../events/events.service';
 
-import { SearchFilters, NaturalLanguageSearchPlan } from '../types/search/natural-language-search.types';
+import {
+  SearchFilters,
+  NaturalLanguageSearchPlan,
+} from '../types/search/natural-language-search.types';
 import {
   NaturalLanguageSearchRequest,
   NaturalLanguageSearchResponse,
@@ -14,9 +22,11 @@ import { reconcileTimeFilter } from './natural-language-search-time-reconciler';
 import { resolveRelativeDateRange } from './relative-date-range.resolver';
 import { GeminiEventSearchInterpreter } from '../events/search/gemini-event-search-interpreter';
 import { GeminiEventRanker } from '../events/search/gemini-event-ranker';
+import { InvalidGeminiSearchPlanError } from '../events/search/InvalidGeminiSearchPlanError';
 
 @Injectable()
 export class NaturalLanguageSearchService {
+  private readonly logger = new Logger(NaturalLanguageSearchService.name);
   constructor(
     private readonly eventsService: EventsService,
     private readonly interpreter: GeminiEventSearchInterpreter,
@@ -29,10 +39,10 @@ export class NaturalLanguageSearchService {
   }
 
   async searchNaturalLanguage(
-      input: unknown,
+    input: unknown,
   ): Promise<NaturalLanguageSearchResponse> {
     const request: NaturalLanguageSearchRequest =
-        validateNaturalLanguageSearchRequest(input);
+      validateNaturalLanguageSearchRequest(input);
 
     try {
       // Calendar-only searches do not need an AI interpretation.
@@ -43,9 +53,9 @@ export class NaturalLanguageSearchService {
       const aiDateRange = plan.relativeDate
         ? resolveRelativeDateRange(plan.relativeDate, new Date())
         : {
-          startAfter: plan.startAfter,
-          startBefore: plan.startBefore,
-        };
+            startAfter: plan.startAfter,
+            startBefore: plan.startBefore,
+          };
 
       const dateResult = reconcileDateFilter({
         aiRange: aiDateRange,
@@ -59,11 +69,6 @@ export class NaturalLanguageSearchService {
         selection: request.filters?.time,
         resolution: request.resolutions?.time,
       });
-
-      const conflicts = [
-        ...(dateResult.conflict ? [dateResult.conflict] : []),
-        ...(timeResult.conflict ? [timeResult.conflict] : []),
-      ];
 
       // Never retrieve or rank candidates while a conflict is unresolved.
       if (dateResult.conflict || timeResult.conflict) {
@@ -84,13 +89,9 @@ export class NaturalLanguageSearchService {
       };
 
       const candidates =
-          await this.eventsService.searchEventCandidates(appliedFilters);
+        await this.eventsService.searchEventCandidates(appliedFilters);
 
-      if (
-          !request.query ||
-          !plan.intent?.trim() ||
-          candidates.length === 0
-      ) {
+      if (!request.query || !plan.intent?.trim() || candidates.length === 0) {
         return {
           status: 'success',
           events: candidates,
@@ -118,6 +119,30 @@ export class NaturalLanguageSearchService {
         appliedFilters,
       };
     } catch (error: unknown) {
+      if (error instanceof InvalidGeminiSearchPlanError) {
+        this.logger.error(
+          {
+            event: 'gemini.search_plan.invalid',
+            errorName: error.name,
+            errorMessage: error.message,
+          },
+          error.stack,
+        );
+
+        throw new BadGatewayException(
+          'I couldn’t interpret that search correctly. Please try rephrasing your request.',
+        );
+      }
+
+      if (
+        error instanceof Error &&
+        error.message === 'Gemini API key is required'
+      ) {
+        throw new ServiceUnavailableException(
+          'AI search is temporarily unavailable. Please try again later.',
+        );
+      }
+
       if (error instanceof Error && error.name === 'AbortError') {
         throw new ServiceUnavailableException(
           'AI search is temporarily unavailable. Please try again later.',
@@ -137,5 +162,23 @@ export class NaturalLanguageSearchService {
 
       throw error;
     }
+  }
+
+  async searchWithKeyword(input: unknown) {
+    const request = validateNaturalLanguageSearchRequest(input);
+
+    const dateResult = reconcileDateFilter({
+      selection: request.filters?.date,
+    });
+
+    const timeResult = reconcileTimeFilter({
+      selection: request.filters?.time,
+    });
+
+    return this.eventsService.searchEvents({
+      keyword: request.query,
+      ...dateResult.filters,
+      timeIntervals: timeResult.intervals,
+    });
   }
 }

@@ -23,12 +23,21 @@ vi.mock("../../../../3. frontend/src/components/cards/BookingCard.tsx", () => (
                 onBookingCancelled,
             }: {
                 booking: Booking;
-                onBookingCancelled: () => void;
+                onBookingCancelled: (result: {
+                    id: number;
+                    status: "cancelled";
+                    cancelled_at: string;
+                }) => void;
             }
         ) => (
             <div>
                 <p>Mock Booking Card: {booking.id}</p>
-                <Button onClick={onBookingCancelled}>
+                <p>Mock Booking Status: {booking.status}</p>
+                <Button onClick={() => onBookingCancelled({
+                    id: booking.id,
+                    status: "cancelled",
+                    cancelled_at: "2026-09-06T12:34:56.000Z",
+                })}>
                     Cancel Booking {booking.id}
                 </Button>
             </div>
@@ -43,67 +52,294 @@ describe("BookingsPage", () => {
         vi.clearAllMocks();
     });
 
-    it("shows the loading state while bookings are being fetched", () => {
-        vi.mocked(getBookingHistory).mockReturnValue(new Promise(() => {}));
+    describe("Loading state", () => {
+        it("shows the loading state while bookings are being fetched", () => {
+            vi.mocked(getBookingHistory).mockReturnValue(new Promise(() => {}));
 
-        render(<BookingsPage />);
+            const { container } = render(<BookingsPage />);
 
-        expect(screen.getByText("Loading bookings for user 1")).toBeInTheDocument();
+            expect(screen.getByRole("status")).toHaveAttribute("aria-busy", "true");
+            expect(screen.getByText("Loading bookings..."))
+                .toBeInTheDocument();
+            expect(container.querySelectorAll(".booking-card-skeleton"))
+                .toHaveLength(3);
+        });
     });
 
-    it("renders bookings after they are successfully fetched", async () => {
-        vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
+    describe("Successful booking retrieval", () => {
+        it("renders bookings after they are successfully fetched", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
 
-        render(<BookingsPage />);
+            render(<BookingsPage />);
 
-        expect(await screen.findByText("Mock Booking Card: 1")).toBeInTheDocument();
-        expect(screen.getByText("Mock Booking Card: 2")).toBeInTheDocument();
-        expect(screen.queryByText("Loading bookings for user 1"))
-            .not.toBeInTheDocument();
+            expect(await screen.findByText("Mock Booking Card: 1"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+            expect(screen.queryByText("Loading bookings..."))
+                .not.toBeInTheDocument();
 
-        expect(getBookingHistory).toHaveBeenCalledWith(1);
+            expect(getBookingHistory).toHaveBeenCalledWith(1);
+        });
+
+        it("shows the empty state when there are no bookings", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue([]);
+
+            render(<BookingsPage />);
+
+            expect(await screen.findByRole("heading", {
+                name: "Your next experience starts here",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You haven't made any bookings yet."))
+                .toBeInTheDocument();
+            expect(screen.queryByText("Loading bookings..."))
+                .not.toBeInTheDocument();
+        });
     });
 
-    it("shows the empty state when there are no bookings", async () => {
-        vi.mocked(getBookingHistory).mockResolvedValue([]);
+    describe("Error handling and retry", () => {
+        it("shows the reusable error state when fetching bookings fails", async () => {
+            vi.mocked(getBookingHistory).mockRejectedValue(
+                new Error("Failed to load bookings")
+            );
 
-        render(<BookingsPage />);
+            render(<BookingsPage />);
 
-        expect(await screen.findByText("No bookings right now.")).toBeInTheDocument();
-        expect(screen.queryByText("Loading bookings for user 1")).not.toBeInTheDocument();
+            expect(await screen.findByRole("alert")).toBeInTheDocument();
+            expect(screen.getByRole("heading", {
+                name: "We couldn't load your bookings.",
+            })).toBeInTheDocument();
+
+            expect(screen.getByText("You can try the following:"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Check your internet connection and try again."))
+                .toBeInTheDocument();
+            expect(screen.getByText("Refresh the page."))
+                .toBeInTheDocument();
+            expect(screen.getByText("Wait a moment and try again."))
+                .toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Try again" }))
+                .toBeInTheDocument();
+
+            expect(screen.queryByText("Failed to load bookings"))
+                .not.toBeInTheDocument();
+            expect(screen.queryByText("Loading bookings..."))
+                .not.toBeInTheDocument();
+        });
+
+        it("retries a failed request and renders bookings after recovery", async () => {
+            let resolveRetry!: (bookings: Booking[]) => void;
+
+            vi.mocked(getBookingHistory)
+                .mockRejectedValueOnce(new Error("Network unavailable"))
+                .mockReturnValueOnce(
+                    new Promise<Booking[]>((resolve) => {
+                        resolveRetry = resolve;
+                    })
+                );
+
+            const user = userEvent.setup();
+
+            render(<BookingsPage />);
+
+            expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+            await user.click(
+                screen.getByRole("button", { name: "Try again" })
+            );
+
+            expect(screen.getByText("Loading bookings..."))
+                .toBeInTheDocument();
+
+            resolveRetry(bookingHistoryFixture);
+
+            expect(await screen.findByText("Mock Booking Card: 1"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+
+            expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+            expect(getBookingHistory).toHaveBeenCalledTimes(2);
+        });
+
+        it("keeps the error state available when retrying also fails", async () => {
+            vi.mocked(getBookingHistory)
+                .mockRejectedValueOnce(new Error("Network unavailable"))
+                .mockRejectedValueOnce(new Error("Still unavailable"));
+
+            const user = userEvent.setup();
+
+            render(<BookingsPage />);
+
+            expect(await screen.findByRole("alert")).toBeInTheDocument();
+
+            await user.click(
+                screen.getByRole("button", { name: "Try again" })
+            );
+
+            expect(await screen.findByRole("alert")).toBeInTheDocument();
+            expect(screen.getByRole("button", { name: "Try again" }))
+                .toBeInTheDocument();
+
+            expect(getBookingHistory).toHaveBeenCalledTimes(2);
+        });
     });
 
-    it("shows an error when fetching bookings fails", async () => {
-        vi.mocked(getBookingHistory).mockRejectedValue(
-            new Error("Failed to load bookings")
-        );
+    describe("Booking filters", () => {
+        it("renders all five filters with All selected initially", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
 
-        render(<BookingsPage />);
+            render(<BookingsPage />);
 
-        expect(await screen.findByText("Failed to load bookings for user 1"))
-            .toBeInTheDocument();
-        expect(screen.queryByText("Loading bookings for user 1"))
-            .not.toBeInTheDocument();
+            await screen.findByText("Mock Booking Card: 1");
+
+            const filterNames = [
+                "All",
+                "Upcoming",
+                "Happening Now",
+                "Past",
+                "Cancelled",
+            ];
+
+            for (const name of filterNames) {
+                expect(screen.getByRole("button", { name })).toBeInTheDocument();
+            }
+
+            expect(screen.getByRole("button", { name: "All" }))
+                .toHaveAttribute("aria-pressed", "true");
+
+            for (const name of filterNames.slice(1)) {
+                expect(screen.getByRole("button", { name }))
+                    .toHaveAttribute("aria-pressed", "false");
+            }
+        });
+
+        it("renders booking results inside the responsive grid container", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
+
+            const { container } = render(<BookingsPage />);
+
+            await screen.findByText("Mock Booking Card: 1");
+
+            const results = container.querySelector(".bookings-list");
+
+            expect(results).toBeInTheDocument();
+            expect(results?.children).toHaveLength(2);
+        });
+
+        it("shows confirmed bookings with future end times under Upcoming", async () => {
+            const futureBooking = {
+                ...bookingHistoryFixture[0],
+                start_time: "2099-09-10T18:00:00Z",
+                end_time: "2099-09-10T20:00:00Z",
+            };
+            vi.mocked(getBookingHistory).mockResolvedValue([futureBooking]);
+
+            const user = userEvent.setup();
+            render(<BookingsPage />);
+
+            expect(await screen.findByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", { name: "Upcoming" }));
+
+            expect(screen.getByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+        });
+
+        it("shows the filter-specific empty state", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
+
+            const user = userEvent.setup();
+            render(<BookingsPage />);
+
+            await screen.findByText("Mock Booking Card: 1");
+            await user.click(screen.getByRole("button", { name: "Upcoming" }));
+
+            expect(screen.getByRole("heading", {
+                name: "No bookings to show",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You have no upcoming bookings."))
+                .toBeInTheDocument();
+        });
     });
 
-    it("removes a booking when it is cancelled", async () => {
-        vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
+    describe("Booking cancellation", () => {
+        it("moves a cancelled booking from Upcoming to Cancelled without refetching", async () => {
+            const futureBooking: Booking = {
+                ...bookingHistoryFixture[0],
+                id: 10,
+                status: "confirmed",
+                start_time: "2099-09-10T18:00:00Z",
+                end_time: "2099-09-10T20:00:00Z",
+            };
 
-        const user = userEvent.setup();
+            vi.mocked(getBookingHistory).mockResolvedValue([futureBooking]);
 
-        render(<BookingsPage />);
+            const user = userEvent.setup();
+            render(<BookingsPage />);
 
-        expect(await screen.findByText("Mock Booking Card: 1")).toBeInTheDocument();
-        expect(screen.getByText("Mock Booking Card: 2")).toBeInTheDocument();
+            expect(await screen.findByText("Mock Booking Card: 10"))
+                .toBeInTheDocument();
 
-        await user.click(
-            screen.getByRole("button", {
-                name: "Cancel Booking 1",
-            }),
-        );
+            await user.click(screen.getByRole("button", { name: "Upcoming" }));
 
-        expect(screen.queryByText("Mock Booking Card: 1")).not.toBeInTheDocument();
-        expect(screen.getByText("Mock Booking Card: 2")).toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Card: 10"))
+                .toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", {
+                name: "Cancel Booking 10",
+            }));
+
+            expect(screen.queryByText("Mock Booking Card: 10"))
+                .not.toBeInTheDocument();
+            expect(screen.getByRole("heading", {
+                name: "No bookings to show",
+            })).toBeInTheDocument();
+            expect(screen.getByText("You have no upcoming bookings."))
+                .toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", { name: "Cancelled" }));
+
+            expect(screen.getByText("Mock Booking Card: 10"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Status: cancelled"))
+                .toBeInTheDocument();
+
+            expect(getBookingHistory).toHaveBeenCalledOnce();
+        });
+
+        it("retains a booking and updates its status when it is cancelled", async () => {
+            vi.mocked(getBookingHistory).mockResolvedValue(bookingHistoryFixture);
+
+            const user = userEvent.setup();
+
+            render(<BookingsPage />);
+
+            expect(await screen.findByText("Mock Booking Card: 1"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+
+            await user.click(
+                screen.getByRole("button", {
+                    name: "Cancel Booking 1",
+                }),
+            );
+
+            expect(screen.getByText("Mock Booking Card: 1"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Status: cancelled"))
+                .toBeInTheDocument();
+            expect(screen.getByText("Mock Booking Card: 2"))
+                .toBeInTheDocument();
+
+            await user.click(screen.getByRole("button", { name: "Cancelled" }));
+
+            expect(screen.getByText("Mock Booking Card: 1"))
+                .toBeInTheDocument();
+            expect(screen.queryByText("Mock Booking Card: 2"))
+                .not.toBeInTheDocument();
+        });
     });
 });
-

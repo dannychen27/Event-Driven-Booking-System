@@ -1,17 +1,21 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { renderAiSearchForm, } from "../../helpers/aiSearchFormTestHelpers";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { renderAiSearchForm } from "../../helpers/aiSearchFormTestHelpers";
 
 describe("AiSearchForm", () => {
-
     beforeEach(() => {
         vi.clearAllMocks();
+    });
+
+    afterEach(() => {
+        vi.unstubAllGlobals();
     });
 
     it("renders the AI search form and example queries", () => {
         renderAiSearchForm();
 
-        expect(screen.getByLabelText("Search with AI")).toBeInTheDocument();
+        expect(screen.queryByText("Search with AI")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Describe events to search for")).toBeInTheDocument();
         expect(
             screen.getByText(
                 "Describe the events you’re looking for in plain English.",
@@ -41,12 +45,52 @@ describe("AiSearchForm", () => {
 
         expect(screen.getByRole("button", { name: "Clear query" }))
             .toBeDisabled();
+
+        expect(screen.getByLabelText("Describe events to search for"))
+            .toHaveAttribute(
+                "placeholder",
+                "e.g. Find events happening this weekend",
+            );
+    });
+
+    it("uses the shorter placeholder on mobile", () => {
+        const addEventListener = vi.fn();
+        const removeEventListener = vi.fn();
+
+        vi.stubGlobal(
+            "matchMedia",
+            vi.fn().mockReturnValue({
+                matches: true,
+                addEventListener,
+                removeEventListener,
+            }),
+        );
+
+        const { unmount } = renderAiSearchForm();
+
+        expect(screen.getByLabelText("Describe events to search for"))
+            .toHaveAttribute(
+                "placeholder",
+                "e.g., Friday outdoor events",
+            );
+
+        expect(addEventListener).toHaveBeenCalledWith(
+            "change",
+            expect.any(Function),
+        );
+
+        unmount();
+
+        expect(removeEventListener).toHaveBeenCalledWith(
+            "change",
+            expect.any(Function),
+        );
     });
 
     it("notifies the parent when typing or selecting an example without submitting", () => {
         const { onQueryChange, onSearch } = renderAiSearchForm();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find concerts" },
         });
 
@@ -65,7 +109,7 @@ describe("AiSearchForm", () => {
     });
 
     it("calls the clear callback without submitting the form", () => {
-        const { onClearQuery, onSearch } = renderAiSearchForm({ query: "Find concerts", });
+        const { onClearQuery, onSearch } = renderAiSearchForm({ query: "Find concerts" });
 
         fireEvent.click(screen.getByRole("button", { name: "Clear query" }));
 

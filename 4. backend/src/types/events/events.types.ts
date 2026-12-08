@@ -17,6 +17,11 @@ export type EventWithVenue = {
   end_time: string | Date;
   capacity: number;
   description?: string | null;
+  image_url: string | null;
+};
+
+export type EventWithAttendeeCount = EventWithVenue & {
+  attendee_count: number;
 };
 
 export type EventAvailability = {

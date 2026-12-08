@@ -16,6 +16,12 @@ export function formatDate(
 }
 
 // Applies the standard booking-date format.
-export function formatBookingDate(isoDate: string): string {
-    return formatDate(isoDate, BOOKING_DATE_FORMAT_OPTIONS);
+export function formatBookingDate(
+    isoDate: string,
+    is12HourFormat = false,
+): string {
+    return formatDate(isoDate, {
+        ...BOOKING_DATE_FORMAT_OPTIONS,
+        is12HourFormat,
+    });
 }

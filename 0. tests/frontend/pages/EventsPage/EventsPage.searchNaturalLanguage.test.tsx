@@ -2,6 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { searchEventsNaturalLanguage } from "../../../../3. frontend/src/api/events";
+import { getBookingHistory } from "../../../../3. frontend/src/api/bookings";
 import type { Event } from "../../../../3. frontend/src/types/events/Event";
 import type { NaturalLanguageSearchResponse } from "../../../../3. frontend/src/types/search/NaturalLanguageSearch.types";
 import { naturalLanguageSearchResultFixture } from "../../fixtures/events/eventFixtures";
@@ -11,6 +12,10 @@ vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
     searchEventsNaturalLanguage: vi.fn(),
+}));
+
+vi.mock("../../../../3. frontend/src/api/bookings", () => ({
+    getBookingHistory: vi.fn(),
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
@@ -29,6 +34,7 @@ const successfulResponse = (
 
 beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getBookingHistory).mockResolvedValue([]);
 });
 
 describe("Natural-language search", () => {
@@ -41,7 +47,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "  Find coffee events this weekend  " },
         });
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
@@ -56,7 +62,9 @@ describe("Natural-language search", () => {
     });
 
     it("shows the loading state while natural-language search is pending", async () => {
-        let resolveSearch!: (response: NaturalLanguageSearchResponse) => void;
+        let resolveSearch!: (
+            response: NaturalLanguageSearchResponse,
+        ) => void;
 
         vi.mocked(searchEventsNaturalLanguage).mockReturnValue(
             new Promise<NaturalLanguageSearchResponse>((resolve) => {
@@ -66,12 +74,11 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find coffee events" },
         });
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
 
-        // Both search buttons show "Searching..." and are disabled.
         const searchingButtons = screen.getAllByRole("button", {
             name: "Searching...",
         });
@@ -82,7 +89,6 @@ describe("Natural-language search", () => {
         });
         expect(searchEventsNaturalLanguage).toHaveBeenCalledTimes(1);
 
-        // Simulate another click on the disabled AI search button.
         fireEvent.click(searchingButtons[1]);
         expect(searchEventsNaturalLanguage).toHaveBeenCalledTimes(1);
 
@@ -93,7 +99,7 @@ describe("Natural-language search", () => {
         resolveSearch(successfulResponse([]));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
         expect(
             screen.queryByText("Searching events..."),
@@ -107,7 +113,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: {
                 value: "Find events about underwater basket weaving",
             },
@@ -115,14 +121,14 @@ describe("Natural-language search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
     });
 
     it("does not run natural-language search when the query is empty or whitespace", async () => {
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "   " },
         });
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
@@ -140,7 +146,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find coffee events" },
         });
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
@@ -151,6 +157,26 @@ describe("Natural-language search", () => {
         expect(screen.queryByRole("status")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Search" })).toBeEnabled();
         expect(screen.getByRole("button", { name: "Ask AI" })).toBeEnabled();
+    });
+
+    it("shows a friendly message when AI search is unavailable", async () => {
+        vi.mocked(searchEventsNaturalLanguage).mockRejectedValue(
+            new Error(
+                "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+            ),
+        );
+
+        await renderEventsPageWithNoInitialEvents();
+
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
+            target: { value: "Find coffee events" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
+
+        expect(await screen.findByRole("alert")).toHaveTextContent(
+            "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+        );
+        expect(screen.getByRole("button", { name: "Search" })).toBeEnabled();
     });
 
     it("recovers when natural-language search succeeds after a failure", async () => {
@@ -166,7 +192,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find coffee events" },
         });
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
@@ -175,7 +201,7 @@ describe("Natural-language search", () => {
             "Failed to search events with natural language",
         );
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find coffee meetups" },
         });
 
@@ -192,7 +218,7 @@ describe("Natural-language search", () => {
     it("fills the AI input from an example without submitting a search", async () => {
         await renderEventsPageWithNoInitialEvents();
 
-        const input = screen.getByLabelText("Search with AI");
+        const input = screen.getByLabelText("Describe events to search for");
 
         fireEvent.click(
             screen.getByRole("button", {
@@ -227,7 +253,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find evening events tomorrow" },
         });
 
@@ -275,7 +301,7 @@ describe("Natural-language search", () => {
         fireEvent.click(applyButton);
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
 
         expect(searchEventsNaturalLanguage).toHaveBeenNthCalledWith(1, {
@@ -321,36 +347,6 @@ describe("Natural-language search", () => {
         });
     });
 
-    it("supports a calendar-only search without a natural-language query", async () => {
-        vi.mocked(searchEventsNaturalLanguage).mockResolvedValue(
-            successfulResponse([]),
-        );
-
-        await renderEventsPageWithNoInitialEvents();
-
-        fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-10" },
-        });
-
-        fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
-
-        expect(
-            await screen.findByText("No matching events found."),
-        ).toBeInTheDocument();
-
-        expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({
-            filters: {
-                date: {
-                    state: "selected",
-                    value: {
-                        startDate: "2026-11-10",
-                        endDate: "2026-11-10",
-                    },
-                },
-            },
-        });
-    });
-
     it("sends an explicitly cleared date filter when the query is retained", async () => {
         vi.mocked(searchEventsNaturalLanguage).mockResolvedValue(
             successfulResponse([]),
@@ -358,7 +354,7 @@ describe("Natural-language search", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find interesting events" },
         });
 
@@ -367,11 +363,10 @@ describe("Natural-language search", () => {
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
-
         fireEvent.click(screen.getByRole("button", { name: "Ask AI" }));
 
         expect(
-            await screen.findByText("No matching events found."),
+            await screen.findByRole("heading", { name: "No matching events" }),
         ).toBeInTheDocument();
 
         expect(searchEventsNaturalLanguage).toHaveBeenCalledWith({

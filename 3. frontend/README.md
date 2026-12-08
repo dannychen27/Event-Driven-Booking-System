@@ -73,3 +73,4 @@ export default defineConfig([
 ])
 
 ```
+<!-- Render GitHub integration verification: webhook test. -->

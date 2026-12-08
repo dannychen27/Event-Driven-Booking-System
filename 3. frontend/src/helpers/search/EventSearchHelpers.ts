@@ -13,18 +13,37 @@ import type {
     SearchHandlerDependencies,
 } from "../../types/search/SearchDependencies.types.ts";
 import type {
+    NaturalLanguageSearchFilters,
     NaturalLanguageSearchRequest,
     SearchFilterConflict,
 } from "../../types/search/NaturalLanguageSearch.types.ts";
 
-async function executeSearch(
-    event: FormEvent<HTMLFormElement>,
+function buildCalendarSearchFilters(
     dependencies: SearchHandlerDependencies,
-    search: (query: string) => Promise<Event[]>,
+): NaturalLanguageSearchFilters | undefined {
+    const filters = {
+        ...(dependencies.dateSelection
+            ? { date: dependencies.dateSelection }
+            : {}),
+        ...(dependencies.timeSelection
+            ? { time: dependencies.timeSelection }
+            : {}),
+    };
+
+    return Object.keys(filters).length > 0 ? filters : undefined;
+}
+
+async function executeSearch(
+    event: FormEvent<HTMLFormElement> | undefined,
+    dependencies: SearchHandlerDependencies,
+    search: (
+        query: string,
+        filters?: NaturalLanguageSearchFilters,
+    ) => Promise<Event[]>,
     emptyQueryMessage: string,
     failureMessage: string,
 ) {
-    event.preventDefault();
+    event?.preventDefault();
 
     const query = dependencies.query.trim();
 
@@ -40,11 +59,22 @@ async function executeSearch(
     dependencies.setIsSearchActive(true);
 
     try {
-        const results = await search(query);
+        const results = await search(
+            query,
+            buildCalendarSearchFilters(dependencies),
+        );
 
         if (requestId !== dependencies.searchRequestId.current) return;
 
         dependencies.setEvents(results);
+        dependencies.setSubmittedKeyword?.(query);
+        dependencies.setHasPendingCalendarFilterChanges?.(false);
+        dependencies.onSearchSuccess?.(
+            query,
+            "keyword",
+            dependencies.dateSelection,
+            dependencies.timeSelection,
+        );
     } catch (error) {
         if (requestId !== dependencies.searchRequestId.current) return;
 
@@ -114,7 +144,15 @@ async function executeNaturalLanguageSearch(
         }
 
         dependencies.setEvents(response.events);
+        dependencies.setSubmittedKeyword?.("");
         dependencies.setClarificationConflicts(null);
+        dependencies.setHasPendingCalendarFilterChanges?.(false);
+        dependencies.onSearchSuccess?.(
+            dependencies.query.trim(),
+            "natural-language",
+            dependencies.dateSelection,
+            dependencies.timeSelection,
+        );
     } catch (error) {
         if (requestId !== dependencies.searchRequestId.current) return;
 
@@ -154,6 +192,59 @@ export async function handleNaturalLanguageSearch(
     await executeNaturalLanguageSearch(dependencies);
 }
 
+export async function handleApplyCalendarFilters(
+    dependencies: NaturalLanguageSearchHandlerDependencies,
+) {
+    const hasSelectedDate =
+        dependencies.dateSelection?.state === "selected" &&
+        Boolean(
+            dependencies.dateSelection.value.startDate ||
+            dependencies.dateSelection.value.endDate,
+        );
+
+    const hasSelectedTime =
+        dependencies.timeSelection?.state === "selected" &&
+        Boolean(
+            dependencies.timeSelection.value.timeOfDay?.length ||
+            dependencies.timeSelection.value.timeRange?.startTime ||
+            dependencies.timeSelection.value.timeRange?.endTime,
+        );
+
+    const hasPendingClear =
+        dependencies.hasPendingCalendarFilterChanges === true &&
+        (dependencies.dateSelection?.state === "cleared" ||
+            dependencies.timeSelection?.state === "cleared");
+
+    if (!hasSelectedDate && !hasSelectedTime && !hasPendingClear) {
+        dependencies.setSearchError("Select at least one date or time filter.");
+        return;
+    }
+
+    dependencies.setClarificationConflicts(null);
+
+    // Reapply the last successfully submitted keyword without invoking AI.
+    // Unsubmitted edits in the input do not replace the active search.
+    if (dependencies.submittedKeyword?.trim()) {
+        await executeSearch(
+            undefined,
+            {
+                ...dependencies,
+                query: dependencies.submittedKeyword,
+            },
+            searchEvents,
+            "Enter a keyword to search.",
+            "Failed to search events",
+        );
+        return;
+    }
+
+    // Preserve an AI query only when it was part of the last successful search.
+    await executeNaturalLanguageSearch({
+        ...dependencies,
+        query: dependencies.appliedNaturalLanguageQuery?.trim() ?? "",
+    });
+}
+
 export async function handleResolveNaturalLanguageSearch(
     dependencies: NaturalLanguageSearchResolutionDependencies,
 ) {
@@ -176,13 +267,15 @@ export async function handleClearSearch(
     const requestId = ++dependencies.searchRequestId.current;
 
     dependencies.setKeyword("");
+    dependencies.setSubmittedKeyword?.("");
     dependencies.setNaturalLanguageQuery("");
     dependencies.setSearchError("");
-    dependencies.setSearching(false);
+    dependencies.setSearching(true);
     dependencies.setIsSearchActive(false);
     dependencies.setClarificationConflicts(null);
     dependencies.setDateSelection?.(undefined);
     dependencies.setTimeSelection?.(undefined);
+    dependencies.setHasPendingCalendarFilterChanges?.(false);
 
     try {
         const results = await getEvents();
@@ -196,5 +289,9 @@ export async function handleClearSearch(
         dependencies.setSearchError(
             getErrorMessage(error, "Failed to reload events"),
         );
+    } finally {
+        if (requestId === dependencies.searchRequestId.current) {
+            dependencies.setSearching(false);
+        }
     }
 }

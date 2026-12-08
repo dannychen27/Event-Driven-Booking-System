@@ -18,3 +18,21 @@ coverage/
 # Generated verification logs
 test-logs/*
 !test-logs/.gitkeep
+
+# Local Chrome DevTools response overrides
+/0. documentation/test-fixtures/content overrides/
+3. frontend/test-results/
+3. frontend/playwright-report/
+
+# Local Gemini benchmark results
+0. tests/evaluation/gemini-search/results*.json
+
+# Generated Gemini search benchmark results
+/0. tests/evaluation/gemini-search/diagnostic-results.json
+/0. tests/evaluation/gemini-search/prompt-fix-full-results.json
+/0. tests/evaluation/gemini-search/prompt-fix-validation-results.json
+/0. tests/evaluation/gemini-search/schema-diagnostic-results.json
+/0. tests/evaluation/gemini-search/schema-full-results.json
+/0. tests/evaluation/gemini-search/holdout-results.json
+/0. tests/evaluation/gemini-search/holdout-results.json.tmp
+coverage-test-results/

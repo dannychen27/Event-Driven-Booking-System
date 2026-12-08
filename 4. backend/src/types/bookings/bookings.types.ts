@@ -2,11 +2,15 @@ export type BookingId = {
   id: number;
 };
 
+export type BookingStatus = 'confirmed' | 'cancelled';
+
 export type Booking = {
   id: number;
   user_id: number;
   event_id: number;
   created_at: string | Date;
+  cancelled_at: string | Date | null;
+  status: BookingStatus;
 };
 
 export type EventBookingCount = {
@@ -19,6 +23,7 @@ export type BookingHistoryEntry = Booking & {
   end_time: string | Date | null;
   venue_name: string | null;
   venue_address: string | null;
+  image_url: string | null;
 };
 
 export type BookingHoldId = {
@@ -26,10 +31,7 @@ export type BookingHoldId = {
 };
 
 export type BookingHoldStatus =
-    | 'active'
-    | 'confirmed'
-    | 'expired'
-    | 'cancelled';
+  'active' | 'confirmed' | 'expired' | 'cancelled';
 
 export type BookingHold = {
   id: number;

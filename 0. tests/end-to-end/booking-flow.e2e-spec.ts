@@ -2,6 +2,11 @@ import { INestApplication } from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import { AppModule } from "../../4. backend/src/app.module";
+import {
+    BOOKING_CREATE_RESPONSE_KEYS,
+    BOOKING_HISTORY_RESPONSE_KEYS,
+    expectExactKeys,
+} from "./helpers/responseShapeAssertions";
 
 import {
     E2E_CONFLICTING_EVENT_FIXTURE,
@@ -45,6 +50,8 @@ describe("Booking flow (E2E)", () => {
 
         const booking = bookingResponse.body;
 
+        expectExactKeys(booking, BOOKING_CREATE_RESPONSE_KEYS);
+
         expect(booking).toMatchObject({
             user_id: user.id,
             event_id: event.id,
@@ -53,6 +60,12 @@ describe("Booking flow (E2E)", () => {
         const historyResponse = await request(app.getHttpServer())
             .get(`/users/${user.id}/bookings`)
             .expect(200);
+
+        const historyEntry = historyResponse.body.find(
+            (entry: { id: number }) => entry.id === booking.id,
+        );
+        expect(historyEntry).toBeDefined();
+        expectExactKeys(historyEntry, BOOKING_HISTORY_RESPONSE_KEYS);
 
         expect(historyResponse.body).toEqual(
             expect.arrayContaining([
@@ -75,10 +88,20 @@ describe("Booking flow (E2E)", () => {
             .get(`/users/${user.id}/bookings`)
             .expect(200);
 
-        expect(finalHistoryResponse.body).not.toEqual(
+        const cancelledHistoryEntry = finalHistoryResponse.body.find(
+            (entry: { id: number }) => entry.id === booking.id,
+        );
+        expect(cancelledHistoryEntry).toBeDefined();
+        expectExactKeys(cancelledHistoryEntry, BOOKING_HISTORY_RESPONSE_KEYS);
+
+        expect(finalHistoryResponse.body).toEqual(
             expect.arrayContaining([
                 expect.objectContaining({
                     id: booking.id,
+                    user_id: user.id,
+                    event_id: event.id,
+                    status: "cancelled",
+                    cancelled_at: expect.any(String),
                 }),
             ]),
         );

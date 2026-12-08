@@ -7,6 +7,7 @@ import {
     searchEvents,
     searchEventsNaturalLanguage
 } from "../../../../3. frontend/src/api/events";
+import { getBookingHistory } from "../../../../3. frontend/src/api/bookings";
 import { renderEventsPageWithNoInitialEvents } from "../../helpers/EventsPageTestHelpers";
 import type { Event } from "../../../../3. frontend/src/types/events/Event";
 import {
@@ -21,6 +22,10 @@ vi.mock("../../../../3. frontend/src/api/events", () => ({
     searchEventsNaturalLanguage: vi.fn(),
 }));
 
+vi.mock("../../../../3. frontend/src/api/bookings", () => ({
+    getBookingHistory: vi.fn(),
+}));
+
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({ event }: { event: Event }) => (
         <div>Mock Event Card: {event.name}</div>
@@ -29,6 +34,7 @@ vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getBookingHistory).mockResolvedValue([]);
 });
 
 
@@ -63,7 +69,7 @@ describe("Search error handling and result consistency", () => {
 
         await renderEventsPageWithNoInitialEvents();
 
-        const input = screen.getByLabelText("Search with AI");
+        const input = screen.getByLabelText("Describe events to search for");
 
         fireEvent.change(input, {
             target: { value: "Find coffee events" }
@@ -97,7 +103,7 @@ describe("Search error handling and result consistency", () => {
             "Failed to search events"
         );
 
-        fireEvent.change(screen.getByLabelText("Search with AI"), {
+        fireEvent.change(screen.getByLabelText("Describe events to search for"), {
             target: { value: "Find music events" }
         });
 

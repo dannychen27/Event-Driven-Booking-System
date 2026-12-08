@@ -6,3 +6,69 @@
     margin-bottom: 1rem;
     border-radius: 12px;
 }
+
+.event-image {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+    margin-bottom: 1rem;
+}
+
+.event-image-fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    margin-bottom: 1rem;
+    border: 1px solid var(--secondary-text);
+    border-radius: 8px;
+    color: var(--secondary-text);
+    background: #e5e7eb;
+    font-size: 0.85rem;
+}
+
+.event-image-fallback svg {
+    width: 2rem;
+    height: 2rem;
+    opacity: 0.65;
+}
+
+[data-theme="dark"] .event-image-fallback {
+    background: #292d33;
+    color: #ccc;
+    border-color: #555;
+}
+
+/* Narrow-screen card spacing */
+@media (max-width: 480px) {
+    .card {
+        padding: 1rem;
+    }
+}
+
+/* Accessible image button used by EventCard and VenueCard lightboxes */
+.event-image-trigger {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    cursor: zoom-in;
+    text-align: inherit;
+}
+
+.event-image-trigger .event-image {
+    margin-bottom: 0;
+}
+
+.event-image-trigger:focus-visible {
+    outline: 3px solid var(--text);
+    outline-offset: -3px;
+}

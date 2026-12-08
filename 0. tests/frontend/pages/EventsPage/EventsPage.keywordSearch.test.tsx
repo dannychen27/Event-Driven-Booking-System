@@ -2,7 +2,11 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import EventsPage from "../../../../3. frontend/src/pages/EventsPage";
-import { getEvents, searchEvents } from "../../../../3. frontend/src/api/events";
+import {
+    getEvents,
+    searchEvents,
+    searchEventsNaturalLanguage
+} from "../../../../3. frontend/src/api/events";
 import type { Event } from "../../../../3. frontend/src/types/events/Event";
 import {
     coffeeMeetupAtMossParkFixture,
@@ -10,10 +14,16 @@ import {
 } from "../../fixtures/events/eventFixtures";
 import { renderEventsPageWithNoInitialEvents } from "../../helpers/EventsPageTestHelpers";
 
+import { getBookingHistory } from "../../../../3. frontend/src/api/bookings";
+
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
     searchEventsNaturalLanguage: vi.fn(),
+}));
+
+vi.mock("../../../../3. frontend/src/api/bookings", () => ({
+    getBookingHistory: vi.fn(),
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
@@ -24,6 +34,7 @@ vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
 
 beforeEach(() => {
     vi.clearAllMocks();
+    vi.mocked(getBookingHistory).mockResolvedValue([]);
 });
 
 
@@ -38,8 +49,10 @@ describe("Keyword search", () => {
         ).toBeInTheDocument();
 
         const input = screen.getByLabelText("Search events");
+        const aiInput = screen.getByLabelText("Describe events to search for");
 
-        fireEvent.change(input, { target: { value: "Coffee" } });
+        fireEvent.change(input, { target: { value: "Toronto AI Builders Meetup" } });
+        fireEvent.change(aiInput, { target: { value: "machine learning meetup" } });
 
         const keywordForm = input.closest("form");
         expect(keywordForm).not.toBeNull();
@@ -51,8 +64,10 @@ describe("Keyword search", () => {
         );
 
         expect(input).toHaveValue("");
+        expect(aiInput).toHaveValue("machine learning meetup");
         expect(searchEvents).not.toHaveBeenCalled();
-        expect(getEvents).toHaveBeenCalledTimes(2);
+        expect(searchEventsNaturalLanguage).not.toHaveBeenCalled();
+        expect(getEvents).toHaveBeenCalledTimes(1);
         expect(
             screen.getByText("Mock Event Card: Coffee Meetup")
         ).toBeInTheDocument();
@@ -71,7 +86,93 @@ describe("Keyword search", () => {
         expect(
             await screen.findByText("Mock Event Card: Meet and Greet")
         ).toBeInTheDocument();
-        expect(searchEvents).toHaveBeenCalledWith("Meet");
+        expect(searchEvents).toHaveBeenCalledWith("Meet", undefined);
+    });
+
+    it("searches using the keyword and selected calendar filters without invoking AI", async () => {
+        vi.mocked(searchEvents).mockResolvedValue([ meetAndGreetSearchResultFixture ]);
+
+        await renderEventsPageWithNoInitialEvents();
+
+        fireEvent.change(screen.getByLabelText("Search events"), { target: { value: "Meet" } });
+        fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-10" } });
+
+        fireEvent.click(screen.getByRole("button", { name: "Morning (8 AM–12 PM)" } ));
+
+        fireEvent.click(screen.getByRole("button", { name: "Search" } ));
+
+        expect(await screen.findByText("Mock Event Card: Meet and Greet")).toBeInTheDocument();
+
+        expect(searchEvents).toHaveBeenCalledWith("Meet", {
+            date: {
+                state: "selected",
+                value: {
+                    startDate: "2026-11-10",
+                    endDate: "2026-11-10",
+                },
+            },
+            time: {
+                state: "selected",
+                value: {
+                    timeOfDay: ["MORNING"],
+                },
+            },
+        });
+
+        expect(searchEventsNaturalLanguage).not.toHaveBeenCalled();
+    });
+
+    it("preserves the submitted keyword when calendar filters are applied and cleared", async () => {
+        vi.mocked(searchEvents).mockResolvedValue([meetAndGreetSearchResultFixture]);
+
+        await renderEventsPageWithNoInitialEvents();
+
+        const keywordInput = screen.getByLabelText("Search events");
+
+        fireEvent.change(keywordInput, { target: { value: "Meet" } });
+        fireEvent.click(screen.getByRole("button", { name: "Search" }));
+
+        expect(
+            await screen.findByText("Mock Event Card: Meet and Greet")
+        ).toBeInTheDocument();
+
+        // An unsubmitted edit must not replace the active keyword filter.
+        fireEvent.change(keywordInput, { target: { value: "Coffee" } });
+
+        fireEvent.change(screen.getByLabelText("From"), {
+            target: { value: "2026-11-10" },
+        });
+        fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+
+        await vi.waitFor(() => {
+            expect(searchEvents).toHaveBeenCalledTimes(2);
+            expect(
+                screen.getByRole("button", { name: "Clear date" }),
+            ).toBeEnabled();
+        });
+
+        expect(searchEvents).toHaveBeenLastCalledWith("Meet", {
+            date: {
+                state: "selected",
+                value: {
+                    startDate: "2026-11-10",
+                    endDate: "2026-11-10",
+                },
+            },
+        });
+
+        fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
+        fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
+
+        await vi.waitFor(() => {
+            expect(searchEvents).toHaveBeenCalledTimes(3);
+        });
+
+        expect(searchEvents).toHaveBeenLastCalledWith("Meet", {
+            date: { state: "cleared" },
+        });
+        expect(searchEventsNaturalLanguage).not.toHaveBeenCalled();
+        expect(keywordInput).toHaveValue("Coffee");
     });
 
     it("shows a message when search returns no matching events", async () => {
@@ -85,7 +186,7 @@ describe("Keyword search", () => {
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         expect(
-            await screen.findByText("No matching events found.")
+            await screen.findByRole("heading", { name: "No matching events" })
         ).toBeInTheDocument();
     });
 

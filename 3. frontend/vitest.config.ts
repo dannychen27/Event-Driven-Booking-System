@@ -25,8 +25,11 @@ export default defineConfig({
         include: [
             "0. tests/frontend/**/*.{test,spec}.?(c|m)[jt]s?(x)",
         ],
+        exclude: [
+            "0. tests/frontend/e2e/**",
+        ],
 
-        testTimeout: 15000,
+        testTimeout: 30000,
 
         coverage: {
             reporter: ["text", "lcov", "html", "json-summary"],

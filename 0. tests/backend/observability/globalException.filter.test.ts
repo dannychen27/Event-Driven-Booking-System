@@ -84,7 +84,14 @@ describe('GlobalExceptionFilter', () => {
                 }),
             );
 
-            expect(baseCatchSpy).toHaveBeenCalledWith(exception, host);
+            expect(baseCatchSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    message: 'Internal server error',
+                }),
+                host,
+            );
+            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
+            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
         });
     });
 
@@ -106,7 +113,14 @@ describe('GlobalExceptionFilter', () => {
                 }),
             );
 
-            expect(baseCatchSpy).toHaveBeenCalledWith(exception, host);
+            expect(baseCatchSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    message: 'Internal server error',
+                }),
+                host,
+            );
+            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
+            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
         });
     });
 
@@ -125,6 +139,15 @@ describe('GlobalExceptionFilter', () => {
                     stack: undefined,
                 }),
             );
+
+            expect(baseCatchSpy).toHaveBeenCalledWith(
+                expect.objectContaining({
+                    message: 'Internal server error',
+                }),
+                host,
+            );
+            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
+            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
         });
     });
 });

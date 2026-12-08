@@ -3,6 +3,8 @@ export const BOOKING_RESULT_FIXTURE = {
     user_id: 1,
     event_id: 1,
     created_at: "2026-09-05T20:00:00Z",
+    cancelled_at: null,
+    status: "confirmed",
 };
 
 export const RANKED_EVENT_CANDIDATES_FIXTURE = [
@@ -35,11 +37,23 @@ export const ALL_VENUES_FIXTURE = [
         id: 1,
         name: "Venue 1",
         address: "1 Test Street",
+        description: "A test venue.",
+        venue_type: "Community space",
+        image_url: null,
+        amenities: [],
+        accessibility_features: [],
+        transit_info: null,
     },
     {
         id: 2,
         name: "Venue 2",
         address: "2 Test Street",
+        description: null,
+        venue_type: null,
+        image_url: null,
+        amenities: [],
+        accessibility_features: [],
+        transit_info: null,
     },
 ];
 
@@ -76,4 +90,10 @@ export const BAHEN_CENTRE_VENUE_FIXTURE = {
     id: 1,
     name: "Bahen Centre",
     address: "40 St George St",
+    description: null,
+    venue_type: null,
+    image_url: null,
+    amenities: [],
+    accessibility_features: [],
+    transit_info: null,
 };

@@ -7,15 +7,119 @@
     margin: 0 0 0.5rem;
 }
 
-.event-datetime {
-    margin: 1rem 0;
+.event-card__image-wrapper {
+    position: relative;
+    min-width: 0;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    border-radius: 8px;
 }
 
-.event-datetime h3 {
-    margin-bottom: 0.25rem;
-    font-size: 1rem;
+.event-card__image-wrapper .event-image,
+.event-card__image-wrapper .event-image-fallback {
+    margin-bottom: 0;
 }
 
-.event-datetime p {
-    margin: 0;
+.event-card-header {
+    display: block;
+    min-width: 0;
+    margin-bottom: 0.5rem;
+}
+
+.event-card-header h2 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.event-card-description {
+    margin: 0.5rem 0 1rem !important;
+    color: var(--text) !important;
+    line-height: 1.6;
+}
+
+.event-card-details {
+    display: grid;
+    gap: 0.35rem;
+    margin: 0.75rem 0;
+}
+
+.event-card-details p {
+    overflow-wrap: anywhere;
+}
+
+.event-booked-badge {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    max-width: calc(100% - 1.3rem);
+    padding: 0.35rem 0.65rem;
+    border-radius: 999px;
+    background: #c8e6d0;
+    color: #176b32;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: normal;
+}
+
+.event-booking-status {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    color: #666;
+    font-size: 0.9rem;
+}
+
+.event-booking-status svg {
+    flex-shrink: 0;
+}
+
+.event-booked-message {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem !important;
+    color: #218838 !important;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.event-booked-message span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.2rem;
+    height: 1.2rem;
+    border-radius: 50%;
+    background: #218838;
+    color: #fff;
+    font-size: 0.8rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+[data-theme="dark"] .event-booked-badge {
+    background: #234b32;
+    color: #a5e6b5;
+}
+
+[data-theme="dark"] .event-booked-message {
+    color: #a5e6b5 !important;
+}
+
+[data-theme="dark"] .event-booked-message span {
+    background: #a5e6b5;
+    color: #183d27;
+}
+
+@media (max-width: 480px) {
+    .event-card-details {
+        gap: 0.65rem;
+    }
+
 }

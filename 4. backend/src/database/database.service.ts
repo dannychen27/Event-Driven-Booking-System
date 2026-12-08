@@ -1,4 +1,4 @@
-import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { Injectable, OnModuleDestroy } from '@nestjs/common';
 import { Pool, PoolClient, QueryResult } from 'pg';
 
 import { rollbackTransactionSafely } from './database-transaction.helper';
@@ -8,6 +8,47 @@ export class DatabaseService implements OnModuleDestroy {
   private readonly pool: Pool;
 
   constructor() {
+    const databaseUrl = process.env.DATABASE_URL?.trim();
+    const poolMax = Number(process.env.DB_POOL_MAX ?? 5);
+
+    if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 20) {
+      throw new Error('DB_POOL_MAX must be an integer between 1 and 20.');
+    }
+
+    if (databaseUrl) {
+      let sslMode: string | null;
+
+      try {
+        const connectionUrl = new URL(databaseUrl);
+
+        if (
+          connectionUrl.protocol !== 'postgres:' &&
+          connectionUrl.protocol !== 'postgresql:'
+        ) {
+          throw new Error('Unsupported database URL protocol.');
+        }
+
+        sslMode = connectionUrl.searchParams.get('sslmode');
+      } catch {
+        throw new Error(
+          'DATABASE_URL must be a valid PostgreSQL connection URL.',
+        );
+      }
+
+      if (!['require', 'verify-ca', 'verify-full'].includes(sslMode ?? '')) {
+        throw new Error(
+          'DATABASE_URL must explicitly require TLS using sslmode=require, verify-ca, or verify-full.',
+        );
+      }
+
+      this.pool = new Pool({
+        connectionString: databaseUrl,
+        max: poolMax,
+      });
+
+      return;
+    }
+
     const database = process.env.DB_NAME?.trim();
     const user = process.env.DB_USER?.trim();
 
@@ -23,12 +64,38 @@ export class DatabaseService implements OnModuleDestroy {
       );
     }
 
+    const configuredPort = process.env.DB_PORT;
+    const port =
+      configuredPort === undefined
+        ? 5432
+        : /^\d+$/.test(configuredPort.trim())
+          ? Number(configuredPort.trim())
+          : NaN;
+
+    if (!Number.isInteger(port) || port < 1 || port > 65535) {
+      throw new Error('DB_PORT must be an integer between 1 and 65535.');
+    }
+
+    if (
+      process.env.NODE_ENV === 'production' &&
+      process.env.DB_SSL !== 'true'
+    ) {
+      throw new Error(
+        'DB_SSL must be set to true in production when using discrete database configuration.',
+      );
+    }
+
     this.pool = new Pool({
       host: process.env.DB_HOST || 'localhost',
-      port: Number(process.env.DB_PORT) || 5432,
+      port,
       database,
       user,
       password: process.env.DB_PASSWORD,
+      max: poolMax,
+      ssl:
+        process.env.DB_SSL === 'true'
+          ? { rejectUnauthorized: true }
+          : undefined,
     });
   }
 

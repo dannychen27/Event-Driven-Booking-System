@@ -71,8 +71,8 @@ describe("GeminiSearchInterpreter", () => {
         const request = generateContent.mock.calls[0][0];
 
         expect(request.config.responseMimeType).toBe("application/json");
-        expect(request.config.responseSchema.properties).toHaveProperty("intent");
-        expect(request.config.responseSchema.properties).not.toHaveProperty("keyword");
+        expect(request.config.responseJsonSchema.properties).toHaveProperty("intent");
+        expect(request.config.responseJsonSchema.properties).not.toHaveProperty("keyword");
     });
 
     it("should prompt Gemini to interpret semantic preferences", async () => {
@@ -94,11 +94,18 @@ describe("GeminiSearchInterpreter", () => {
         expect(prompt).toContain("structured relativeDate object");
         expect(prompt).toContain("Do not calculate absolute date boundaries");
         expect(prompt).toContain("For explicit absolute dates or date ranges");
+        expect(prompt).toContain('"this month" as { kind: "THIS_MONTH" }');
+        expect(prompt).toContain('"next month" as { kind: "NEXT_MONTH" }');
+        expect(prompt).toContain('Use YEARS_FROM_NOW or YEARS_AGO for offsets relative to the same calendar date in another year.');
+        expect(prompt).toContain('"This date last year" and "one year ago" mean YEARS_AGO; "last year" and "during the previous calendar year" mean LAST_YEAR.');
+        expect(prompt).toContain("Never use 23:59:59 as an end boundary.");
         expect(prompt).toContain("Timezone: America/Toronto.");
 
         expect(prompt).toContain("Interpret relative dates using the current date and timezone below.");
 
         expect(prompt).toContain("TIME INTERPRETATION");
+        expect(prompt).toContain("Time-of-day preferences");
+        expect(prompt).toContain("do not imply a calendar date");
         expect(prompt).toContain("Interpret all event times in the America/Toronto timezone.");
         expect(prompt).toContain("EARLY_MORNING (05:00–08:00)");
         expect(prompt).toContain("MORNING (08:00–12:00)");

@@ -151,10 +151,42 @@ describe("validateNaturalLanguageSearchPlan", () => {
         { kind: "TODAY" },
         { kind: "TOMORROW" },
         { kind: "YESTERDAY" },
+        { kind: "THIS_WEEK" },
+        { kind: "NEXT_WEEK" },
+        { kind: "LAST_WEEK" },
         { kind: "THIS_WEEKEND" },
         { kind: "NEXT_WEEKEND" },
+        { kind: "WEEKEND" },
+        { kind: "THIS_MONTH" },
+        { kind: "NEXT_MONTH" },
+        { kind: "LAST_MONTH" },
+        { kind: "THIS_YEAR" },
+        { kind: "NEXT_YEAR" },
+        { kind: "LAST_YEAR" },
+        { kind: "THIS_DECADE" },
+        { kind: "NEXT_DECADE" },
+        { kind: "LAST_DECADE" },
+        { kind: "THIS_CENTURY" },
+        { kind: "NEXT_CENTURY" },
+        { kind: "LAST_CENTURY" },
+        { kind: "THIS_HOUR" },
+        { kind: "NEXT_HOUR" },
+        { kind: "LAST_HOUR" },
+        { kind: "RIGHT_NOW" },
+        { kind: "HOURS_FROM_NOW", hours: 2 },
+        { kind: "HOURS_AGO", hours: 2 },
+        { kind: "MINUTES_FROM_NOW", minutes: 30 },
+        { kind: "MINUTES_AGO", minutes: 30 },
+        { kind: "SECONDS_FROM_NOW", seconds: 45 },
+        { kind: "SECONDS_AGO", seconds: 45 },
         { kind: "DAYS_FROM_NOW", days: 3 },
         { kind: "DAYS_AGO", days: 2 },
+        { kind: "WEEKS_FROM_NOW", weeks: 2 },
+        { kind: "WEEKS_AGO", weeks: 1 },
+        { kind: "MONTHS_FROM_NOW", months: 2 },
+        { kind: "MONTHS_AGO", months: 1 },
+        { kind: "YEARS_FROM_NOW", years: 1 },
+        { kind: "YEARS_AGO", years: 2 },
         { kind: "WEEKDAY", weekday: "FRIDAY", occurrence: "NEXT" },
         { kind: "WEEKDAY", weekday: "MONDAY", occurrence: "THIS" },
         { kind: "WEEKDAY", weekday: "SUNDAY", occurrence: "LAST" },
@@ -184,6 +216,41 @@ describe("validateNaturalLanguageSearchPlan", () => {
         },
     );
 
+    it.each([
+        { kind: "WEEKS_FROM_NOW", weeks: 0 },
+        { kind: "WEEKS_AGO", weeks: 53 },
+        { kind: "MONTHS_FROM_NOW", months: -1 },
+        { kind: "MONTHS_AGO", months: 25 },
+        { kind: "YEARS_FROM_NOW", years: 1.5 },
+        { kind: "YEARS_AGO", years: 11 },
+        { kind: "HOURS_FROM_NOW", hours: 0 },
+        { kind: "HOURS_AGO", hours: 721 },
+        { kind: "HOURS_FROM_NOW", hours: 1.5 },
+        { kind: "MINUTES_FROM_NOW", minutes: 0 },
+        { kind: "MINUTES_AGO", minutes: 1441 },
+        { kind: "MINUTES_FROM_NOW", minutes: 1.5 },
+        { kind: "SECONDS_FROM_NOW", seconds: 0 },
+        { kind: "SECONDS_AGO", seconds: 86401 },
+        { kind: "SECONDS_FROM_NOW", seconds: 1.5 },
+    ])("should reject invalid relative offset: %j", (relativeDate) => {
+        expect(() => validateNaturalLanguageSearchPlan({
+            relativeDate,
+        })).toThrow();
+    });
+
+    it.each([
+        { kind: "WEEKS_FROM_NOW", weeks: 1, days: 1 },
+        { kind: "MONTHS_AGO", months: 1, years: 1 },
+        { kind: "YEARS_FROM_NOW", years: 1, weeks: 1 },
+        { kind: "HOURS_AGO", hours: 1, minutes: 1 },
+        { kind: "MINUTES_AGO", minutes: 1, seconds: 1 },
+        { kind: "SECONDS_AGO", seconds: 1, hours: 1 },
+    ])("should reject unexpected fields in offset variants: %j", (relativeDate) => {
+        expect(() => validateNaturalLanguageSearchPlan({
+            relativeDate,
+        })).toThrow();
+    });
+
     it("should reject an offset variant with missing days", () => {
         expect(() => validateNaturalLanguageSearchPlan({
             relativeDate: { kind: "DAYS_FROM_NOW" },
@@ -212,8 +279,8 @@ describe("validateNaturalLanguageSearchPlan", () => {
 
     it("should reject unsupported relative date kinds", () => {
         expect(() => validateNaturalLanguageSearchPlan({
-            relativeDate: { kind: "NEXT_MONTH" },
-        })).toThrow();
+            relativeDate: { kind: "NEXT_MILLENNIUM" },
+        })).toThrow("Unsupported relative date kind: NEXT_MILLENNIUM");
     });
 
     it("should reject unexpected fields in relative date variants", () => {

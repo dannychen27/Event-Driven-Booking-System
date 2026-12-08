@@ -2,12 +2,15 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { DatabaseService } from '../database/database.service';
 import {
   EventAvailability,
-  EventWithVenue,
+  EventWithAttendeeCount,
 } from '../types/events/events.types';
-import { TimeInterval, TimeOfDay, TimeRange } from '../types/search/time-range.types';
+import {
+  TimeInterval,
+  TimeOfDay,
+  TimeRange,
+} from '../types/search/time-range.types';
 import { buildEventDateRangeFilters } from './events.helpers';
 import { buildTimeOfDayIntervals } from '../search/time-of-day-intervals';
-
 
 @Injectable()
 export class EventsService {
@@ -16,11 +19,25 @@ export class EventsService {
   async getAllEvents() {
     const result = await this.db.query(`
       SELECT
-        e.*,
+        e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
         v.name AS venue_name,
-        v.address AS venue_address
+        v.address AS venue_address,
+        COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
       FROM events e
-      JOIN venues v ON e.venue_id = v.id;
+      JOIN venues v ON e.venue_id = v.id
+      LEFT JOIN (
+        SELECT event_id, COUNT(*)::int AS attendee_count
+        FROM bookings
+        WHERE status = 'confirmed'
+        GROUP BY event_id
+      ) booking_counts ON booking_counts.event_id = e.id;
     `);
     return result.rows;
   }
@@ -52,6 +69,7 @@ export class EventsService {
                  LEFT JOIN (
             SELECT event_id, COUNT(*)::int AS booking_count
             FROM bookings
+            WHERE status = 'confirmed'
             GROUP BY event_id
           ) b ON b.event_id = e.id
                  LEFT JOIN (
@@ -77,6 +95,7 @@ export class EventsService {
     includeFutureEvents?: boolean;
     timeOfDay?: TimeOfDay[];
     timeRange?: TimeRange;
+    timeIntervals?: TimeInterval[];
   }) {
     const conditions: string[] = [];
     const params: unknown[] = [];
@@ -93,7 +112,10 @@ export class EventsService {
       startBefore: filters.startBefore,
       includePastEvents: filters.includePastEvents,
       includeFutureEvents: filters.includeFutureEvents,
-      timeIntervals: buildTimeOfDayIntervals(filters.timeOfDay),
+      timeIntervals:
+        filters.timeIntervals !== undefined
+          ? filters.timeIntervals
+          : buildTimeOfDayIntervals(filters.timeOfDay),
       timeRange: filters.timeRange,
       initialParamCount: params.length,
     });
@@ -105,14 +127,28 @@ export class EventsService {
       ? `WHERE ${conditions.join(' AND ')}`
       : '';
 
-    const result = await this.db.query(
+    const result = await this.db.query<EventWithAttendeeCount>(
       `
             SELECT
-                e.*,
+                e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
                 v.name AS venue_name,
-                v.address AS venue_address
+                v.address AS venue_address,
+                COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
             FROM events e
             JOIN venues v ON e.venue_id = v.id
+            LEFT JOIN (
+                SELECT event_id, COUNT(*)::int AS attendee_count
+                FROM bookings
+                WHERE status = 'confirmed'
+                GROUP BY event_id
+            ) booking_counts ON booking_counts.event_id = e.id
                 ${whereClause}
             ORDER BY e.start_time ASC;
         `,
@@ -131,9 +167,10 @@ export class EventsService {
     timeRange?: TimeRange;
     timeIntervals?: TimeInterval[];
   }) {
-    const timeIntervals = filters.timeIntervals !== undefined
-      ? filters.timeIntervals
-      : buildTimeOfDayIntervals(filters.timeOfDay);
+    const timeIntervals =
+      filters.timeIntervals !== undefined
+        ? filters.timeIntervals
+        : buildTimeOfDayIntervals(filters.timeOfDay);
 
     const { conditions, params } = buildEventDateRangeFilters({
       startAfter: filters.startAfter,
@@ -148,14 +185,28 @@ export class EventsService {
       ? `WHERE ${conditions.join(' AND ')}`
       : '';
 
-    const result = await this.db.query<EventWithVenue>(
+    const result = await this.db.query<EventWithAttendeeCount>(
       `
         SELECT
-          e.*,
+          e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
           v.name AS venue_name,
-          v.address AS venue_address
+          v.address AS venue_address,
+          COALESCE(booking_counts.attendee_count, 0)::int AS attendee_count
         FROM events e
         JOIN venues v ON e.venue_id = v.id
+        LEFT JOIN (
+          SELECT event_id, COUNT(*)::int AS attendee_count
+          FROM bookings
+          WHERE status = 'confirmed'
+          GROUP BY event_id
+        ) booking_counts ON booking_counts.event_id = e.id
         ${whereClause}
         ORDER BY e.start_time ASC;
       `,
@@ -169,7 +220,14 @@ export class EventsService {
     const eventResult = await this.db.query(
       `
         SELECT
-            e.*,
+            e.id,
+        e.name,
+        e.description,
+        e.venue_id,
+        e.start_time,
+        e.end_time,
+        e.capacity,
+        e.image_url,
             v.name AS venue_name,
             v.address AS venue_address
         FROM events e

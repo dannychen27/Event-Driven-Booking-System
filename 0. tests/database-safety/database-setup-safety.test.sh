@@ -33,7 +33,11 @@ done
 
 printf '\n' >> "$COMMAND_LOG"
 
-if [[ "${MOCK_FAIL_COMMAND:-}" == "$(basename "$0")" ]]; then
+command_call="$(grep -c "^$(basename "$0") " "$COMMAND_LOG")"
+
+if [[ "${MOCK_FAIL_COMMAND:-}" == "$(basename "$0")" ]] &&
+   { [[ -z "${MOCK_FAIL_COMMAND_ON_CALL:-}" ]] ||
+     [[ "$command_call" -eq "$MOCK_FAIL_COMMAND_ON_CALL" ]]; }; then
   echo "Simulated $(basename "$0") failure" >&2
   exit 1
 fi
@@ -363,6 +367,239 @@ assert_command_failure_stops_setup \
   dropdb \
   "dropdb <--if-exists> <booking_system>" \
   env DB_NAME=booking_system bash "$DEV_SCRIPT"
+
+
+# ============================================================
+# SHOWCASE DATABASE SAFETY TESTS
+# ============================================================
+
+echo
+echo "===== SHOWCASE DATABASE SAFETY ====="
+
+SHOWCASE_SCRIPT="$PROJECT_ROOT/2. data model/setup-showcase.sh"
+
+# TEST CASE: Showcase setup rejects missing DB_NAME
+assert_rejected \
+  "Showcase setup rejects missing DB_NAME" \
+  "Set DB_NAME=booking_system_showcase explicitly" \
+  env -u DB_NAME bash "$SHOWCASE_SCRIPT"
+
+# TEST CASE: Showcase setup rejects development database
+assert_rejected \
+  "Showcase setup rejects development database" \
+  "Refusing to create unexpected database" \
+  env DB_NAME=booking_system bash "$SHOWCASE_SCRIPT"
+
+# TEST CASE: Showcase setup rejects test database
+assert_rejected \
+  "Showcase setup rejects test database" \
+  "Refusing to create unexpected database" \
+  env DB_NAME=booking_system_test bash "$SHOWCASE_SCRIPT"
+
+SHOWCASE_EXPECTED="$(printf '%s\n' \
+  "createdb <booking_system_showcase>" \
+  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
+  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
+  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
+  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")"
+
+# TEST CASE: Showcase setup accepts only the designated showcase database
+assert_allowed \
+  "Showcase setup accepts designated showcase database" \
+  "$SHOWCASE_EXPECTED" \
+  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+
+assert_log_line_count \
+  "Showcase setup invokes exactly five database commands" \
+  5
+
+assert_log_command_order \
+  "Showcase setup loads schema, indexes, events, then showcase bookings" \
+  createdb psql psql psql psql
+
+# TEST CASE: Showcase setup never invokes dropdb
+assert_output_not_contains \
+  "Showcase setup does not invoke destructive dropdb" \
+  "$COMMAND_LOG" \
+  "dropdb"
+
+# TEST CASE: Showcase setup stops when createdb fails
+assert_command_failure_stops_setup \
+  "Showcase setup stops when createdb fails" \
+  createdb \
+  "createdb <booking_system_showcase>" \
+  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+
+# TEST CASE: Showcase setup stops when schema loading fails
+assert_command_failure_stops_setup \
+  "Showcase setup stops when schema loading fails" \
+  psql \
+  "$(printf '%s\n' \
+    "createdb <booking_system_showcase>" \
+    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>")" \
+  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+
+# TEST CASE: Showcase setup stops when showcase booking seed loading fails
+MOCK_FAIL_COMMAND_ON_CALL=4 assert_command_failure_stops_setup \
+  "Showcase setup stops when showcase booking seed loading fails" \
+  psql \
+  "$(printf '%s\n' \
+    "createdb <booking_system_showcase>" \
+    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
+    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
+    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
+    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")" \
+  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+
+# ============================================================
+# PRODUCTION DATABASE INITIALIZATION SAFETY
+# ============================================================
+
+echo
+echo "===== PRODUCTION DATABASE INITIALIZATION SAFETY ====="
+
+assert_production_lifecycle_safe() {
+  local output_file="$TEMP_DIR/production-lifecycle.log"
+
+  if python3 - "$PROJECT_ROOT" >"$output_file" 2>&1 <<'PYTHON'
+import json
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(sys.argv[1])
+
+FORBIDDEN_SETUP_SCRIPTS = (
+    "setup-e2e-db.sh",
+    "setup-showcase.sh",
+    "2. data model/setup.sh",
+)
+
+DESTRUCTIVE_DATABASE_PATTERNS = (
+    re.compile(r"(?<![\w.-])dropdb(?![\w.-])", re.IGNORECASE),
+    re.compile(r"\bDROP\s+DATABASE\b", re.IGNORECASE),
+    re.compile(r"\bpg_terminate_backend\s*\(", re.IGNORECASE),
+)
+
+LIFECYCLE_TARGETS = {
+    "root": ("build", "build:backend", "build:frontend", "start", "start:prod"),
+    "backend": ("build", "start", "start:prod"),
+}
+
+def find_violations(packages):
+    violations = []
+
+    for package_name, package_data in packages.items():
+        scripts = package_data.get("scripts", {})
+        targets = LIFECYCLE_TARGETS[package_name]
+
+        lifecycle_names = set()
+
+        for target in targets:
+            lifecycle_names.update((
+                target,
+                f"pre{target}",
+                f"post{target}",
+            ))
+
+        for script_name in sorted(lifecycle_names):
+            command = scripts.get(script_name, "")
+
+            for forbidden in FORBIDDEN_SETUP_SCRIPTS:
+                if forbidden in command:
+                    violations.append(
+                        f"{package_name} script '{script_name}' "
+                        f"references database setup script '{forbidden}'"
+                    )
+
+            for pattern in DESTRUCTIVE_DATABASE_PATTERNS:
+                if pattern.search(command):
+                    violations.append(
+                        f"{package_name} script '{script_name}' "
+                        f"contains destructive database operation "
+                        f"matching '{pattern.pattern}'"
+                    )
+
+    return violations
+
+# Prove the detector rejects unsafe build and startup lifecycle hooks.
+unsafe_fixture = {
+    "root": {
+        "scripts": {
+            "prebuild": "bash scripts/setup-e2e-db.sh",
+        },
+    },
+    "backend": {
+        "scripts": {
+            "poststart:prod": "bash scripts/setup-showcase.sh",
+        },
+    },
+}
+
+fixture_violations = find_violations(unsafe_fixture)
+
+required_hooks = (
+    "root script 'prebuild'",
+    "backend script 'poststart:prod'",
+)
+
+for required_hook in required_hooks:
+    if not any(required_hook in violation for violation in fixture_violations):
+        print(f"FAIL: Detector did not reject {required_hook}.")
+        sys.exit(1)
+
+# Prove the detector rejects each supported destructive database operation.
+destructive_command_fixtures = {
+    "dropdb": "dropdb production",
+    "DROP DATABASE": "psql -c 'DROP DATABASE production'",
+    "pg_terminate_backend": "psql -c 'SELECT pg_terminate_backend(pid) FROM pg_stat_activity'",
+}
+
+for operation, command in destructive_command_fixtures.items():
+    command_fixture = {
+        "root": {"scripts": {"prebuild": command}},
+        "backend": {"scripts": {}},
+    }
+
+    if not find_violations(command_fixture):
+        print(f"FAIL: Detector did not reject {operation}.")
+        sys.exit(1)
+
+# Inspect the actual repository package lifecycle scripts.
+package_paths = {
+    "root": root / "package.json",
+    "backend": root / "4. backend" / "package.json",
+}
+
+packages = {}
+
+for package_name, package_path in package_paths.items():
+    with package_path.open() as file:
+        packages[package_name] = json.load(file)
+
+violations = find_violations(packages)
+
+if violations:
+    for violation in violations:
+        print(f"FAIL: {violation}")
+    sys.exit(1)
+
+print("PASS: Unsafe prebuild and poststart:prod hooks were rejected.")
+print("PASS: dropdb, DROP DATABASE, and pg_terminate_backend fixtures were rejected.")
+print("PASS: Production build/start lifecycle scripts contain no")
+print("      known destructive database initialization operations.")
+PYTHON
+
+  then
+    pass "Production lifecycle scripts cannot invoke destructive database setup"
+  else
+    fail "Production lifecycle scripts cannot invoke destructive database setup"
+    cat "$output_file"
+  fi
+}
+
+assert_production_lifecycle_safe
+
 
 # ============================================================
 # FINAL SUMMARY
