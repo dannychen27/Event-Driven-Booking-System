@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "48000005128",
+  "runId": "48002006842",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-08T06:10:18.000Z",
-  "generatedAt": "2026-12-08T06:13:56.244Z",
-  "generatedAtDisplay": "December 08, 2026 at 01:13:56 a.m.",
-  "commit": "66baf34685381e270e1c69d7dc5cfaee83cb5d10",
-  "commitShort": "66baf34",
-  "branch": "dependabot/npm_and_yarn/3.-frontend/eslint-plugin-react-refresh-0.5.8",
+  "runStartedAt": "2026-12-08T06:24:43.000Z",
+  "generatedAt": "2026-12-08T06:27:27.480Z",
+  "generatedAtDisplay": "December 08, 2026 at 01:27:27 a.m.",
+  "commit": "d8baecc1577c2aedd28b683057afb05ade04021c",
+  "commitShort": "d8baecc",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/vitejs/plugin-react-6.3.1",
   "backendStatements": 93.34,
   "backendBranches": 89.92,
   "backendFunctions": 94.68,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "48000005128",
+  "sourceRunId": "48002006842",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-08T06:10:18.000Z"
+  "sourceRunStartedAt": "2026-12-08T06:24:43.000Z"
 }
