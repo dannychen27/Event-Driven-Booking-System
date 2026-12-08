@@ -96,8 +96,69 @@ The Render services are configured through the Render dashboard; this repository
 
 ## Screenshots
 
-Screenshots of the application's interface will be added here.
+Screenshots grouped by workflow. Select any image to view it at full size.
 
+### Event browsing
+
+<table align="center">
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-desktop.png"><img src="./0.%20documentation/screenshots/desktop/events-desktop.png" alt="Events page" width="420"></a><br><sub>Events page</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/events-mobile.png"><img src="./0.%20documentation/screenshots/mobile/events-mobile.png" alt="Mobile events" width="190"></a><br><sub>Mobile events</sub></td>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/events-card-mobile.png"><img src="./0.%20documentation/screenshots/mobile/events-card-mobile.png" alt="Mobile event card" width="190"></a><br><sub>Mobile event card</sub></td>
+</tr>
+</table>
+
+### Event search
+
+<table align="center">
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%201%3A2%29.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%201%3A2%29.png" alt="Expanded search — part 1" width="420"></a><br><sub>Expanded search — part 1</sub></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%202%3A2%29.png"><img src="./0.%20documentation/screenshots/desktop/events-search-expanded-desktop%20%28part%202%3A2%29.png" alt="Expanded search — part 2" width="420"></a><br><sub>Expanded search — part 2</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/events-search-expanded-mobile.png"><img src="./0.%20documentation/screenshots/mobile/events-search-expanded-mobile.png" alt="Mobile expanded search" width="190"></a><br><sub>Mobile expanded search</sub></td>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/events-search-filters-mobile.png"><img src="./0.%20documentation/screenshots/mobile/events-search-filters-mobile.png" alt="Mobile search filters" width="190"></a><br><sub>Mobile search filters</sub></td>
+</tr>
+</table>
+
+### Venue browsing and filtering
+
+<table align="center">
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/venues-desktop.png"><img src="./0.%20documentation/screenshots/desktop/venues-desktop.png" alt="Venues page" width="420"></a><br><sub>Venues page</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/venues-mobile.png"><img src="./0.%20documentation/screenshots/mobile/venues-mobile.png" alt="Mobile venues" width="190"></a><br><sub>Mobile venues</sub></td>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/venues-card-mobile.png"><img src="./0.%20documentation/screenshots/mobile/venues-card-mobile.png" alt="Mobile venue card" width="190"></a><br><sub>Mobile venue card</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/venues-event-filter-mobile.png"><img src="./0.%20documentation/screenshots/mobile/venues-event-filter-mobile.png" alt="Mobile event filter" width="190"></a><br><sub>Mobile event filter</sub></td>
+<td></td>
+</tr>
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/mobile/venues-filter-collapsed-mobile.png"><img src="./0.%20documentation/screenshots/mobile/venues-filter-collapsed-mobile.png" alt="Mobile collapsed filters" width="420"></a><br><sub>Mobile collapsed filters</sub></td>
+</tr>
+</table>
+
+### Booking history and status
+
+<table align="center">
+<tr>
+<td align="center" colspan="2"><a href="./0.%20documentation/screenshots/desktop/bookings-desktop.png"><img src="./0.%20documentation/screenshots/desktop/bookings-desktop.png" alt="Bookings page" width="420"></a><br><sub>Bookings page</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/bookings-mobile.png"><img src="./0.%20documentation/screenshots/mobile/bookings-mobile.png" alt="Mobile bookings" width="190"></a><br><sub>Mobile bookings</sub></td>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/bookings-confirmed-mobile.png"><img src="./0.%20documentation/screenshots/mobile/bookings-confirmed-mobile.png" alt="Confirmed booking" width="190"></a><br><sub>Confirmed booking</sub></td>
+</tr>
+<tr>
+<td align="center" valign="top"><a href="./0.%20documentation/screenshots/mobile/bookings-cancelled-mobile.png"><img src="./0.%20documentation/screenshots/mobile/bookings-cancelled-mobile.png" alt="Cancelled booking" width="190"></a><br><sub>Cancelled booking</sub></td>
+<td></td>
+</tr>
+</table>
 ## Demo Instructions
 
 The public demo provides access to a preconfigured instance of the booking application.

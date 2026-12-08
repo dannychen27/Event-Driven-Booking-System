@@ -283,7 +283,7 @@ Broader backend validation, provider-failure, and loading/error-state verificati
 
 **Priority:** Medium
 
-**Status:** Not Started
+**Status:** In Progress
 
 Make the project easy to understand and evaluate. Present the implemented functionality accurately and direct reviewers to the deployed application.
 
@@ -300,9 +300,10 @@ Make the project easy to understand and evaluate. Present the implemented functi
 
 - [ ] Verify the README accurately describes implemented functionality.
 - [ ] Ensure architecture and technology descriptions do not imply unimplemented features.
-- [ ] Include the deployed application URL.
-- [ ] Include clear setup and deployment instructions.
-- [ ] Present screenshots of the strongest implemented features.
+- [x] Include the deployed application URL.
+- [x] Include clear setup and deployment instructions.
+- [x] Present screenshots of the strongest implemented features.
+- [ ] Verify all README screenshot links resolve correctly on GitHub.
 - [ ] Ensure the README and roadmap agree on project status.
 
 #### Definition of Done
