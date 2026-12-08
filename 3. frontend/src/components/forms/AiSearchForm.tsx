@@ -30,7 +30,6 @@ export default function AiSearchForm({
             setIsMobile(event.matches);
         };
 
-        setIsMobile(mediaQuery.matches);
         mediaQuery.addEventListener("change", handleBreakpointChange);
 
         return () => {

@@ -1,5 +1,5 @@
 import CompactTimePicker from "./CompactTimePicker.tsx";
-import { useTimeFormat } from "../../contexts/TimeFormatContext.tsx";
+import { useTimeFormat } from "../../contexts/TimeFormat.ts";
 import type {
     CalendarDateRange,
     CalendarTimeSelection,
@@ -9,11 +9,12 @@ import type {
 import "../../styles/search/calendar-search-controls.css";
 import TimeFormatToggle from "../ui/TimeFormatToggle.tsx";
 import { getTimeOfDayOptions } from "../../helpers/search/TimeOfDayOptions.ts";
-import DateCalendar, {
+import DateCalendar from "./DateCalendar.tsx";
+import {
     getCurrentMonth,
     getMonthForDate,
     shiftMonth,
-} from "./DateCalendar.tsx";
+} from "./DateCalendar.helpers.ts";
 
 interface CalendarSearchControlsProps {
     dateSelection: ExplicitSelection<CalendarDateRange> | undefined;

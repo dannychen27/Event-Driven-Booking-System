@@ -1,4 +1,4 @@
-import { useTimeFormat } from "../../contexts/TimeFormatContext.tsx";
+import { useTimeFormat } from "../../contexts/TimeFormat.ts";
 import "../../styles/ui/time-format-toggle.css";
 
 interface TimeFormatToggleProps {

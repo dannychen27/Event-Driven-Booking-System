@@ -16,7 +16,7 @@ import { ImageLightbox } from "../ui/ImageLightbox.tsx";
 import { Modal } from "../modals/Modal.tsx";
 import Button from "../ui/buttons/Button";
 import { formatBookingDate } from "../../helpers/shared/DatesHelpers.ts";
-import { useTimeFormat } from "../../contexts/TimeFormatContext.tsx";
+import { useTimeFormat } from "../../contexts/TimeFormat.ts";
 
 
 export default function BookingCard({

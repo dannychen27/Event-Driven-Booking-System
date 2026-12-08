@@ -5,7 +5,8 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 
 import VenueCard from "../../../../3. frontend/src/components/cards/VenueCard";
 import { getVenueTypeColorClass } from "../../../../3. frontend/src/helpers/venues/venueTypeColor";
-import { TimeFormatProvider, useTimeFormat } from "../../../../3. frontend/src/contexts/TimeFormatContext";
+import { TimeFormatProvider } from "../../../../3. frontend/src/contexts/TimeFormatContext";
+import { useTimeFormat } from "../../../../3. frontend/src/contexts/TimeFormat";
 import TimeFormatToggle from "../../../../3. frontend/src/components/ui/TimeFormatToggle";
 
 function render(ui: React.ReactNode) {

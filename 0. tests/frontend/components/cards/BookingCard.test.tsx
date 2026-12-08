@@ -7,10 +7,8 @@ import BookingCard from "../../../../3. frontend/src/components/cards/BookingCar
 import { cancelBooking } from "../../../../3. frontend/src/api/bookings";
 import { bookingCardFixture } from "../../fixtures/bookings/bookingFixtures";
 import { formatBookingDate } from "../../../../3. frontend/src/helpers/shared/DatesHelpers";
-import {
-    TimeFormatProvider,
-    useTimeFormat,
-} from "../../../../3. frontend/src/contexts/TimeFormatContext";
+import { TimeFormatProvider } from "../../../../3. frontend/src/contexts/TimeFormatContext";
+import { useTimeFormat } from "../../../../3. frontend/src/contexts/TimeFormat";
 
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 type TimeFormat = "12h" | "24h";
 
@@ -34,7 +34,16 @@ function clamp(value: number, min: number, max: number) {
     return Math.min(Math.max(value, min), max);
 }
 
-export default function CompactTimePicker({
+export default function CompactTimePicker(props: TimePickerProps) {
+    return (
+        <CompactTimePickerFields
+            key={`${props.format}:${props.value ?? "unset"}`}
+            {...props}
+        />
+    );
+}
+
+function CompactTimePickerFields({
     label,
     value,
     format,
@@ -49,13 +58,6 @@ export default function CompactTimePicker({
 
     const minHour = format === "24h" ? 0 : 1;
     const maxHour = format === "24h" ? 23 : 12;
-
-    useEffect(() => {
-        const next = parseTime(value, format);
-        setHour(next.hour);
-        setMinute(next.minute);
-        setPeriod(next.period);
-    }, [value, format]);
 
     function commitTime(
         nextHour: string,

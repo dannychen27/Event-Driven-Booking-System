@@ -1,21 +1,5 @@
-import {
-    createContext,
-    useContext,
-    useState,
-    type ReactNode,
-} from "react";
-
-export type TimeFormat = "12h" | "24h";
-
-interface TimeFormatContextValue {
-    timeFormat: TimeFormat;
-    setTimeFormat: (format: TimeFormat) => void;
-}
-
-const TimeFormatContext = createContext<TimeFormatContextValue>({
-    timeFormat: "12h",
-    setTimeFormat: () => {},
-});
+import { useState, type ReactNode } from "react";
+import { TimeFormatContext, type TimeFormat } from "./TimeFormat.ts";
 
 export function TimeFormatProvider({
     children,
@@ -29,8 +13,4 @@ export function TimeFormatProvider({
             {children}
         </TimeFormatContext.Provider>
     );
-}
-
-export function useTimeFormat() {
-    return useContext(TimeFormatContext);
 }

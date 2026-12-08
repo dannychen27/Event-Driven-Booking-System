@@ -1,7 +1,7 @@
 import { formatBookingDate, formatDate } from "../../../helpers/shared/DatesHelpers.ts";
 import { EVENT_DATE_FORMAT } from "../../../constants/shared/dates.ts";
 import type { DateLabelProps } from "../../../types/shared/DateLabel.types.ts";
-import { useTimeFormat } from "../../../contexts/TimeFormatContext.tsx";
+import { useTimeFormat } from "../../../contexts/TimeFormat.ts";
 import { CardMetadataLabel } from "./CardMetadataLabel.tsx";
 
 function getDateRange(

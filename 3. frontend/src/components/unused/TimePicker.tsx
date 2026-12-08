@@ -5,7 +5,7 @@
  * This file is retained only as a reference for the previous implementation.
  */
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import type { WheelEvent } from "react";
 
 type TimeFormat = "12h" | "24h";
@@ -57,13 +57,6 @@ export default function TimePicker({
 
     const minHour = format === "24h" ? 0 : 1;
     const maxHour = format === "24h" ? 23 : 12;
-
-    useEffect(() => {
-        const next = parseTime(value, format);
-        setHour(next.hour);
-        setMinute(next.minute);
-        setPeriod(next.period);
-    }, [value, format]);
 
     function commitTime(
         nextHour: string,
