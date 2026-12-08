@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "runId": "47973146282",
+  "runId": "47978151970",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-08T02:43:39.000Z",
-  "generatedAt": "2026-12-08T02:46:41.358Z",
-  "generatedAtDisplay": "December 07, 2026 at 09:46:41 p.m.",
-  "commit": "28dfe61cb95a975fc67b44362f33e128e8237bef",
-  "commitShort": "28dfe61",
+  "runStartedAt": "2026-12-08T03:21:24.000Z",
+  "generatedAt": "2026-12-08T03:24:59.021Z",
+  "generatedAtDisplay": "December 07, 2026 at 10:24:59 p.m.",
+  "commit": "8e030d471e09ae79cebdf1d7b294a9ffb9f7767a",
+  "commitShort": "8e030d4",
   "branch": "feature/public-demo",
   "backendStatements": 93.34,
   "backendBranches": 89.92,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "47973146282",
+  "sourceRunId": "47978151970",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-08T02:43:39.000Z"
+  "sourceRunStartedAt": "2026-12-08T03:21:24.000Z"
 }
