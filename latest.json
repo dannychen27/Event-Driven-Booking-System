@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "47999961301",
+  "runId": "48000005128",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-08T06:10:00.000Z",
-  "generatedAt": "2026-12-08T06:13:41.376Z",
-  "generatedAtDisplay": "December 08, 2026 at 01:13:41 a.m.",
-  "commit": "6f01ba29091b81b700f76ab19173b38ca1af3c8c",
-  "commitShort": "6f01ba2",
-  "branch": "dependabot/github_actions/actions/upload-artifact-7",
+  "runStartedAt": "2026-12-08T06:10:18.000Z",
+  "generatedAt": "2026-12-08T06:13:56.244Z",
+  "generatedAtDisplay": "December 08, 2026 at 01:13:56 a.m.",
+  "commit": "66baf34685381e270e1c69d7dc5cfaee83cb5d10",
+  "commitShort": "66baf34",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/eslint-plugin-react-refresh-0.5.8",
   "backendStatements": 93.34,
   "backendBranches": 89.92,
   "backendFunctions": 94.68,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "47999961301",
+  "sourceRunId": "48000005128",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-08T06:10:00.000Z"
+  "sourceRunStartedAt": "2026-12-08T06:10:18.000Z"
 }
