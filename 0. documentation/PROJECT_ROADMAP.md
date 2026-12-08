@@ -16,7 +16,7 @@ Focus on completing the user-facing experience and preparing a convincing, relia
 2. [x] Verify showcase data and demonstrate the end-to-end booking workflow.
 3. [x] Deploy the application and verify production readiness.
 4. [ ] Complete application-wide visual and functional QA across supported devices, themes, and page states.
-5. [ ] Finalize portfolio screenshots and README presentation.
+5. [x] Finalize portfolio screenshots and README presentation.
 
 ---
 
@@ -294,7 +294,7 @@ Make the project easy to understand and evaluate. Present the implemented functi
 - [x] Capture polished desktop screenshots of Booking History.
 - [x] Capture representative mobile screenshots.
 - [x] Use the deployed application for final screenshots once deployment is complete.
-- [ ] Ensure screenshots show representative showcase data and meaningful application states.
+- [x] Ensure screenshots show representative showcase data and meaningful application states.
 
 #### README Presentation
 
@@ -304,7 +304,7 @@ Make the project easy to understand and evaluate. Present the implemented functi
 - [x] Include clear setup and deployment instructions.
 - [x] Present screenshots of the strongest implemented features.
 - [x] Verify all README screenshot links resolve correctly on GitHub.
-- [ ] Ensure the README and roadmap agree on project status.
+- [x] Ensure the README and roadmap agree on project status.
 
 #### Definition of Done
 
