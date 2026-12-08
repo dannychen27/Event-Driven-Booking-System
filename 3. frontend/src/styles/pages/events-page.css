@@ -138,7 +138,7 @@
 /* Desktop: sticky filter sidebar beside a full-width results column. */
 .events-page__layout {
     display: grid;
-    grid-template-columns: minmax(260px, 300px) minmax(0, 1fr);
+    grid-template-columns: minmax(320px, 360px) minmax(0, 1fr);
     align-items: start;
     gap: 1.5rem;
     min-width: 0;
@@ -181,7 +181,14 @@
 }
 
 .events-page__sidebar .calendar-date-fields > div {
-    flex: 1 1 100%;
+    flex: 1 1 0;
+    min-width: 0;
+}
+
+.events-page__sidebar .calendar-date-fields input[type="date"] {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
 }
 
 .events-page__sidebar .calendar-search-section--time {
