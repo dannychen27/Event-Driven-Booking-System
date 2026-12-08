@@ -12,397 +12,89 @@ Focus on completing the user-facing experience and preparing a convincing, relia
 
 ### 1.2 Next Milestones
 
-1. [x] Complete meaningful EventCard, VenueCard, and BookingCard content and presentation.
-2. [x] Verify showcase data and demonstrate the end-to-end booking workflow.
-3. [x] Deploy the application and verify production readiness.
-4. [ ] Complete application-wide visual and [functional QA](VISUAL_FUNCTIONAL_QA.md) across supported devices, themes, and page states.
-5. [x] Finalize portfolio screenshots and README presentation.
+#### Strategic Development Priorities
+
+The next major stage of development will focus on expanding the booking system's AI capabilities, production infrastructure, and multi-user functionality.
+
+The following initiatives are prioritized by their expected engineering skill development and contribution to the project's capabilities.
+
+#### Priority 1 — AI Orchestration and Retrieval-Augmented Generation
+
+**Goal:** Build a tested, grounded AI-assisted event discovery workflow that extends the existing Gemini-powered search with retrieval, orchestration, and reliable tool use.
+
+- [ ] Learn and evaluate LangChain for LLM application development.
+- [ ] Explore LangGraph for stateful AI workflows and conditional orchestration.
+- [ ] Extend natural-language event discovery with tool calling and structured retrieval.
+- [ ] Explore RAG over event descriptions, venue information, and booking policies.
+- [ ] Implement relevance ranking and grounded response generation.
+- [ ] Develop automated evaluation for retrieval quality, answer grounding, and workflow reliability.
+- [ ] Integrate the resulting AI workflows into the existing NestJS backend with appropriate validation, rate limiting, error handling, and observability.
+
+#### Priority 2 — Infrastructure and Distributed Systems
+
+**Goal:** Develop the skills and infrastructure required to package, deploy, operate, and scale the application.
+
+- [ ] Containerize the frontend and backend using Docker.
+- [ ] Develop production-oriented multi-stage Docker builds.
+- [ ] Deploy and manage application workloads using Kubernetes.
+- [ ] Explore service discovery, networking, health checks, resource management, and scaling.
+- [ ] Provision infrastructure declaratively using Terraform.
+- [ ] Develop deployment, configuration, and environment-management workflows.
+- [ ] Improve operational observability and deployment reliability.
+
+#### Priority 3 — Authentication and Authorization
+
+**Goal:** Evolve the booking system into a secure multi-user application with authenticated identities and server-enforced resource ownership.
+
+- [ ] Implement user registration and authentication.
+- [ ] Implement secure session or token management.
+- [ ] Introduce server-side authorization and resource ownership checks.
+- [ ] Restrict booking history and booking operations to authorized users.
+- [ ] Add user-specific booking and account-management functionality.
+- [ ] Add regression tests for unauthenticated access, cross-user access, and privilege escalation.
+
+#### Proposed Development Workstreams and Branches
+
+Use independent branches to organize strategic initiatives and supporting engineering work. These names are proposed starting points; create each branch when its corresponding work begins rather than preemptively.
+
+**Strategic Development Priorities**
+
+| Priority | Workstream                             | Scope                                                                                                                 | Proposed Branch         |
+|----------|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------|-------------------------|
+| 1        | AI Orchestration and RAG               | LangChain, LangGraph, tool calling, structured retrieval, RAG, relevance ranking, grounded generation, and evaluation | `feat/ai-orchestration` |
+| 2        | Infrastructure and Distributed Systems | Docker, Kubernetes, Terraform, deployment workflows, service discovery, and observability                             | `feat/infrastructure`   |
+| 3        | Authentication and Authorization       | Registration, authentication, session/token management, server-side authorization, and resource ownership             | `feat/authentication`   |
+
+**Supporting Engineering Workstreams**
+
+| Workstream               | Scope                                                                                          | Proposed Branch              |
+|--------------------------|------------------------------------------------------------------------------------------------|------------------------------|
+| Dependency Maintenance   | Dependabot updates, dependency upgrades, and compatibility review                              | `chore/dependabot-updates`   |
+| Codebase Maintainability | Refactoring, reducing duplication, and simplifying existing architecture                       | `refactor/codebase-cleanup`  |
+| CI Improvements          | CI workflows, status badges, and automated reporting                                           | `chore/ci-improvements`      |
+| Test Coverage            | Backend, frontend, integration, and end-to-end coverage improvements                           | `test/coverage-improvements` |
+| Accessibility            | Keyboard navigation, screen-reader support, focus management, and accessible interactions      | `feat/accessibility`         |
+| Portfolio Readiness      | Concrete presentation improvements, usability refinements, and production smoke-test follow-up | `test/portfolio-readiness`   |
+
+These workstreams are organizational boundaries, not additional implementation commitments. Track their actual outstanding tasks in the corresponding sections of this roadmap.
+
+#### Supporting Engineering Work
+
+Supporting work—including dependency maintenance, codebase refactoring, CI improvements, test coverage, accessibility, and quality assurance—will proceed alongside the strategic initiatives as needed. Track implementation tasks and outstanding work in their respective sections of this roadmap.
+
+**Prioritization principle:** Pursue the major initiatives in the order listed above. Schedule supporting engineering work according to its impact on code quality, reliability, security, and development velocity.
 
 ---
 
 ## 2. Active Milestones
 
-Prioritize work according to its impact on the quality, accessibility, and credibility of the portfolio deliverable.
+No active implementation milestones are currently tracked. Strategic development priorities are outlined in Section 1.2; optional and deferred work remains in Sections 3 and 4.
 
-The execution order is:
-
-1. **High — Demo Readiness and Final Verification:** Close remaining verification gaps and resolve demonstrated defects.
-2. **High — Deployment and Production Readiness:** Make the application publicly accessible and verify the deployed system.
-3. **Medium — Final Portfolio Presentation:** Prepare the README and screenshots around the working application.
-4. **Low — Deferred UI and Discovery Enhancements:** Retain worthwhile improvements without delaying the portfolio deliverable.
-5. **Completed Work:** Preserve implementation and verification records for finished milestones.
+Completed milestones and their implementation records are preserved in Section 5.
 
 Do not introduce additional features or redesign completed interfaces merely to clear roadmap checkboxes. Prefer focused verification and evidence-based fixes.
 
-### 2.1 Demo Readiness and Final Verification
-
-**Priority:** High
-
-**Status:** Complete — all 58 Section 2.1 acceptance criteria have been verified.
-The booking-history lifecycle is complete across all five My Bookings views, including cancellation,
-rebooking, and persistence after refresh.
-
-The full Events → booking → My Bookings → cancellation journey has been manually demonstrated,
-including persisted booking state and event attendance updates.
-
-Responsive layouts, narrow-screen card usability, sticky controls, desktop filter layout,
-and light/dark themes have been verified across Events, Venues, and My Bookings.
-
-Functional regression coverage includes Events and Venues filtering, synchronized 12-hour/24-hour
-display preferences, My Bookings filters and cancellation, and loading, empty, error, retry, and
-no-results states.
-
-The reusable Active Filter Summary is implemented and verified across Events and Venues, including individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
-
-#### Public Demo and Coverage Report Presentation
-
-Status: In Progress.
-
-Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
-
-- [x] Keep the Render-hosted booking application as the primary **Live Demo** destination.
-- [x] Keep the GitHub Releases-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
-- [x] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
-- [x] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
-- [x] Ensure the Render demo and GitHub Releases coverage reports have distinct, descriptive public URLs.
-- [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
-- [x] Verify successful CI runs automatically publish updated coverage reports.
-- [x] Verify coverage report publishing does not affect the live booking application.
-
-#### AI Search Observability
-
-The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
-
-Playwright specs are centralized under `0. tests/frontend/e2e/`, and the health controller test is included in the centralized backend test structure. Vitest excludes Playwright specs from unit-test discovery. The full CI/CD pipeline passed after these test-structure changes, including the deployment workflow.
-Section 2.1 is complete; remaining work proceeds under Section 2.2 Deployment.
-
-Close the remaining gaps between the implemented features and a dependable portfolio demonstration. Focus on the existing booking lifecycle and the Events, Venues, and My Bookings experience.
-
-#### Booking History Lifecycle Verification
-
-- [x] Manually verify the All booking-history view.
-- [x] Manually verify the Upcoming booking-history view.
-- [x] Manually verify the Happening Now booking-history view.
-- [x] Manually verify the Past booking-history view.
-- [x] Manually verify the Cancelled booking-history view.
-- [x] Verify cancellation updates the relevant booking-history view.
-- [x] Verify a cancelled booking remains represented in history.
-- [x] Verify the user can book the same event again after cancellation.
-- [x] Refresh the application and verify the resulting booking state persists.
-
-#### Cross-Page Demonstration
-
-- [x] Browse Events and inspect an event's details.
-- [x] Create a booking through the Events page.
-- [x] Verify the booking appears in My Bookings.
-- [x] Cancel the booking through the existing booking workflow.
-- [x] Verify the resulting cancelled state in My Bookings.
-- [x] Refresh the relevant pages and verify the persisted state.
-- [x] Confirm event attendance reflects the active booking state.
-
-#### Responsive and Visual Regression
-
-- [x] Verify the Events, Venues, and My Bookings layouts at representative phone, tablet, laptop, and desktop widths.
-- [x] Verify the Events desktop search row and filter sidebar remain sticky, with the sidebar positioned beneath the search row and an opaque background preventing event cards from showing through its gaps.
-- [x] Verify the Events sidebar's sticky offset updates when AI Search expands and collapses.
-- [x] Verify the Events search row and sidebar stack and scroll normally at mobile/tablet widths.
-- [x] Verify sticky controls across pages do not obscure page content or prevent access to results.
-- [x] Check for text overflow, cramped layouts, and unnecessary horizontal scrolling.
-- [x] Verify card images, metadata, and actions remain usable at narrower widths.
-- [x] Check visual consistency across light and dark themes.
-- [x] Verify the Venues Location search-clear control remains visible in red in both light and dark themes.
-- [x] Investigate the Events search placeholder clipping at 320px.
-- [x] Review the horizontal distribution and compactness of Events filters on desktop.
-- [x] Investigate the capitalization of the Venue page's LOCATION label.
-- [x] Review date, time, status, and metadata consistency across card types.
-
-#### Functional Regression
-
-- [x] Manually verify Events keyword search, calendar filtering, venue filtering, and independent search clearing, including preservation of the last submitted keyword when calendar filters are applied or cleared.
-- [x] Add automated regression coverage for preserving the submitted Events keyword when calendar filters are applied or cleared; focused keyword-search and calendar-filtering suites pass (14/14 tests).
-- [x] Implement and regression-test the shared 12-hour/24-hour display preference across Events and My Bookings, including venue-to-Events client-side navigation, preserving 24-hour underlying values and the existing 24-hour Booked at display.
-- [x] Manually verify Venues keyword search, all four venue-type filters, location filtering (including no-results), and independent clearing of the venue-type and location filters.
-
-#### Shared Active Filter Summary and Filter Clearing
-
-- [x] Implement a reusable Active Filter Summary component shared by Events and Venues.
-- [x] Display active-filter chips, result counts, and a context-appropriate hint.
-- [x] Allow individual active-filter chips to be removed.
-- [x] Implement Clear all behavior for the active filters.
-- [x] Keep Events calendar draft selections separate from successfully applied filters.
-- [x] Preserve unrelated URL parameters and the URL hash when removing the Events venue filter.
-- [x] Make Venues location filtering submit-based, keeping draft input separate from the applied location.
-- [x] Remove the native location-input clear control while retaining removable-filter chip indicators.
-- [x] Ensure keyword and AI Clear query controls clear only their respective draft inputs without changing applied filters or results.
-- [x] Keep the Events loading indicator visible until unfiltered events finish reloading after Clear all.
-- [x] Add regression coverage for individual filter removal, final-filter removal, URL preservation, Clear all, independent search clearing, and loading-state transitions.
-- [x] Manually verify all 11 Active Filter Summary acceptance checks, including responsive layouts and light/dark themes.
-- [x] Pass the complete test pipeline against the latest changes: 465 backend, 309 frontend, 17 E2E, 62 integration, and 49 database-safety checks (902 total).
-- [x] Pass backend and frontend production builds against the latest changes.
-- [x] Pass `git diff --check`.
-
-- [x] Verify My Bookings filters and cancellation behavior.
-- [x] Verify loading, empty, error, retry, and no-results states where applicable.
-- [x] Verify card image viewer interactions, including keyboard and mobile behavior.
-- [x] Verify booking creation, cancellation, error handling, and duplicate-request prevention through existing automated tests, including cancellation state updates across active booking filters without refetching.
-- [x] Verify persistent booking cancellation through backend E2E coverage.
-
-#### Verification Constraints
-
-- Prefer existing automated coverage over duplicating tests for already-covered behavior.
-- The existing backend E2E suite verifies booking creation, history retrieval, cancellation, and the persisted cancelled status.
-- Existing frontend tests cover booking interactions and page-level behavior.
-- Use manual browser verification for the complete cross-page demonstration rather than introducing a browser automation framework solely to connect existing test layers.
-- Add regression tests when verification reveals a concrete uncovered behavior or defect.
-- Preserve the local `booking_system_showcase` database. Do not reset or reseed it during verification.
-
-#### Definition of Done
-
-- [x] All five My Bookings views have been manually verified.
-- [x] Cancellation and rebooking have been verified, including persistence after refresh.
-- [x] The complete Events → booking → My Bookings → cancellation journey works.
-- [x] Representative responsive layouts and light/dark themes have been checked.
-- [x] Any actual defects discovered during verification have been resolved and retested.
-
-### 2.2 Deployment and Production Readiness
-
-**Priority:** High
-
-**Status:** In Progress
-
-Deploy the application so recruiters and other viewers can access a working demonstration without running the project locally.
-
-#### Deployment Planning
-
-- [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
-- [x] Select hosting based on cost, reliability, and operational simplicity.
-- [x] Configure and verify the production frontend API URL and backend CORS allowlist.
-- [x] Document the production architecture, environment variables, and deployment configuration in the README.
-
-#### Backend and Database Deployment
-
-- [x] Deploy the NestJS backend.
-- [x] Provision and configure PostgreSQL.
-- [x] Configure secure database connections and connection pooling.
-- [x] Apply the current database schema and indexes without destroying existing data.
-- [x] Initialize intentional showcase data.
-- [x] Confirm structured logging and request IDs work in production.
-
-#### Frontend Deployment
-
-- [x] Build and deploy the React frontend to Render.
-- [x] Configure the production backend URL.
-- [x] Host the production booking application on Render rather than GitHub Pages.
-- [x] Publish backend and frontend coverage reports through GitHub Releases.
-- [x] Verify the Render-hosted booking application is publicly accessible.
-- [x] Verify the deployed backend permits the Render frontend origin through CORS.
-- [x] Verify production GET and OPTIONS requests return the expected CORS headers.
-- [x] Verify client-side routing and direct page refreshes.
-- [x] Verify HTTPS.
-- [x] Ensure secrets and privileged configuration are never exposed to the frontend.
-
-#### Continuous Integration and Deployment
-
-- [x] Configure GitHub Actions to run CI on pushes and pull requests.
-- [x] Configure the Render frontend service to deploy after CI checks pass.
-- [x] Configure the Render backend service to deploy after CI checks pass.
-- [x] Confirm both Render services track the intended production branch.
-- [x] Verify a successful CI run triggers automatic frontend and backend deployments (`35acccd`).
-- [x] Verify a failed CI run prevents automatic deployment (`b81b1a8`).
-- [x] Confirm both deployed services run the expected commit (`35acccd`).
-- [x] Verify the recovery commit passes CI and automatically deploys to both Render services (`c55cf69`).
-- [x] Verify the coverage-history workflow archives and publishes coverage reports successfully.
-- [x] Verify the CORS fix deploys successfully through the existing Render deployment pipeline (`8f5bb08`).
-
-#### Production Verification
-
-##### Initial Production Smoke Test — November 28, 2026
-
-- [x] Verify the production frontend loads successfully.
-- [x] Verify the backend health endpoint responds successfully.
-- [x] Verify the backend events endpoint returns event data.
-- [x] Verify the frontend successfully retrieves and displays events.
-
-**Additional Events page and browser verification:**
-
-- [x] Verify the production Events page displays event cards.
-- [x] Verify production keyword search finds `Coffee, Careers & Connections`.
-- [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
-- [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected Render frontend CORS origin.
-- [x] Verify the browser reports no CORS errors or uncaught exceptions.
-
-- [x] Verify the production Venues and Booking History pages.
-- [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
-- [x] Verify Gemini-powered natural-language search in production.
-- [x] Verify booking creation, cancellation, and history.
-- [x] Verify deployed backend validation behavior.
-- [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
-- [x] Verify loading, empty, and error states.
-- [x] Verify behavior when the Gemini API key is missing or the provider is unavailable.
-- [x] Verify showcase data and bookings persist across backend restarts and redeployments.
-- [x] Verify responsive layouts and light/dark themes.
-- [x] Verify the browser console has no errors or uncaught exceptions.
-- [x] Inspect backend logs for production errors.
-- [x] Confirm the application works without local development dependencies.
-- [x] Record the public application URL and deployment instructions in the README.
-
-##### Gemini Relative-Date Search — December 1, 2026
-
-**Deployment verified:** Render deployment `d55fe6b`.
-
-- [x] Verify the original query, "Find technology meetups this week", no longer returns HTTP 502.
-- [x] Verify the natural-language search endpoint returns HTTP 201 for the original reproducing query.
-- [x] Verify "Find technology meetups next week" returns Toronto AI Builders Meetup on December 10, 2026.
-- [x] Verify "Find events this weekend" returns Coffee, Careers & Connections on December 5, 2026.
-- [x] Confirm the returned event dates are consistent with the relative-date queries.
-- [x] Verify backend startup succeeds and the health endpoint returns HTTP 200.
-
-The original `THIS_WEEK` validation regression is resolved in production. Three representative
-relative-date searches were successfully exercised against the deployed Gemini-powered search
-workflow. The backend started successfully and its health endpoint responded as expected.
-Broader backend validation, provider-failure, and loading/error-state verification remain open.
-
-#### Deployment Constraints
-
-- [x] Never commit secrets or production credentials.
-- [x] Never expose database credentials or privileged backend configuration to the frontend.
-> **Design note:** See [ADR-001](decisions/ADR-001-security-scanner-test-fixtures.md) for the rationale behind splitting credential-like test fixtures and the planned improvement to make the source scanner fixture-aware.
-- [x] Do not use destructive database initialization or reset scripts in production.
-- [x] Preserve existing database safety protections.
-- [x] Keep deployment reproducible and document the required configuration.
-- [x] Avoid introducing infrastructure solely to add résumé keywords.
-
-#### Definition of Done
-
-- [x] The frontend and backend are publicly accessible.
-- [x] The deployed application uses the intended production database and showcase data.
-- [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
-- [x] Production configuration and deployment instructions are documented.
-
-### 2.3 Final Portfolio Presentation
-
-**Priority:** Medium
-
-**Status:** In Progress
-
-Make the project easy to understand and evaluate. Present the implemented functionality accurately and direct reviewers to the deployed application.
-
-#### Screenshots
-
-- [x] Capture polished desktop screenshots of the Events page.
-- [x] Capture polished desktop screenshots of the Venues page.
-- [x] Capture polished desktop screenshots of Booking History.
-- [x] Capture representative mobile screenshots.
-- [x] Use the deployed application for final screenshots once deployment is complete.
-- [x] Ensure screenshots show representative showcase data and meaningful application states.
-
-#### README Presentation
-
-- [x] Verify the README accurately describes implemented functionality.
-- [x] Ensure architecture and technology descriptions do not imply unimplemented features.
-- [x] Include the deployed application URL.
-- [x] Include clear setup and deployment instructions.
-- [x] Present screenshots of the strongest implemented features.
-- [x] Verify all README screenshot links resolve correctly on GitHub.
-- [x] Ensure the README and roadmap agree on project status.
-
-#### Definition of Done
-
-- [x] The README links to the working public application.
-- [x] Screenshots communicate the main user workflows and responsive presentation.
-- [x] Architecture, technology, and feature descriptions accurately reflect the implementation.
-
-### 2.4 Deferred UI and Discovery Enhancements
-
-**Priority:** Low
-
-**Status:** Deferred — revisit only after the public demonstration is dependable, or when actual usability evidence establishes a need.
-
-Keep potential improvements visible without allowing incremental polish or speculative features to delay the portfolio deliverable.
-
-#### Results Discovery
-
-- [ ] Investigate relevant venue sorting options.
-- [ ] Evaluate pagination for Events and Venues.
-- [ ] Inspect existing API response behavior before deciding between client-side and server-side pagination.
-- [ ] Preserve existing search, filtering, calendar, and AI-search functionality if pagination is introduced.
-
-#### Optional Presentation Improvements
-
-- [ ] Review whether VenueCard should display additional details.
-- [ ] Consider further card, filter, and layout polish only when a concrete usability problem exists.
-- [ ] Revisit minor content-consistency improvements not identified as demo blockers.
-
-#### Deferred Scope
-
-- Venue sorting is not implemented.
-- AI-powered venue search is not implemented.
-- Pagination has not been established as necessary.
-- Do not introduce new functionality merely to clear these roadmap items.
-- Do not rework already-verified card layouts without a specific defect or usability justification.
-
-### 2.5 Completed — Showcase Data and Booking Workflow
-
-**Status:** Complete
-
-Prepare and preserve a representative dataset for the portfolio demonstration while keeping development fixtures and edge cases separate.
-
-#### Showcase Database
-
-- [x] Inspect duplicate Bahen Centre records and their associated events and bookings.
-- [x] Identify canonical Bahen Centre venue ID `6`.
-- [x] Preserve existing development fixtures, including venue IDs `1` and `3`, in `seed data/seed.sql`.
-- [x] Keep duplicate development records available for testing rather than deleting useful fixtures.
-- [x] Create a focused showcase seed separate from the general development seed.
-- [x] Inspect foreign-key relationships and seed ordering.
-- [x] Create an isolated, create-only showcase database initialization script.
-- [x] Verify the showcase database contains:
-  - [x] 4 venues.
-  - [x] 8 events.
-  - [x] 1 demo user.
-  - [x] 4 confirmed bookings.
-  - [x] 0 active booking holds.
-- [x] Verify development-only records such as Moss Park Espresso and Meet and Greet are absent from the showcase database.
-- [x] Verify repeated showcase seeding is idempotent.
-- [x] Confirm Alice and Bob's development bookings remain intact in `booking_system`.
-- [x] Run the database safety test suite successfully (49 tests).
-
-#### Data Verification
-
-- [x] Verify migration and update behavior against the showcase database.
-- [x] Verify the Venues page displays the intended showcase data.
-- [x] Verify the Booking History page displays the intended demo bookings.
-- [x] Confirm development seed fixtures still cover useful edge cases.
-- [x] Review data consistency across Events, Venues, and Booking History.
-- [x] Ensure the dataset supports a realistic end-to-end booking demonstration.
-
-#### End-to-End Demonstration
-
-- [x] Demonstrate browsing events and venues.
-- [x] Demonstrate searching and filtering events.
-- [x] Demonstrate creating and confirming a booking.
-- [x] Demonstrate cancellation and the resulting booking status.
-- [x] Verify booking history reflects the expected changes.
-- [x] Review and resolve issues discovered during the demonstration.
-
-**Manual demonstration verified (November 24, 2026):**
-
-- Searched for Creative Writing Workshop: Finding Your Voice.
-- Confirmed all eight showcase events returned after clearing the search.
-- Verified both Toronto Reference Library events through venue filtering.
-- Created a booking and confirmed attendance increased from 0/24 to 1/24.
-- Verified the booking appeared in My Bookings.
-- Cancelled the booking and confirmed it disappeared from My Bookings.
-- Refreshed both pages and confirmed attendance returned to 0/24 and the cancellation persisted.
-
-#### Data Safety Constraints
-
-- Preserve useful development records and edge-case fixtures.
-- Do not change venue IDs or relationships without checking dependent records.
-- Keep development fixtures and portfolio showcase data separate.
-- Do not use destructive database initialization or reset behavior for showcase setup.
-
-## 3. Planned Improvements
+## 3. Optional Improvements
 
 These improvements are useful follow-up work but are not prerequisites for completing the current portfolio showcase milestone unless explicitly moved into an active milestone.
 
@@ -453,6 +145,13 @@ Extend existing structured backend logging to provide useful diagnostics for nat
 - [ ] Distinguish invalid model output, provider failures, timeouts, and successful searches returning zero results.
 - [ ] Reuse the existing structured logger rather than introducing a separate logging system.
 
+#### Operational Metrics and Reporting
+
+- [ ] Evaluate whether production usage justifies an aggregated AI search operational metrics view.
+- [ ] If justified, report provider latency, provider errors and timeouts, parsing and validation failures, and successful searches returning zero results.
+- [ ] Reuse existing structured logs and request IDs rather than introducing a separate logging system.
+- [ ] Avoid unnecessary raw query retention or exposure of sensitive information.
+
 ### 3.4 AI Search Security Improvements
 
 **Status:** Partially implemented; additional prompt-injection testing deferred.
@@ -470,9 +169,50 @@ Structured output validation, rejection of unsupported properties, and backend-c
 - [ ] Verify database access remains restricted to backend-controlled, validated queries.
 - [ ] Treat prompt instructions as guidance, not as a security boundary.
 
-### 3.5 AI Search Rate Limiting
+### 3.5 Deferred UI and Discovery Enhancements
 
-**Status:** Complete — natural-language search is rate-limited to 5 requests per minute, with production module wiring and endpoint-limit regression coverage verified.
+**Priority:** Low
+
+**Status:** Deferred — revisit only after the public demonstration is dependable, or when actual usability evidence establishes a need.
+
+Keep potential improvements visible without allowing incremental polish or speculative features to delay the portfolio deliverable.
+
+#### Results Discovery
+
+- [ ] Investigate relevant venue sorting options.
+- [ ] Evaluate pagination for Events and Venues.
+- [ ] Inspect existing API response behavior before deciding between client-side and server-side pagination.
+- [ ] Preserve existing search, filtering, calendar, and AI-search functionality if pagination is introduced.
+
+#### Optional Presentation Improvements
+
+- [ ] Review whether VenueCard should display additional details.
+- [ ] Consider further card, filter, and layout polish only when a concrete usability problem exists.
+- [ ] Revisit minor content-consistency improvements not identified as demo blockers.
+
+#### Deferred Scope
+
+- Venue sorting is not implemented.
+- AI-powered venue search is not implemented.
+- Pagination has not been established as necessary.
+- Do not introduce new functionality merely to clear these roadmap items.
+- Do not rework already-verified card layouts without a specific defect or usability justification.
+
+#### Booking Success Presentation
+
+- [ ] Improve the inline booking-success message with a visually distinct success treatment and checkmark.
+- [ ] Ensure sufficient text/background contrast in light and dark themes.
+- [ ] Preserve existing booking messages and behavior.
+- [ ] Verify success feedback at desktop and mobile widths.
+
+#### Optional Attendance-Count Animation
+
+- [ ] Evaluate a reusable odometer-style attendance-count animation.
+- [ ] Animate only after a successful booking and confirmation of the updated attendance count.
+- [ ] Use restrained timing and motion, with a brief success highlight when the count settles.
+- [ ] Do not animate initial page loads, ordinary refreshes, or failed booking attempts.
+- [ ] Respect the user's reduced-motion preference.
+- [ ] Add tests for animation trigger conditions and the final displayed count.
 
 ### 3.6 Booking Hold Workflow
 
@@ -511,6 +251,10 @@ Implement a user-facing booking hold workflow using the existing backend hold-ma
 - [ ] Run the complete E2E, integration, and database-safety test suites.
 
 **Implementation constraint:** Complete the actual API and frontend workflow before treating hold E2E coverage as a standalone deliverable. Reuse existing service logic and tests rather than duplicating business rules.
+
+#### End-to-End Test Coverage
+
+- [ ] Add booking-hold E2E tests covering acquisition, explicit cancellation, expiration and capacity release after inactivity, confirmation into a booking, and rejection of confirmation after expiration.
 
 ### 3.7 Stripe Payments and Saved Payment Methods
 
@@ -552,7 +296,201 @@ Explore payment support for paid events using Stripe. This should be a separate 
 - Use Stripe-hosted or Stripe-approved payment collection rather than handling raw card details.
 - Coordinate payment authorization and confirmation with booking-hold expiration and capacity protections.
 
----
+#### Navigation and Interaction Enhancements
+
+##### Navigation Bar Styling
+
+**Status:** Optional
+
+Evaluate improvements to the navigation bar's visual presentation and layout.
+
+- [ ] Review navigation alignment and spacing.
+- [ ] Evaluate centering navigation links within the available layout.
+- [ ] Improve visual hierarchy between branding, navigation links, and account actions.
+- [ ] Ensure the navigation remains balanced across desktop and mobile.
+- [ ] Preserve existing navigation behavior and responsive layouts.
+
+##### Sticky Navigation
+
+- [ ] Evaluate whether a sticky navigation bar improves usability.
+- [ ] Verify it does not consume excessive space on mobile.
+- [ ] Check scrolling and anchor-navigation behavior.
+
+##### Collapsible Card Evaluation
+
+- [ ] Evaluate whether long card content should be collapsible.
+- [ ] Preserve access to important information without unnecessary interaction.
+- [ ] Verify behavior on mobile and desktop.
+
+### 3.8 Optional Event and Venue Features
+
+**Status:** Deferred
+
+Revisit these features only when they provide meaningful value to event discovery or the booking workflow.
+
+#### Pricing and Ratings
+
+- [ ] Evaluate adding venue pricing information.
+- [ ] Evaluate adding ratings and reviews.
+- [ ] Determine whether pricing and ratings materially improve event or venue selection.
+- [ ] Use only accurate, sourced pricing and rating information; do not display placeholders or misleading values.
+
+#### Capacity and Attendance Filters
+
+- [ ] Evaluate filtering events by remaining bookable capacity.
+- [ ] Evaluate filtering events by confirmed attendee count.
+- [ ] Define how active booking holds affect remaining-capacity calculations, consistent with booking constraints.
+- [ ] Verify capacity and attendance filters use consistent definitions and do not imply availability that cannot be booked.
+
+### 3.9 Optional Seasonal Themes
+
+**Status:** Optional
+
+Explore whether seasonal visual themes provide meaningful presentation value.
+
+- Spring 🌸
+- Summer ☀️
+- Autumn 🍂
+- Winter ❄️
+
+- [ ] Evaluate whether seasonal themes add meaningful value to the application.
+- [ ] Ensure each theme preserves readability and accessibility.
+- [ ] Preserve existing light/dark theme behavior and user preferences.
+
+### 3.10 User Settings and Localization
+
+**Status:** Deferred
+
+Explore a centralized settings experience for user-configurable preferences and application language support.
+
+#### User Preferences
+
+- [ ] Evaluate which preferences provide meaningful user value.
+- [ ] Design a centralized settings interface for relevant preferences.
+- [ ] Support preferred timezone and date/time display preferences.
+- [ ] Allow users to manage light/dark theme and relevant accessibility preferences.
+- [ ] Persist preferences appropriately and apply them consistently across the application.
+- [ ] Keep sensible defaults and prefer local persistence unless cross-device synchronization is justified.
+
+#### Localization
+
+- [ ] Evaluate support for additional application languages.
+- [ ] Separate user-facing strings from application logic.
+- [ ] Implement language selection and apply the selected language consistently.
+- [ ] Review translated dates, times, and status labels.
+- [ ] Validate AI-generated translations before displaying them to users.
+
+**Constraints:**
+- Avoid settings that do not meaningfully improve the user experience.
+- Avoid unnecessary backend complexity for preferences that can be stored locally.
+- Preserve sensible defaults when a preference has not been configured.
+
+### 3.11 Event and AI Search Usage Analytics
+
+**Status:** Optional
+
+Evaluate aggregate analytics only when they support a clear event-discovery or administrative use case.
+
+#### Event and Booking Analytics
+
+- [ ] Explore useful aggregate statistics for events and bookings.
+- [ ] Evaluate trends in attendance and booking activity.
+- [ ] Identify whether analytics improve event discovery or administrative workflows.
+
+#### AI Search Usage Analytics
+
+- [ ] Define useful usage metrics and their intended audience.
+- [ ] Evaluate aggregate search request volume and result counts.
+- [ ] Consider common search filters and date expressions without unnecessarily retaining raw queries.
+- [ ] Establish privacy-safe data collection and retention.
+- [ ] Evaluate whether an administrative dashboard is justified by actual usage.
+
+**Constraints:**
+- Keep product usage analytics distinct from provider latency, error rates, and other operational observability.
+- Avoid collecting unnecessary user query data.
+- Do not introduce analytics without a clear user-facing or operational purpose.
+
+### 3.12 Optional AI Search Enhancements
+
+**Status:** Optional
+
+Revisit these enhancements only when existing AI search behavior and its operational requirements justify additional complexity.
+
+- [ ] Evaluate retrieval-augmented generation (RAG) and embeddings for richer event discovery.
+- [ ] Evaluate Gemini function calling or tool use for more structured search workflows.
+- [ ] Evaluate search-result caching to reduce repeated provider requests.
+- [ ] Consider expanded evaluation tooling and reporting beyond existing regression benchmarks.
+
+**Constraints:**
+- Define the specific search limitation each enhancement is intended to address.
+- Preserve existing search correctness, validation, and privacy requirements.
+- Avoid introducing additional infrastructure without a demonstrated benefit.
+
+### 3.13 Optional Waitlist Management
+
+**Status:** Optional
+
+Explore allowing users to join a waitlist when an event reaches capacity. Waitlist functionality should build on the existing booking lifecycle while remaining separate from confirmed bookings.
+
+#### Waitlist Enrollment and Ordering
+
+- [ ] Allow users to join a waitlist when an event has reached capacity.
+- [ ] Store waitlist entries separately from confirmed bookings.
+- [ ] Implement FIFO ordering so the earliest eligible waitlist entry receives the first available spot.
+- [ ] Define waitlist entry states, including `waitlisted`, `offered`, `accepted`, `declined`, and `expired`.
+- [ ] Ensure accepting an offer creates a normal confirmed booking rather than treating the waitlist entry itself as a booking.
+- [ ] Prevent users from creating duplicate active waitlist entries for the same event.
+- [ ] Define how users can leave a waitlist.
+
+#### Waitlist Promotion and Invitations
+
+- [ ] Automatically offer available spots after confirmed bookings are cancelled.
+- [ ] Allow attendees to accept or decline an available-spot invitation.
+- [ ] Add an expiration period for invitations and offer expired spots to the next eligible attendee.
+- [ ] Ensure waitlist promotion is concurrency-safe and cannot exceed event capacity.
+- [ ] Handle increased event capacity by offering newly available spots to waitlisted attendees.
+- [ ] Define how waitlists behave when an event is cancelled or its details change.
+- [ ] Provide appropriate waitlist status and management interfaces for attendees and event creators.
+
+#### Implementation Considerations
+
+- Keep waitlist entries separate from booking records; joining a waitlist must not count as a confirmed booking.
+- Preserve existing booking cancellation, capacity, and idempotency guarantees.
+- Use database transactions and appropriate row locking when promoting waitlisted attendees.
+- Ensure multiple simultaneous cancellations or capacity changes cannot generate duplicate offers or overbook an event.
+- Consider notifications for invitations, expirations, event changes, and waitlist position updates.
+
+#### Suggested Implementation Order
+
+1. [ ] Implement waitlist persistence, enrollment, and FIFO ordering.
+2. [ ] Implement automatic promotion after confirmed booking cancellations.
+3. [ ] Add invitation acceptance, expiration, and concurrency protection.
+4. [ ] Integrate capacity increases with waitlist promotion.
+5. [ ] Define behavior for event cancellations and important event changes.
+6. [ ] Complete attendee and event-creator interfaces, notifications, and regression testing.
+
+### 3.14 Optional Event Management and Editing
+
+**Status:** Optional — authentication and organizer authorization are prerequisites.
+
+Allow event creators to manage their own published events while preserving existing booking and data-integrity guarantees.
+
+#### Event Management and Editing
+
+- [ ] Allow event creators to edit their own published events.
+- [ ] Add an Edit Event interface for updating event information.
+- [ ] Support editing event titles, descriptions, prices, venues, dates, times, images, and capacity.
+- [ ] Enforce event ownership and authorization in the backend, not just the frontend.
+- [ ] Validate event updates and preserve existing data integrity constraints.
+- [ ] Prevent capacity from being reduced below the number of currently confirmed bookings.
+- [ ] Preserve existing bookings when event details are edited.
+- [ ] Consider how attendees should be informed when important event details change.
+- [ ] Handle concurrent event edits without silently overwriting another organizer's changes.
+
+#### Suggested Implementation Order
+
+1. [ ] Implement event editing, ownership authorization, and validation.
+2. [ ] Add capacity-update safeguards and concurrent-edit protection.
 
 ## 4. Follow-up Work and Deferred Ideas
 
@@ -642,12 +580,6 @@ Remaining:
 
 The booking-history endpoint's specific failure and recovery behavior has already been manually verified. Broader backend-outage behavior remains outstanding.
 
-#### Optional Network QA
-
-- [ ] Test page behavior under network throttling.
-- [ ] Evaluate slower connections and delayed API responses.
-- [ ] Verify loading indicators remain useful during longer requests.
-
 ### 4.2 General Repository Polish
 
 - [ ] Audit CSS usage of `!important`.
@@ -674,158 +606,16 @@ The booking-history endpoint's specific failure and recovery behavior has alread
 - [ ] Keep this reorganization separate from responsive layout changes.
 - [ ] Run production builds and relevant frontend tests after reorganization.
 
-### 4.3 Navigation Bar Styling
+### 4.3 Accessibility Improvements
 
-**Status:** Optional
-
-Evaluate improvements to the navigation bar's visual presentation and layout.
-
-- [ ] Review navigation alignment and spacing.
-- [ ] Evaluate centering navigation links within the available layout.
-- [ ] Improve visual hierarchy between branding, navigation links, and account actions.
-- [ ] Ensure the navigation remains balanced across desktop and mobile.
-- [ ] Preserve existing navigation behavior and responsive layouts.
-
-### 4.4 Sticky Navigation
-
-- [ ] Evaluate whether a sticky navigation bar improves usability.
-- [ ] Verify it does not consume excessive space on mobile.
-- [ ] Check scrolling and anchor-navigation behavior.
-
-### 4.5 Collapsible Card Evaluation
-
-- [ ] Evaluate whether long card content should be collapsible.
-- [ ] Preserve access to important information without unnecessary interaction.
-- [ ] Verify behavior on mobile and desktop.
-
-### 4.6 Search and Filter Usability
-
-- [ ] Reduce the vertical space occupied by the regular keyword search bar.
-- [ ] Make the AI-powered natural-language search bar more compact.
-- [x] Make the regular keyword search section independently collapsible.
-- [x] Make the AI-powered natural-language search section independently collapsible.
-- [x] Keep both search sections collapsible at all viewport sizes.
-- [x] Keep frequently used search controls readily accessible while reducing the page's initial vertical footprint.
-- [x] Group date and time filters into a more compact, collapsible interface.
-- [x] Preserve keyword and AI search queries when their respective sections are collapsed or expanded.
-- [x] Preserve selected calendar filter values and the time-display preference when the date/time section is collapsed or expanded.
-- [x] Provide clear expand/collapse labels and accessible expanded-state semantics for both search sections.
-- [ ] Verify keyboard navigation, screen-reader accessibility, and visible focus states.
-- [x] Preserve existing keyword search, AI search, calendar, and filtering behavior.
-- [x] Add regression tests for calendar collapse/expand interactions and state preservation.
-- [x] Add regression tests for independent keyword/AI search collapse behavior and query preservation.
-
-The planned keyword and AI search disclosures must remain independent of the existing date/time filter disclosure. Collapsing a search section must not clear its query or alter calendar filter state.
-
-### 4.7 Accessibility Improvements
-
-- [ ] Review keyboard navigation across the application.
-- [ ] Review accessible labels and descriptions.
-- [ ] Verify focus visibility and focus management.
+- [ ] Review keyboard-only navigation across Events, Venues, and My Bookings.
+- [ ] Verify interactive controls have accessible labels and descriptions.
+- [ ] Verify visible focus indicators and logical focus movement for interactive controls.
+- [ ] Verify keyboard operation of the keyword search, AI search, and date/time filter disclosures, including usable focus after expanding and collapsing each disclosure.
 - [ ] Review color contrast in light and dark themes.
-- [ ] Verify screen-reader behavior for interactive controls and status messages.
+- [ ] Verify screen-reader announcements and expanded-state semantics for interactive controls, loading states, errors, and status messages.
 
-### 4.8 Pricing and Ratings
-
-**Status:** Deferred
-
-Potential future venue and event enhancements:
-
-- [ ] Evaluate adding venue pricing information.
-- [ ] Evaluate adding ratings and reviews.
-- [ ] Determine whether these features provide meaningful value to the booking workflow.
-- [ ] Avoid displaying placeholder or misleading ratings and prices.
-
-### 4.9 Four Seasons Theme
-
-**Status:** Optional
-
-Explore seasonal visual themes:
-
-- Spring 🌸
-- Summer ☀️
-- Autumn 🍂
-- Winter ❄️
-
-- [ ] Evaluate whether seasonal themes add meaningful value.
-- [ ] Ensure themes preserve readability and accessibility.
-- [ ] Keep the existing light/dark theme behavior intact.
-
-### 4.10 Capacity and Attendance Filters
-
-- [ ] Explore filtering events by remaining capacity.
-- [ ] Consider filtering by confirmed attendee count.
-- [ ] Ensure capacity calculations exclude active holds where appropriate.
-- [ ] Verify filtering remains consistent with booking constraints.
-
-### 4.11 User Settings Page
-
-**Status:** Deferred
-
-Explore a centralized settings page for user-configurable application preferences.
-
-Potential settings:
-
-- Language preference.
-- Preferred timezone.
-- Date and time display preferences.
-- Theme preference (light/dark).
-- Other relevant display and accessibility preferences.
-
-- [ ] Evaluate which preferences provide meaningful user value.
-- [ ] Design a centralized settings interface.
-- [ ] Implement language selection and localization support.
-- [ ] Implement a configurable timezone preference.
-- [ ] Allow users to manage display preferences.
-- [ ] Persist preferences appropriately.
-- [ ] Ensure settings are consistently applied across the application.
-
-**Constraints:**
-- Avoid adding settings that do not meaningfully improve the user experience.
-- Keep application defaults sensible.
-- Avoid introducing unnecessary backend complexity for preferences that can be stored locally.
-
-### 4.12 Statistical Event Discovery and Analytics
-
-- [ ] Explore useful aggregate statistics for events and bookings.
-- [ ] Evaluate trends in attendance and booking activity.
-- [ ] Consider whether analytics improve event discovery or administrative workflows.
-- [ ] Avoid introducing analytics without a clear user-facing purpose.
-
-### 4.13 AI Search Analytics Dashboard
-
-**Status:** Optional
-
-Consider an administrative view of natural-language search behavior after observability and privacy requirements have been addressed.
-
-Potential metrics:
-
-- Search request volume.
-- Provider latency.
-- Provider error rates.
-- Parsing and validation failures.
-- Search result counts.
-- Common search filters and date expressions.
-
-- [ ] Define useful metrics and their intended audience.
-- [ ] Establish privacy-safe data collection.
-- [ ] Evaluate whether a dashboard is justified by actual usage.
-- [ ] Avoid collecting unnecessary user query data.
-
-Additional optional AI search enhancements:
-- Retrieval-augmented generation (RAG) and embeddings for richer event discovery.
-- Gemini function calling or tool use for more structured search workflows.
-- Search-result caching to reduce repeated provider requests.
-- Expanded evaluation tooling and reporting beyond the existing regression benchmarks.
-
-### 4.14 AI-Assisted Localization
-
-- [ ] Evaluate support for additional application languages.
-- [ ] Separate user-facing strings from application logic.
-- [ ] Review translated dates, times, and status labels.
-- [ ] Ensure AI-generated translations are validated before display.
-
-### 4.15 Angular Frontend Migration
+### 4.4 Angular Frontend Migration
 
 **Status:** Deferred
 
@@ -873,11 +663,11 @@ Explore an Angular frontend as a separate implementation while preserving the ex
 - Keep the React implementation available and functional.
 - Do not rewrite backend-only tests merely to accommodate a frontend migration.
 
-### 4.16 Code Coverage Improvements
+### 4.5 Code Coverage Improvements
 
 **Status:** Planned
 
-Improve automated test coverage across all four test categories. Track each category independently.
+Improve meaningful automated test coverage across the four test categories. Track each category independently.
 
 #### Frontend Coverage
 
@@ -896,307 +686,26 @@ Improve automated test coverage across all four test categories. Track each cate
 
 #### End-to-End Test Coverage
 
-- [x] Review page-level browser E2E coverage and identify important workflow and UI-state gaps.
-- [x] Add Playwright browser regression tests for Events, Venues, and Booking History, including responsive layouts, core interactions, loading states, and selected error/recovery scenarios.
-- [ ] Review remaining E2E coverage gaps, including booking-hold workflows and other critical application scenarios.
+- [ ] Review remaining browser E2E gaps in critical application workflows beyond existing Events, Venues, and Booking History regression coverage.
 
 Prioritize meaningful behavioural coverage rather than pursuing an arbitrary percentage target. Keep the four test categories independently tracked and report their coverage separately.
 
-### 4.17 Booking Success Feedback and Attendance Updates
-
-**Status:** In Progress — functional correctness complete; visual polish and animation remain.
-
-#### Functional Correctness — High Priority
-- [x] Update the affected event's displayed attendance count immediately after a successful booking, without requiring a page refresh.
-- [x] Keep the booking-success state and displayed attendance count synchronized.
-- [x] Preserve correct attendance counts after navigation and page refresh.
-- [x] Add regression coverage verifying the attendance count updates immediately after successful booking.
-- [x] Ensure failed bookings never display a successful attendance update.
-
-#### Booking Success Message — Medium Priority
-- [ ] Improve the inline booking-success message with a visually distinct green success treatment.
-- [ ] Add a checkmark icon to make successful booking feedback easier to recognize.
-- [ ] Ensure sufficient text/background contrast in light and dark themes.
-- [ ] Preserve the existing message and booking behavior.
-- [ ] Verify the styling at desktop and mobile widths.
-
-#### Odometer-Style Attendance Animation — Low Priority
-- [ ] Implement a reusable attendance-count animation component.
-- [ ] Animate an incrementing digit vertically, like a mechanical odometer (e.g. 0 → 1).
-- [ ] Use a short, restrained animation with easing and a brief green highlight when the digit settles.
-- [ ] Trigger the animation only after a successful booking and confirmation of the updated attendance count.
-- [ ] Do not animate initial page loads, ordinary refreshes, or failed booking attempts.
-- [ ] Respect the user's reduced-motion preference.
-- [ ] Add tests covering the animation trigger conditions and final displayed count.
-
-#### Completion Notes — Functional Correctness
-
-- Updated `EventsPage` to increment the matching event's attendance count immediately after successful booking creation.
-- Added regression tests covering initial attendance (`0 / 10`), successful booking (`1 / 10`), and failed booking (attendance remains `0 / 10`).
-- Verified cancellation decrements attendance and restores booking availability.
-- Manually verified attendance remains correct after navigation and page refresh.
-- Passed all 273 frontend tests across 36 test files.
-- Passed TypeScript compilation and the Vite production build.
-
-**Scope:** Booking success feedback and attendance presentation. No changes to booking lifecycle semantics, database schema, or API contract unless investigation identifies a necessary correctness fix.
-
-
-### 4.18 Booking-Hold E2E Test Coverage
-
-- [ ] Add booking-hold E2E tests covering acquisition, explicit cancellation, expiration and capacity release after inactivity, confirmation into a booking, and rejection of confirmation after expiration.
-
----
-
-### 4.19 Waitlist Management
-
-**Status:** Deferred
-
-Explore allowing users to join a waitlist when an event reaches capacity. Waitlist functionality should build on the existing booking lifecycle while remaining separate from confirmed bookings.
-
-#### Waitlist Enrollment and Ordering
-
-- [ ] Allow users to join a waitlist when an event has reached capacity.
-- [ ] Store waitlist entries separately from confirmed bookings.
-- [ ] Implement FIFO ordering so the earliest eligible waitlist entry receives the first available spot.
-- [ ] Define waitlist entry states, including `waitlisted`, `offered`, `accepted`, `declined`, and `expired`.
-- [ ] Ensure accepting an offer creates a normal confirmed booking rather than treating the waitlist entry itself as a booking.
-- [ ] Prevent users from creating duplicate active waitlist entries for the same event.
-- [ ] Define how users can leave a waitlist.
-
-#### Waitlist Promotion and Invitations
-
-- [ ] Automatically offer available spots after confirmed bookings are cancelled.
-- [ ] Allow attendees to accept or decline an available-spot invitation.
-- [ ] Add an expiration period for invitations and offer expired spots to the next eligible attendee.
-- [ ] Ensure waitlist promotion is concurrency-safe and cannot exceed event capacity.
-- [ ] Handle increased event capacity by offering newly available spots to waitlisted attendees.
-- [ ] Define how waitlists behave when an event is cancelled or its details change.
-- [ ] Provide appropriate waitlist status and management interfaces for attendees and event creators.
-
-#### Implementation Considerations
-
-- Keep waitlist entries separate from booking records; joining a waitlist must not count as a confirmed booking.
-- Preserve existing booking cancellation, capacity, and idempotency guarantees.
-- Use database transactions and appropriate row locking when promoting waitlisted attendees.
-- Ensure multiple simultaneous cancellations or capacity changes cannot generate duplicate offers or overbook an event.
-- Consider notifications for invitations, expirations, event changes, and waitlist position updates.
-
-#### Suggested Implementation Order
-
-1. [ ] Implement waitlist persistence, enrollment, and FIFO ordering.
-2. [ ] Implement automatic promotion after confirmed booking cancellations.
-3. [ ] Add invitation acceptance, expiration, and concurrency protection.
-4. [ ] Integrate capacity increases with waitlist promotion.
-5. [ ] Define behavior for event cancellations and important event changes.
-6. [ ] Complete attendee and event-creator interfaces, notifications, and regression testing.
-
-### 4.20 Event Management and Editing
-
-**Status:** Planned — implementation has not started.
-
-Allow event creators to manage their own published events while preserving existing booking and data-integrity guarantees.
-
-#### Event Management and Editing
-
-- [ ] Allow event creators to edit their own published events.
-- [ ] Add an Edit Event interface for updating event information.
-- [ ] Support editing event titles, descriptions, prices, venues, dates, times, images, and capacity.
-- [ ] Enforce event ownership and authorization in the backend, not just the frontend.
-- [ ] Validate event updates and preserve existing data integrity constraints.
-- [ ] Prevent capacity from being reduced below the number of currently confirmed bookings.
-- [ ] Preserve existing bookings when event details are edited.
-- [ ] Consider how attendees should be informed when important event details change.
-- [ ] Handle concurrent event edits without silently overwriting another organizer's changes.
-
-#### Suggested Implementation Order
-
-1. [ ] Implement event editing, ownership authorization, and validation.
-2. [ ] Add capacity-update safeguards and concurrent-edit protection.
-
-### 4.21 Security Regression Coverage
-
-**Status:** Complete — locally and CI verified
-Add automated regression checks to prevent accidental exposure of private backend configuration and unintended API response fields.
-
-**API Response Shape Protection**
-
-- [x] Add exact response-key assertions for public event endpoints.
-- [x] Add exact response-key assertions for public venue endpoints.
-- [x] Add exact response-key assertions for booking creation and booking history.
-- [x] Verify response shapes at the HTTP serialization boundary through E2E tests.
-
-**Frontend Production Bundle Security**
-
-- [x] Add an automated scanner for private environment variable names.
-- [x] Check the production bundle against populated private environment values without printing secrets.
-- [x] Detect common credential patterns, including PostgreSQL connection URLs, Google API keys, AWS access keys, and PEM private keys.
-- [x] Integrate the scanner into CI immediately after the frontend production build.
-- [x] Reuse the verified production build in subsequent CI steps rather than rebuilding it.
-
-**Verification**
-
-- [x] Verify the frontend security scanner locally.
-- [x] Verify the updated API response-shape E2E tests locally.
-- [x] Commit the security regression suite.
-- [x] Push changes and verify the updated GitHub Actions workflow passes.
-- [x] Verify CI artifact generation and uploads remain functional.
-
-### 4.22 Strict API Input Validation
-
-**Priority:** High
-
-**Status:** Complete — global validation, strict route ID validation, booking DTO validation, and HTTP regression coverage implemented and verified.
-
-Establish strict server-side validation for untrusted API inputs so malformed, unexpected, or out-of-range values are rejected before reaching application business logic or database operations.
-
-**Implementation**
-
-- [x] Audit API controllers and their request body, query parameter, and route parameter handling.
-- [x] Introduce a booking request DTO using `class-validator` and `class-transformer`; retain existing domain validation for search request bodies and filters.
-- [x] Configure a global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, and `transform` enabled.
-- [x] Validate all numeric route IDs used by event, booking, hold, venue, and booking-history endpoints as positive safe integers.
-- [x] Validate search query parameter types and reject repeated parameters; retain existing search keyword and filter validation.
-- [x] Enforce applicable request constraints, including positive integer user IDs, required fields, unexpected-property rejection, and existing search input constraints.
-- [x] Ensure validation occurs before service operations and database access.
-- [x] Add HTTP regression tests for missing fields, invalid types, unexpected properties, malformed identifiers, and repeated query parameters.
-
-**Verification**
-
-- Backend test suite: 41 suites and 524 tests passed.
-- Backend build: passed.
-- Statement coverage: 92.51%.
-- Focused HTTP validation suite: 23 tests passed.
-
-**Security requirement:** Client-side validation is for usability only. The backend must independently validate untrusted inputs.
-
-### 4.23 Secure API Error Handling
-**Priority:** High
-
-**Status:** Complete — global 5xx response sanitization and regression coverage implemented and verified.
-
-Ensure unexpected server errors expose only a generic response to API clients while retaining original exception diagnostics for server-side debugging.
-
-**Implementation**
-
-- [x] Review the existing global exception filter and relevant service-layer exception patterns.
-- [x] Sanitize all HTTP 5xx responses with a generic client-facing message while preserving the original HTTP status code.
-- [x] Preserve expected 4xx responses and their existing client-facing messages.
-- [x] Keep original exception details and stack traces in server-side error logs.
-- [x] Add unit regression tests for HTTP exceptions, unexpected Error instances, and non-Error thrown values.
-- [x] Add HTTP-level regression tests confirming sensitive 500/503 details are not exposed and expected 404 responses remain unchanged.
-- [x] Run the complete backend test suite and production build.
-
-**Security requirement:** Original 5xx exception details remain server-side and are not included in public API responses.
-
-**Verification — December 1, 2026**
-
-- Global exception filter unit tests: 7/7 passed.
-- Global exception filter HTTP tests: 4/4 passed.
-- Full backend suite: 42 suites and 528 tests passed.
-- Backend production build: passed.
-- Global exception filter coverage: 100% statements, branches, functions, and lines.
-- `git diff --check`: passed.
-
-**Scope note:** This completion covers global 5xx response sanitization. An exhaustive audit of all controller, database, Gemini, logging-redaction, and health-endpoint behavior was not part of this implementation.
-
-### 4.24 API Rate Limiting and Abuse Protection
+### 4.6 Dependency Update Review and Vulnerability Monitoring
 
 **Priority:** Medium
 
-**Status:** Implemented and verified — endpoint-specific limits, retry headers, backend build, lint, full backend test suite, and Render proxy-hop verification pass.
+**Status:** In Progress
 
-Protect the backend against excessive request volume and abuse of sensitive or resource-intensive operations.
+Continue reviewing automated dependency updates and monitoring unresolved development-dependency vulnerabilities.
 
-**Implementation**
-
-- [x] Integrate NestJS rate limiting using `@nestjs/throttler`.
-- [x] Establish a global limit of 100 requests per minute.
-- [x] Configure a stricter limit of 5 requests per minute for natural-language event search.
-- [x] Apply a limit of 10 requests per minute to booking creation, hold confirmation, cancellation, and hold deletion.
-- [x] Return HTTP `429 Too Many Requests` when a configured limit is exceeded.
-- [x] Verify retry information provided by the throttler and document its behavior.
-- [x] Verify the three-hop trusted proxy configuration against the actual Render deployment topology, including forged X-Forwarded-For headers.
-- [x] Add HTTP regression tests for requests within and beyond an endpoint-specific limit.
-- [x] Add application-level regression coverage for the production `AppModule` wiring and actual 5/minute and 10/minute endpoint settings.
-- [x] Centralize rate-limit values in `4. backend/src/config/rate-limits.ts`.
-
-**Verification**
-
-- [x] Backend production build passed.
-- [x] Full backend suite passed: 44 suites and 535 tests.
-- [x] Focused HTTP rate-limit tests passed: 2 suites and 7 tests.
-- [x] Backend lint passed.
-- [x] `git diff --check` passed.
-
-**Header behavior:** Allowed requests receive `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. Rejected requests receive `Retry-After`. Reset and retry values are expressed in seconds.
-
-**Technical consideration:** Rate limits currently use in-memory storage and are suitable for a single backend instance. Evaluate shared storage, such as Redis, if the application moves to multiple backend instances. The configured `trust proxy` value assumes one trusted proxy hop and must be confirmed against Render's actual deployment topology.
-
-**Security requirement:** Rate limiting must complement existing idempotency, transaction, and concurrency protections rather than replace them.
-
-**Render proxy verification — December 1, 2026**
-
-- Confirmed the deployed three-hop proxy configuration reports the actual client IP.
-- Tested normal and forged `X-Forwarded-For` headers; the forged address did not alter `req.ip`.
-- Confirmed the final deployment was Live on the consolidated commit and the temporary diagnostic endpoint returned HTTP 404 after cleanup.
-
-### 4.25 Automated Dependency Security Auditing
-
-**Priority:** Medium
-
-**Status:** Implementation complete — consolidated dependency auditing, CI enforcement, and weekly Dependabot updates are configured and verified. Initial Dependabot update review and regression testing are in progress.
-
-Introduce continuous vulnerability monitoring for the project's npm dependencies and establish a controlled process for addressing vulnerable packages.
-
-**Initial dependency audit — December 1, 2026**
-
-| Dependency tree | Full audit | Production-only audit |
-|---|---:|---:|
-| Root | 0 | 0 |
-| Frontend | 0 | 0 |
-| Backend | 19 moderate | 0 |
-| **Total** | **19 moderate** | **0** |
-
-- Resolved the actionable high-severity `ws` vulnerability without forcing breaking upgrades.
-- Remaining findings involve moderate-severity development dependencies, including `glob` and `minimatch`, through Nest CLI and Jest tooling.
-- Complete remediation may require a breaking Nest CLI major-version upgrade. This remains deferred pending compatibility review.
-- No high- or critical-severity vulnerabilities remain in the full dependency audits.
-- All three production-only audits report zero vulnerabilities.
-
-**Implementation**
-
-- [x] Audit dependencies and lockfiles across the root, frontend, and backend npm projects.
-- [x] Run `npm audit` and review vulnerabilities by severity, dependency usage, and available fixes.
-- [x] Resolve actionable high-severity vulnerabilities without introducing unnecessary breaking upgrades.
-- [x] Verify production-only audits report zero vulnerabilities across all three projects.
-- [x] Document remaining moderate development-dependency findings and deferred breaking upgrades.
-- [x] Create reusable root command `npm run audit:all` to audit all three dependency trees.
-- [x] Include production-only audit results in the consolidated report.
-- [x] Define CI severity thresholds and failure behavior.
-- [x] Add the consolidated audit command to GitHub Actions.
-- [x] Configure weekly Dependabot updates for root npm, frontend npm, backend npm, and GitHub Actions.
-- [x] Confirm Dependabot recognizes all four dependency manifests and workflow configuration on the default branch.
-- [x] Verify the automated dependency audit workflow in GitHub Actions.
-- [x] Review initial Dependabot update jobs and their outcomes.
-- [ ] Inspect dependency and lockfile changes before accepting updates.
+- [ ] Inspect dependency and lockfile changes in Dependabot pull requests before accepting updates.
 - [ ] Run relevant unit, browser, E2E, and integration tests after accepted dependency updates.
+- [ ] Monitor remaining moderate-severity development-dependency vulnerabilities.
+- [ ] Revisit deferred upgrades when compatible fixes become available.
 
-**Initial Dependabot run — December 1, 2026**
+**Security requirement:** Never use `npm audit fix --force` to bypass breaking changes. Review dependency changes and test them before acceptance.
 
-- Dependabot opened 17 update pull requests (#31–#47).
-- Frontend and backend update checks reached GitHub's default five-open-PR limit; no dependency-resolution failure was reported.
-- Root npm and GitHub Actions update checks completed successfully.
-
-**CI security policy**
-
-- High- or critical-severity vulnerabilities in any dependency tree fail the audit.
-- Moderate- and low-severity findings are reported but do not fail CI.
-- Production dependencies must remain free of high- and critical-severity vulnerabilities.
-- Dependency updates must be reviewed and tested before acceptance.
-
-**Security requirement:** Continue monitoring accepted development-dependency vulnerabilities and revisit deferred upgrades when compatible fixes become available. Never use `npm audit fix --force` to bypass breaking changes.
-
-### 4.26 Authentication and Authorization
+### 4.7 Authentication and Authorization
 
 **Priority:** Critical — required before supporting multiple real users.
 
@@ -1216,24 +725,7 @@ Implement authentication and server-side authorization so users can access and m
 
 **Security requirement:** Never treat a client-supplied `user_id` as proof of identity or resource ownership. Derive the authenticated user's identity from the verified session or token.
 
-### Suggested Security Hardening Implementation Order
-
-1. [ ] Complete an initial npm dependency vulnerability assessment.
-2. [ ] Implement strict API input validation.
-3. [ ] Implement secure API error handling.
-4. [ ] Implement authentication and authorization before supporting multiple real users.
-5. [ ] Implement API rate limiting and abuse protection.
-6. [ ] Integrate automated dependency auditing into CI and establish ongoing Dependabot review.
-
-**Completion standard for each task**
-
-- [ ] Implementation complete.
-- [ ] Automated regression tests added.
-- [ ] Existing relevant test suites pass.
-- [ ] CI integration verified, where applicable.
-- [ ] Security limitations and technical decisions documented.
-
-### 4.27 Advanced Production Booking Smoke Tests
+### 4.8 Advanced Production Booking Smoke Tests
 
 **Priority:** Low
 **Status:** Deferred
@@ -1450,8 +942,6 @@ This section records completed work for historical reference. New work should be
 - [x] Verify indicators do not disrupt surrounding layouts.
 - [x] Verify theme compatibility.
 
----
-
 ### 5.14 Responsive Events Page Grid
 
 **Status:** Implemented and tested; remaining wide-desktop visual verification outstanding.
@@ -1562,6 +1052,8 @@ The calendar status correction remains outstanding until the duplicate condition
 
 **Scope:** Events page search disclosure presentation, responsive styling, and focused frontend regression tests. No changes to search semantics, calendar filtering logic, backend APIs, database schema, or booking lifecycle.
 
+- [x] Keep keyword and AI search disclosures independent of the date/time filter disclosure; collapsing either search disclosure preserves its query and does not alter calendar filter state.
+
 ### 5.18 Interactive Card Image Lightboxes
 
 **Status:** Implemented and manually verified; ready to commit.
@@ -1644,8 +1136,6 @@ The calendar status correction remains outstanding until the duplicate condition
 - [x] Validate Jest configuration and setup-script syntax using `node --check`.
 - [x] Pass `git diff --check`.
 
----
-
 ### 5.21a Persist Booking Cancellation Timestamps
 
 **Status:** Completed
@@ -1681,8 +1171,6 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - Keep underlying timestamp values independent of their displayed 12-hour or 24-hour format.
 - Apply consistent formatting to both booking and cancellation timestamps.
 
----
-
 ### 5.22 Repository Hooks and Automated Coverage Reporting
 
 **Status:** Completed — November 30, 2026
@@ -1712,7 +1200,6 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - Automated coverage archiving and publication are verified.
 - GitHub Releases contain downloadable backend and frontend HTML coverage reports.
 - README links direct visitors to the Render Live Demo and GitHub Releases Coverage Report.
-
 
 ### 5.23 Legacy Database Reset Workflow Consistency
 
@@ -1752,6 +1239,546 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - [x] Verify production read requests (`GET /events`, `/venues`, and `/bookings`) return expected successful responses.
 - [x] Verify production booking creation and cancellation requests return expected responses.
 - [x] Confirm no unexpected application API failures or browser console/CORS errors during verification.
+
+### 5.25 Demo Readiness and Final Verification
+
+**Priority:** High
+
+**Status:** Complete — all 58 Section 2.1 acceptance criteria have been verified.
+The booking-history lifecycle is complete across all five My Bookings views, including cancellation,
+rebooking, and persistence after refresh.
+
+The full Events → booking → My Bookings → cancellation journey has been manually demonstrated,
+including persisted booking state and event attendance updates.
+
+Responsive layouts, narrow-screen card usability, sticky controls, desktop filter layout,
+and light/dark themes have been verified across Events, Venues, and My Bookings.
+
+Functional regression coverage includes Events and Venues filtering, synchronized 12-hour/24-hour
+display preferences, My Bookings filters and cancellation, and loading, empty, error, retry, and
+no-results states.
+
+The reusable Active Filter Summary is implemented and verified across Events and Venues, including individual filter removal, Clear all, independent search-draft clearing, and loading-state transitions.
+
+#### Public Demo and Coverage Report Presentation
+
+Status: Complete.
+
+Make the live booking application and its coverage reports independently discoverable to repository visitors and reviewers.
+
+- [x] Keep the Render-hosted booking application as the primary **Live Demo** destination.
+- [x] Keep the GitHub Releases-hosted backend and frontend coverage reports as a separate **Coverage Report** destination.
+- [x] Investigate how to expose the live demo as a distinct GitHub deployment entry without disrupting GitHub Pages deployments.
+- [x] Preserve the conventional `github-pages` environment and existing Pages deployment configuration unless a safe alternative is verified.
+- [x] Ensure the Render demo and GitHub Releases coverage reports have distinct, descriptive public URLs.
+- [x] Add clearly labeled **Live Demo** and **Coverage Report** links to the repository README.
+- [x] Verify successful CI runs automatically publish updated coverage reports.
+- [x] Verify coverage report publishing does not affect the live booking application.
+
+#### AI Search Observability
+
+The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
+
+Playwright specs are centralized under `0. tests/frontend/e2e/`, and the health controller test is included in the centralized backend test structure. Vitest excludes Playwright specs from unit-test discovery. The full CI/CD pipeline passed after these test-structure changes, including the deployment workflow.
+The demo-readiness milestone is complete; remaining work proceeds under Deployment and Production Readiness.
+
+Close the remaining gaps between the implemented features and a dependable portfolio demonstration. Focus on the existing booking lifecycle and the Events, Venues, and My Bookings experience.
+
+#### Booking History Lifecycle Verification
+
+- [x] Manually verify the All booking-history view.
+- [x] Manually verify the Upcoming booking-history view.
+- [x] Manually verify the Happening Now booking-history view.
+- [x] Manually verify the Past booking-history view.
+- [x] Manually verify the Cancelled booking-history view.
+- [x] Verify cancellation updates the relevant booking-history view.
+- [x] Verify a cancelled booking remains represented in history.
+- [x] Verify the user can book the same event again after cancellation.
+- [x] Refresh the application and verify the resulting booking state persists.
+
+#### Cross-Page Demonstration
+
+- [x] Browse Events and inspect an event's details.
+- [x] Create a booking through the Events page.
+- [x] Verify the booking appears in My Bookings.
+- [x] Cancel the booking through the existing booking workflow.
+- [x] Verify the resulting cancelled state in My Bookings.
+- [x] Refresh the relevant pages and verify the persisted state.
+- [x] Confirm event attendance reflects the active booking state.
+
+#### Responsive and Visual Regression
+
+- [x] Verify the Events, Venues, and My Bookings layouts at representative phone, tablet, laptop, and desktop widths.
+- [x] Verify the Events desktop search row and filter sidebar remain sticky, with the sidebar positioned beneath the search row and an opaque background preventing event cards from showing through its gaps.
+- [x] Verify the Events sidebar's sticky offset updates when AI Search expands and collapses.
+- [x] Verify the Events search row and sidebar stack and scroll normally at mobile/tablet widths.
+- [x] Verify sticky controls across pages do not obscure page content or prevent access to results.
+- [x] Check for text overflow, cramped layouts, and unnecessary horizontal scrolling.
+- [x] Verify card images, metadata, and actions remain usable at narrower widths.
+- [x] Check visual consistency across light and dark themes.
+- [x] Verify the Venues Location search-clear control remains visible in red in both light and dark themes.
+- [x] Investigate the Events search placeholder clipping at 320px.
+- [x] Review the horizontal distribution and compactness of Events filters on desktop.
+- [x] Investigate the capitalization of the Venue page's LOCATION label.
+- [x] Review date, time, status, and metadata consistency across card types.
+
+#### Functional Regression
+
+- [x] Manually verify Events keyword search, calendar filtering, venue filtering, and independent search clearing, including preservation of the last submitted keyword when calendar filters are applied or cleared.
+- [x] Add automated regression coverage for preserving the submitted Events keyword when calendar filters are applied or cleared; focused keyword-search and calendar-filtering suites pass (14/14 tests).
+- [x] Implement and regression-test the shared 12-hour/24-hour display preference across Events and My Bookings, including venue-to-Events client-side navigation, preserving 24-hour underlying values and the existing 24-hour Booked at display.
+- [x] Manually verify Venues keyword search, all four venue-type filters, location filtering (including no-results), and independent clearing of the venue-type and location filters.
+
+#### Shared Active Filter Summary and Filter Clearing
+
+- [x] Implement a reusable Active Filter Summary component shared by Events and Venues.
+- [x] Display active-filter chips, result counts, and a context-appropriate hint.
+- [x] Allow individual active-filter chips to be removed.
+- [x] Implement Clear all behavior for the active filters.
+- [x] Keep Events calendar draft selections separate from successfully applied filters.
+- [x] Preserve unrelated URL parameters and the URL hash when removing the Events venue filter.
+- [x] Make Venues location filtering submit-based, keeping draft input separate from the applied location.
+- [x] Remove the native location-input clear control while retaining removable-filter chip indicators.
+- [x] Ensure keyword and AI Clear query controls clear only their respective draft inputs without changing applied filters or results.
+- [x] Keep the Events loading indicator visible until unfiltered events finish reloading after Clear all.
+- [x] Add regression coverage for individual filter removal, final-filter removal, URL preservation, Clear all, independent search clearing, and loading-state transitions.
+- [x] Manually verify all 11 Active Filter Summary acceptance checks, including responsive layouts and light/dark themes.
+- [x] Pass the complete test pipeline against the latest changes: 465 backend, 309 frontend, 17 E2E, 62 integration, and 49 database-safety checks (902 total).
+- [x] Pass backend and frontend production builds against the latest changes.
+- [x] Pass `git diff --check`.
+
+- [x] Verify My Bookings filters and cancellation behavior.
+- [x] Verify loading, empty, error, retry, and no-results states where applicable.
+- [x] Verify card image viewer interactions, including keyboard and mobile behavior.
+- [x] Verify booking creation, cancellation, error handling, and duplicate-request prevention through existing automated tests, including cancellation state updates across active booking filters without refetching.
+- [x] Verify persistent booking cancellation through backend E2E coverage.
+
+#### Verification Constraints
+
+- Prefer existing automated coverage over duplicating tests for already-covered behavior.
+- The existing backend E2E suite verifies booking creation, history retrieval, cancellation, and the persisted cancelled status.
+- Existing frontend tests cover booking interactions and page-level behavior.
+- Use manual browser verification for the complete cross-page demonstration rather than introducing a browser automation framework solely to connect existing test layers.
+- Add regression tests when verification reveals a concrete uncovered behavior or defect.
+- Preserve the local `booking_system_showcase` database. Do not reset or reseed it during verification.
+
+#### Definition of Done
+
+- [x] All five My Bookings views have been manually verified.
+- [x] Cancellation and rebooking have been verified, including persistence after refresh.
+- [x] The complete Events → booking → My Bookings → cancellation journey works.
+- [x] Representative responsive layouts and light/dark themes have been checked.
+- [x] Any actual defects discovered during verification have been resolved and retested.
+
+### 5.26 Deployment Planning
+
+- [x] Evaluate hosting options for the React frontend, NestJS backend, and PostgreSQL database.
+- [x] Select hosting based on cost, reliability, and operational simplicity.
+- [x] Configure and verify the production frontend API URL and backend CORS allowlist.
+- [x] Document the production architecture, environment variables, and deployment configuration in the README.
+
+### 5.27 Backend and Database Deployment
+
+- [x] Deploy the NestJS backend.
+- [x] Provision and configure PostgreSQL.
+- [x] Configure secure database connections and connection pooling.
+- [x] Apply the current database schema and indexes without destroying existing data.
+- [x] Initialize intentional showcase data.
+- [x] Confirm structured logging and request IDs work in production.
+
+### 5.28 Frontend Deployment
+
+- [x] Build and deploy the React frontend to Render.
+- [x] Configure the production backend URL.
+- [x] Host the production booking application on Render rather than GitHub Pages.
+- [x] Publish backend and frontend coverage reports through GitHub Releases.
+- [x] Verify the Render-hosted booking application is publicly accessible.
+- [x] Verify the deployed backend permits the Render frontend origin through CORS.
+- [x] Verify production GET and OPTIONS requests return the expected CORS headers.
+- [x] Verify client-side routing and direct page refreshes.
+- [x] Verify HTTPS.
+- [x] Ensure secrets and privileged configuration are never exposed to the frontend.
+
+### 5.29 Continuous Integration and Deployment
+
+- [x] Configure GitHub Actions to run CI on pushes and pull requests.
+- [x] Configure the Render frontend service to deploy after CI checks pass.
+- [x] Configure the Render backend service to deploy after CI checks pass.
+- [x] Confirm both Render services track the intended production branch.
+- [x] Verify a successful CI run triggers automatic frontend and backend deployments (`35acccd`).
+- [x] Verify a failed CI run prevents automatic deployment (`b81b1a8`).
+- [x] Confirm both deployed services run the expected commit (`35acccd`).
+- [x] Verify the recovery commit passes CI and automatically deploys to both Render services (`c55cf69`).
+- [x] Verify the coverage-history workflow archives and publishes coverage reports successfully.
+- [x] Verify the CORS fix deploys successfully through the existing Render deployment pipeline (`8f5bb08`).
+
+### 5.30 Final Portfolio Presentation
+
+**Priority:** Medium
+
+**Status:** In Progress
+
+Make the project easy to understand and evaluate. Present the implemented functionality accurately and direct reviewers to the deployed application.
+
+#### Screenshots
+
+- [x] Capture polished desktop screenshots of the Events page.
+- [x] Capture polished desktop screenshots of the Venues page.
+- [x] Capture polished desktop screenshots of Booking History.
+- [x] Capture representative mobile screenshots.
+- [x] Use the deployed application for final screenshots once deployment is complete.
+- [x] Ensure screenshots show representative showcase data and meaningful application states.
+
+#### README Presentation
+
+- [x] Verify the README accurately describes implemented functionality.
+- [x] Ensure architecture and technology descriptions do not imply unimplemented features.
+- [x] Include the deployed application URL.
+- [x] Include clear setup and deployment instructions.
+- [x] Present screenshots of the strongest implemented features.
+- [x] Verify all README screenshot links resolve correctly on GitHub.
+- [x] Ensure the README and roadmap agree on project status.
+
+#### Definition of Done
+
+- [x] The README links to the working public application.
+- [x] Screenshots communicate the main user workflows and responsive presentation.
+- [x] Architecture, technology, and feature descriptions accurately reflect the implementation.
+
+### 5.31 Showcase Data and Booking Workflow
+
+**Status:** Complete
+
+Prepare and preserve a representative dataset for the portfolio demonstration while keeping development fixtures and edge cases separate.
+
+#### Showcase Database
+
+- [x] Inspect duplicate Bahen Centre records and their associated events and bookings.
+- [x] Identify canonical Bahen Centre venue ID `6`.
+- [x] Preserve existing development fixtures, including venue IDs `1` and `3`, in `seed data/seed.sql`.
+- [x] Keep duplicate development records available for testing rather than deleting useful fixtures.
+- [x] Create a focused showcase seed separate from the general development seed.
+- [x] Inspect foreign-key relationships and seed ordering.
+- [x] Create an isolated, create-only showcase database initialization script.
+- [x] Verify the showcase database contains:
+  - [x] 4 venues.
+  - [x] 8 events.
+  - [x] 1 demo user.
+  - [x] 4 confirmed bookings.
+  - [x] 0 active booking holds.
+- [x] Verify development-only records such as Moss Park Espresso and Meet and Greet are absent from the showcase database.
+- [x] Verify repeated showcase seeding is idempotent.
+- [x] Confirm Alice and Bob's development bookings remain intact in `booking_system`.
+- [x] Run the database safety test suite successfully (49 tests).
+
+#### Data Verification
+
+- [x] Verify migration and update behavior against the showcase database.
+- [x] Verify the Venues page displays the intended showcase data.
+- [x] Verify the Booking History page displays the intended demo bookings.
+- [x] Confirm development seed fixtures still cover useful edge cases.
+- [x] Review data consistency across Events, Venues, and Booking History.
+- [x] Ensure the dataset supports a realistic end-to-end booking demonstration.
+
+#### End-to-End Demonstration
+
+- [x] Demonstrate browsing events and venues.
+- [x] Demonstrate searching and filtering events.
+- [x] Demonstrate creating and confirming a booking.
+- [x] Demonstrate cancellation and the resulting booking status.
+- [x] Verify booking history reflects the expected changes.
+- [x] Review and resolve issues discovered during the demonstration.
+
+**Manual demonstration verified (November 24, 2026):**
+
+- Searched for Creative Writing Workshop: Finding Your Voice.
+- Confirmed all eight showcase events returned after clearing the search.
+- Verified both Toronto Reference Library events through venue filtering.
+- Created a booking and confirmed attendance increased from 0/24 to 1/24.
+- Verified the booking appeared in My Bookings.
+- Cancelled the booking and confirmed it disappeared from My Bookings.
+- Refreshed both pages and confirmed attendance returned to 0/24 and the cancellation persisted.
+
+#### Data Safety Constraints
+
+- Preserve useful development records and edge-case fixtures.
+- Do not change venue IDs or relationships without checking dependent records.
+- Keep development fixtures and portfolio showcase data separate.
+- Do not use destructive database initialization or reset behavior for showcase setup.
+
+### 5.32 Security Regression Coverage
+
+**Status:** Complete — locally and CI verified
+Add automated regression checks to prevent accidental exposure of private backend configuration and unintended API response fields.
+
+**API Response Shape Protection**
+
+- [x] Add exact response-key assertions for public event endpoints.
+- [x] Add exact response-key assertions for public venue endpoints.
+- [x] Add exact response-key assertions for booking creation and booking history.
+- [x] Verify response shapes at the HTTP serialization boundary through E2E tests.
+
+**Frontend Production Bundle Security**
+
+- [x] Add an automated scanner for private environment variable names.
+- [x] Check the production bundle against populated private environment values without printing secrets.
+- [x] Detect common credential patterns, including PostgreSQL connection URLs, Google API keys, AWS access keys, and PEM private keys.
+- [x] Integrate the scanner into CI immediately after the frontend production build.
+- [x] Reuse the verified production build in subsequent CI steps rather than rebuilding it.
+
+**Verification**
+
+- [x] Verify the frontend security scanner locally.
+- [x] Verify the updated API response-shape E2E tests locally.
+- [x] Commit the security regression suite.
+- [x] Push changes and verify the updated GitHub Actions workflow passes.
+- [x] Verify CI artifact generation and uploads remain functional.
+
+### 5.33 Strict API Input Validation
+
+**Priority:** High
+
+**Status:** Complete — global validation, strict route ID validation, booking DTO validation, and HTTP regression coverage implemented and verified.
+
+Establish strict server-side validation for untrusted API inputs so malformed, unexpected, or out-of-range values are rejected before reaching application business logic or database operations.
+
+**Implementation**
+
+- [x] Audit API controllers and their request body, query parameter, and route parameter handling.
+- [x] Introduce a booking request DTO using `class-validator` and `class-transformer`; retain existing domain validation for search request bodies and filters.
+- [x] Configure a global `ValidationPipe` with `whitelist`, `forbidNonWhitelisted`, and `transform` enabled.
+- [x] Validate all numeric route IDs used by event, booking, hold, venue, and booking-history endpoints as positive safe integers.
+- [x] Validate search query parameter types and reject repeated parameters; retain existing search keyword and filter validation.
+- [x] Enforce applicable request constraints, including positive integer user IDs, required fields, unexpected-property rejection, and existing search input constraints.
+- [x] Ensure validation occurs before service operations and database access.
+- [x] Add HTTP regression tests for missing fields, invalid types, unexpected properties, malformed identifiers, and repeated query parameters.
+
+**Verification**
+
+- Backend test suite: 41 suites and 524 tests passed.
+- Backend build: passed.
+- Statement coverage: 92.51%.
+- Focused HTTP validation suite: 23 tests passed.
+
+**Security requirement:** Client-side validation is for usability only. The backend must independently validate untrusted inputs.
+
+### 5.34 Secure API Error Handling
+
+**Priority:** High
+
+**Status:** Complete — global 5xx response sanitization and regression coverage implemented and verified.
+
+Ensure unexpected server errors expose only a generic response to API clients while retaining original exception diagnostics for server-side debugging.
+
+**Implementation**
+
+- [x] Review the existing global exception filter and relevant service-layer exception patterns.
+- [x] Sanitize all HTTP 5xx responses with a generic client-facing message while preserving the original HTTP status code.
+- [x] Preserve expected 4xx responses and their existing client-facing messages.
+- [x] Keep original exception details and stack traces in server-side error logs.
+- [x] Add unit regression tests for HTTP exceptions, unexpected Error instances, and non-Error thrown values.
+- [x] Add HTTP-level regression tests confirming sensitive 500/503 details are not exposed and expected 404 responses remain unchanged.
+- [x] Run the complete backend test suite and production build.
+
+**Security requirement:** Original 5xx exception details remain server-side and are not included in public API responses.
+
+**Verification — December 1, 2026**
+
+- Global exception filter unit tests: 7/7 passed.
+- Global exception filter HTTP tests: 4/4 passed.
+- Full backend suite: 42 suites and 528 tests passed.
+- Backend production build: passed.
+- Global exception filter coverage: 100% statements, branches, functions, and lines.
+- `git diff --check`: passed.
+
+**Scope note:** This completion covers global 5xx response sanitization. An exhaustive audit of all controller, database, Gemini, logging-redaction, and health-endpoint behavior was not part of this implementation.
+
+### 5.35 API Rate Limiting and Abuse Protection
+
+**Priority:** Medium
+
+**Status:** Implemented and verified — endpoint-specific limits, retry headers, backend build, lint, full backend test suite, and Render proxy-hop verification pass.
+
+Protect the backend against excessive request volume and abuse of sensitive or resource-intensive operations.
+
+**Implementation**
+
+- [x] Integrate NestJS rate limiting using `@nestjs/throttler`.
+- [x] Establish a global limit of 100 requests per minute.
+- [x] Configure a stricter limit of 5 requests per minute for natural-language event search.
+- [x] Apply a limit of 10 requests per minute to booking creation, hold confirmation, cancellation, and hold deletion.
+- [x] Return HTTP `429 Too Many Requests` when a configured limit is exceeded.
+- [x] Verify retry information provided by the throttler and document its behavior.
+- [x] Verify the three-hop trusted proxy configuration against the actual Render deployment topology, including forged X-Forwarded-For headers.
+- [x] Add HTTP regression tests for requests within and beyond an endpoint-specific limit.
+- [x] Add application-level regression coverage for the production `AppModule` wiring and actual 5/minute and 10/minute endpoint settings.
+- [x] Centralize rate-limit values in `4. backend/src/config/rate-limits.ts`.
+
+**Verification**
+
+- [x] Backend production build passed.
+- [x] Full backend suite passed: 44 suites and 535 tests.
+- [x] Focused HTTP rate-limit tests passed: 2 suites and 7 tests.
+- [x] Backend lint passed.
+- [x] `git diff --check` passed.
+
+**Header behavior:** Allowed requests receive `X-RateLimit-Limit`, `X-RateLimit-Remaining`, and `X-RateLimit-Reset`. Rejected requests receive `Retry-After`. Reset and retry values are expressed in seconds.
+
+**Technical consideration:** Rate limits currently use in-memory storage and are suitable for a single backend instance. Evaluate shared storage, such as Redis, if the application moves to multiple backend instances. The configured `trust proxy` value assumes one trusted proxy hop and must be confirmed against Render's actual deployment topology.
+
+**Security requirement:** Rate limiting must complement existing idempotency, transaction, and concurrency protections rather than replace them.
+
+**Render proxy verification — December 1, 2026**
+
+- Confirmed the deployed three-hop proxy configuration reports the actual client IP.
+- Tested normal and forged `X-Forwarded-For` headers; the forged address did not alter `req.ip`.
+- Confirmed the final deployment was Live on the consolidated commit and the temporary diagnostic endpoint returned HTTP 404 after cleanup.
+
+### 5.36 Booking Attendance Updates and Success-State Correctness
+
+**Status:** Completed
+
+- [x] Update the affected event's displayed attendance count immediately after successful booking creation, without requiring a page refresh.
+- [x] Keep the booking-success state and displayed attendance count synchronized.
+- [x] Preserve correct attendance counts after navigation and page refresh.
+- [x] Add regression coverage verifying the attendance count updates immediately after successful booking.
+- [x] Ensure failed bookings never display a successful attendance update.
+- [x] Verify cancellation decrements attendance and restores booking availability.
+
+**Implementation and verification notes:**
+- Updated `EventsPage` to increment the matching event's attendance count immediately after successful booking creation.
+- Added regression tests covering initial attendance (`0 / 10`), successful booking (`1 / 10`), and failed booking (attendance remains `0 / 10`).
+- Manually verified attendance remains correct after navigation and page refresh.
+- Passed all 273 frontend tests across 36 test files at the time of verification.
+- Passed TypeScript compilation and the Vite production build.
+
+**Scope:** Booking lifecycle semantics, database schema, and API contract were not changed.
+
+### 5.37 Automated Dependency Security Auditing
+
+**Priority:** Medium
+
+**Status:** Completed
+
+**Initial dependency audit — December 1, 2026**
+
+| Dependency tree | Full audit | Production-only audit |
+|---|---:|---:|
+| Root | 0 | 0 |
+| Frontend | 0 | 0 |
+| Backend | 19 moderate | 0 |
+| **Total** | **19 moderate** | **0** |
+
+- Resolved the actionable high-severity `ws` vulnerability without forcing breaking upgrades.
+- Remaining findings involve moderate-severity development dependencies, including `glob` and `minimatch`, through Nest CLI and Jest tooling.
+- Complete remediation may require a breaking Nest CLI major-version upgrade. This remains deferred pending compatibility review.
+- No high- or critical-severity vulnerabilities remain in the full dependency audits.
+- All three production-only audits report zero vulnerabilities.
+
+**Implementation**
+
+- [x] Audit dependencies and lockfiles across the root, frontend, and backend npm projects.
+- [x] Run `npm audit` and review vulnerabilities by severity, dependency usage, and available fixes.
+- [x] Resolve actionable high-severity vulnerabilities without introducing unnecessary breaking upgrades.
+- [x] Verify production-only audits report zero vulnerabilities across all three projects.
+- [x] Document remaining moderate development-dependency findings and deferred breaking upgrades.
+- [x] Create reusable root command `npm run audit:all` to audit all three dependency trees.
+- [x] Include production-only audit results in the consolidated report.
+- [x] Define CI severity thresholds and failure behavior.
+- [x] Add the consolidated audit command to GitHub Actions.
+- [x] Configure weekly Dependabot updates for root npm, frontend npm, backend npm, and GitHub Actions.
+- [x] Confirm Dependabot recognizes all four dependency manifests and workflow configuration on the default branch.
+- [x] Verify the automated dependency audit workflow in GitHub Actions.
+- [x] Review initial Dependabot update jobs and their outcomes.
+
+**Initial Dependabot run — December 1, 2026**
+
+- Dependabot opened 17 update pull requests (#31–#47).
+- Frontend and backend update checks reached GitHub's default five-open-PR limit; no dependency-resolution failure was reported.
+- Root npm and GitHub Actions update checks completed successfully.
+
+**CI security policy**
+
+- High- or critical-severity vulnerabilities in any dependency tree fail the audit.
+- Moderate- and low-severity findings are reported but do not fail CI.
+- Production dependencies must remain free of high- and critical-severity vulnerabilities.
+- Dependency updates must be reviewed and tested before acceptance.
+
+**Security requirement:** Continue monitoring accepted development-dependency vulnerabilities and revisit deferred upgrades when compatible fixes become available. Never use `npm audit fix --force` to bypass breaking changes.
+
+### 5.38 Deployment and Production Readiness
+
+**Priority:** High
+
+**Status:** Completed
+
+Deploy the application so recruiters and other viewers can access a working demonstration without running the project locally.
+
+#### Production Verification
+
+##### Initial Production Smoke Test — November 28, 2026
+
+- [x] Verify the production frontend loads successfully.
+- [x] Verify the backend health endpoint responds successfully.
+- [x] Verify the backend events endpoint returns event data.
+- [x] Verify the frontend successfully retrieves and displays events.
+
+**Additional Events page and browser verification:**
+
+- [x] Verify the production Events page displays event cards.
+- [x] Verify production keyword search finds `Coffee, Careers & Connections`.
+- [x] Verify production `GET /events` returns HTTP 200 with the expected CORS origin.
+- [x] Verify production `OPTIONS /events` returns HTTP 204 with the expected Render frontend CORS origin.
+- [x] Verify the browser reports no CORS errors or uncaught exceptions.
+
+- [x] Verify the production Venues and Booking History pages.
+- [x] Verify production keyword search finds `Coffee, Careers & Connections` (see checks above).
+- [x] Verify Gemini-powered natural-language search in production.
+- [x] Verify booking creation, cancellation, and history.
+- [x] Verify deployed backend validation behavior.
+- [x] Confirm automated PostgreSQL integration tests cover concurrency-sensitive booking behavior.
+- [x] Verify loading, empty, and error states.
+- [x] Verify behavior when the Gemini API key is missing or the provider is unavailable.
+- [x] Verify showcase data and bookings persist across backend restarts and redeployments.
+- [x] Verify responsive layouts and light/dark themes.
+- [x] Verify the browser console has no errors or uncaught exceptions.
+- [x] Inspect backend logs for production errors.
+- [x] Confirm the application works without local development dependencies.
+- [x] Record the public application URL and deployment instructions in the README.
+
+##### Gemini Relative-Date Search — December 1, 2026
+
+**Deployment verified:** Render deployment `d55fe6b`.
+
+- [x] Verify the original query, "Find technology meetups this week", no longer returns HTTP 502.
+- [x] Verify the natural-language search endpoint returns HTTP 201 for the original reproducing query.
+- [x] Verify "Find technology meetups next week" returns Toronto AI Builders Meetup on December 10, 2026.
+- [x] Verify "Find events this weekend" returns Coffee, Careers & Connections on December 5, 2026.
+- [x] Confirm the returned event dates are consistent with the relative-date queries.
+- [x] Verify backend startup succeeds and the health endpoint returns HTTP 200.
+
+The original `THIS_WEEK` validation regression is resolved in production. Three representative
+relative-date searches were successfully exercised against the deployed Gemini-powered search
+workflow. The backend started successfully and its health endpoint responded as expected.
+The production verification checklist above records the additional application, provider-failure,
+loading/error-state, persistence, and deployment checks completed for this milestone.
+
+#### Deployment Constraints
+
+- [x] Never commit secrets or production credentials.
+- [x] Never expose database credentials or privileged backend configuration to the frontend.
+> **Design note:** See [ADR-001](decisions/ADR-001-security-scanner-test-fixtures.md) for the rationale behind splitting credential-like test fixtures and the planned improvement to make the source scanner fixture-aware.
+- [x] Do not use destructive database initialization or reset scripts in production.
+- [x] Preserve existing database safety protections.
+- [x] Keep deployment reproducible and document the required configuration.
+- [x] Avoid introducing infrastructure solely to add résumé keywords.
+
+#### Definition of Done
+
+- [x] The frontend and backend are publicly accessible.
+- [x] The deployed application uses the intended production database and showcase data.
+- [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
+- [x] Production configuration and deployment instructions are documented.
 
 ## 6. Technical Decisions and Constraints
 
@@ -1798,8 +1825,6 @@ This section records project-wide implementation decisions that should guide fut
 - The legacy implementation is not imported or rendered by the application. Do not use it for new features or routine changes.
 - The legacy notes file (`TimePicker.legacy-notes.md`) documents illustrative historical behaviours; these are not recovered original tests or active regression coverage. Active functionality and regression coverage belong to `CompactTimePicker`.
 - Keep future calendar and time-picker changes focused on the active components unless there is a deliberate decision to revisit or remove the legacy implementation.
-
----
 
 ### 6.5 Responsive Search and Calendar Layout
 
@@ -1901,4 +1926,4 @@ Notes:
 
 ---
 
-**Last Updated:** December 1, 2026
+**Last Updated:** December 8, 2026
