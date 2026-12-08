@@ -15,7 +15,7 @@ Focus on completing the user-facing experience and preparing a convincing, relia
 1. [x] Complete meaningful EventCard, VenueCard, and BookingCard content and presentation.
 2. [x] Verify showcase data and demonstrate the end-to-end booking workflow.
 3. [x] Deploy the application and verify production readiness.
-4. [ ] Complete application-wide visual and functional QA across supported devices, themes, and page states.
+4. [ ] Complete application-wide visual and [functional QA](VISUAL_FUNCTIONAL_QA.md) across supported devices, themes, and page states.
 5. [x] Finalize portfolio screenshots and README presentation.
 
 ---
