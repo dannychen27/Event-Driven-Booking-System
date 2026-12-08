@@ -289,11 +289,11 @@ Make the project easy to understand and evaluate. Present the implemented functi
 
 #### Screenshots
 
-- [ ] Capture polished desktop screenshots of the Events page.
-- [ ] Capture polished desktop screenshots of the Venues page.
-- [ ] Capture polished desktop screenshots of Booking History.
-- [ ] Capture representative mobile screenshots.
-- [ ] Use the deployed application for final screenshots once deployment is complete.
+- [x] Capture polished desktop screenshots of the Events page.
+- [x] Capture polished desktop screenshots of the Venues page.
+- [x] Capture polished desktop screenshots of Booking History.
+- [x] Capture representative mobile screenshots.
+- [x] Use the deployed application for final screenshots once deployment is complete.
 - [ ] Ensure screenshots show representative showcase data and meaningful application states.
 
 #### README Presentation
@@ -308,7 +308,7 @@ Make the project easy to understand and evaluate. Present the implemented functi
 #### Definition of Done
 
 - [ ] The README links to the working public application.
-- [ ] Screenshots communicate the main user workflows and responsive presentation.
+- [x] Screenshots communicate the main user workflows and responsive presentation.
 - [ ] Architecture, technology, and feature descriptions accurately reflect the implementation.
 
 ### 2.4 Deferred UI and Discovery Enhancements
