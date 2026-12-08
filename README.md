@@ -349,7 +349,7 @@ flowchart TD
 
 #### Temporary Booking Holds
 
-- A user can create a temporary hold on an event.
+- The backend implements temporary booking holds, but hold acquisition is not currently exposed through a REST endpoint or the frontend.
 - Holds expire automatically after 10 minutes if they are not confirmed.
 - Active holds count toward event capacity and participate in availability checks.
 - Partial unique indexes prevent a user from holding the same event more than once.
@@ -361,7 +361,7 @@ flowchart TD
 - A successful confirmation creates a booking and updates the hold within the same transaction.
 - An expired hold is marked expired before the request returns a conflict response.
 - Hold cancellation similarly validates ownership and updates the hold status transactionally.
-- Booking cancellation removes the booking within a transaction after ownership validation and the necessary row locking.
+- Booking cancellation updates the booking status within a transaction after ownership validation and the necessary row locking.
 
 #### Idempotency and Transaction Safety
 
