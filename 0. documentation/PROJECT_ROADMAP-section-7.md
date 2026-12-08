@@ -1,0 +1,85 @@
+## 7. Historical Audits
+
+### 7.1 AI Search Implementation Audit
+
+**Audit date:** November 8, 2026
+
+**Scope:** Review the existing Gemini-powered natural-language event search implementation, its validation pipeline, provider error handling, and associated tests.
+
+#### Implementation Reviewed
+
+- `4. backend/src/search/natural-language-search.service.ts`
+- `4. backend/src/events/search/gemini-event-search-interpreter.ts`
+- `4. backend/src/events/search/gemini-event-ranker.ts`
+- `4. backend/src/events/search/ParseNaturalLanguageSearchInterpreterHelpers.ts`
+- `4. backend/src/search/natural-language-search.ts`
+- `4. backend/src/ai/gemini/gemini-client-config.ts`
+- `4. backend/src/events/events.controller.ts`
+- `4. backend/src/events/events.module.ts`
+
+#### Tests Reviewed
+
+- `0. tests/backend/ai/geminiSearchInterpreter.test.ts`
+- `0. tests/backend/ai/geminiSearchInterpreterErrors.test.ts`
+- `0. tests/backend/ai/geminiEventRanker.test.ts`
+- `0. tests/backend/search/naturalLanguageSearchFailures.test.ts`
+- `0. tests/backend/search/validateNaturalLanguageSearchPlan.test.ts`
+- `0. tests/backend/events/search/searchEventsController.test.ts`
+
+#### Existing Implementation Findings
+
+- [x] The search pipeline supplies Toronto-local date context using `America/Toronto`.
+- [x] Gemini receives a structured JSON response schema.
+- [x] Model output is parsed and validated before being used as a search plan.
+- [x] Unsupported properties are rejected during validation.
+- [x] Optional intent, length, and date-range fields are validated.
+- [x] Gemini requests use a 20-second timeout and up to 2 retries.
+- [x] Abort, HTTP 503, and HTTP 504 failures are normalized into controlled service-unavailable errors.
+- [x] Candidate event data is treated as untrusted input in the ranking prompt.
+- [x] Database access remains controlled by backend code rather than arbitrary model-generated SQL.
+
+#### Outstanding Findings
+
+- Relative-date accuracy had not been established through sufficient real-provider testing.
+- Date boundaries, timezone behavior, and daylight-saving transitions required further verification.
+- Missing API-key behavior did not yet provide an actionable client-facing response.
+- Only selected provider failures were normalized; other errors could propagate unchanged.
+- No rate limiting was identified for the natural-language search endpoint in the inspected implementation.
+- Global structured logging did not by itself establish sufficient AI-specific observability.
+- Dedicated prompt-injection tests had not been identified.
+- Structured output validation existed, but further security regression coverage was warranted.
+
+Follow-up work from this audit is tracked in Section 3:
+
+- AI Search Correctness and Provider Error Handling
+- AI Search Observability
+- AI Search Security Improvements
+- AI Search Rate Limiting
+
+### Follow-up Verification (December 3, 2026)
+
+- [x] Completed the 50-case Gemini search regression benchmark.
+- [x] Completed an independent 35-query holdout evaluation; all 35 queries produced schema-valid output.
+- [x] Verified all 14 objectively scored holdout cases passed structural, temporal, and date-resolution checks.
+- [x] Refined relative-year interpretation and added focused prompt regression assertions.
+- [x] Verified natural-language event search rate limiting at five requests per minute.
+
+Further observability, prompt-injection testing, and expanded provider-error handling remain tracked as optional follow-up work in Section 3.
+
+### Local development data-loading verification (2026-11-29)
+
+- [x] Applied migration 005 (`cancelled_at` column) to the local `booking_system_showcase` database.
+- [x] Applied migration 006 (synthetic timestamps for historical cancelled bookings) to the local `booking_system_showcase` database.
+- [x] Verified the local Events API successfully.
+- [x] Verified the local Venues API successfully.
+- [x] Verified the local booking-history API returns HTTP 200 and booking records.
+- [x] Verified the Events page loads real event data and correctly displays existing booking statuses.
+- [x] Verified the Venues page loads all four showcase venues.
+- [x] Verified the My Bookings page loads booking history, statuses, and timestamps.
+- [x] Resolved the local data-loading issue caused by the showcase database missing migrations 005 and 006.
+
+Notes:
+- These migrations were applied to the local showcase database only. Production Neon was not modified.
+- Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
+- No application source-code changes were required to resolve this issue.
+- Migrations 005 and 006 were already committed in `e45db21` (`feature: Persist booking cancellation timestamps`).
