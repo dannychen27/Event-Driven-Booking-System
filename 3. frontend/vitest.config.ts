@@ -20,6 +20,7 @@ export default defineConfig({
     },
 
     test: {
+        reporters: ["tree"],
         environment: "jsdom",
         setupFiles: ["./0. tests/frontend/setup.ts"],
         include: [

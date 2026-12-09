@@ -9,8 +9,12 @@ describe("BookingHoldExpirationService", () => {
     let db: QueryExecutor;
     let logSpy: jest.SpyInstance;
     let errorSpy: jest.SpyInstance;
+    let originalNodeEnv: string | undefined;
 
     beforeEach(() => {
+        originalNodeEnv = process.env.NODE_ENV;
+        process.env.NODE_ENV = "test";
+
         db = {
             query: createMockQuery().mockResolvedValue({ rows: [] }),
         };
@@ -26,12 +30,20 @@ describe("BookingHoldExpirationService", () => {
 
     afterEach(() => {
         jest.restoreAllMocks();
+
+        if (originalNodeEnv === undefined) {
+            delete process.env.NODE_ENV;
+        } else {
+            process.env.NODE_ENV = originalNodeEnv;
+        }
     });
 
     it("should expire eligible holds using a bounded, concurrency-safe query", async () => {
         db.query.mockResolvedValueOnce({
             rows: [{ id: 1 }, { id: 2 }],
         });
+
+        process.env.NODE_ENV = "production";
 
         await service.expireExpiredHolds();
 
@@ -50,6 +62,17 @@ describe("BookingHoldExpirationService", () => {
         expect(query).toMatch(/UPDATE booking_holds AS bh\s+SET status = 'expired'/i);
         expect(query).toMatch(/RETURNING bh\.id/i);
         expect(logSpy).toHaveBeenCalledWith("Expired 2 booking hold(s).",);
+    });
+
+    it("should suppress successful expiration logs in test mode", async () => {
+        db.query.mockResolvedValueOnce({
+            rows: [{ id: 1 }, { id: 2 }],
+        });
+
+        await service.expireExpiredHolds();
+
+        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(logSpy).not.toHaveBeenCalled();
     });
 
     it("should not log when no expired holds are found", async () => {

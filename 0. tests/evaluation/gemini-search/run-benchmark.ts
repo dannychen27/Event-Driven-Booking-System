@@ -212,9 +212,6 @@ export async function processPendingCases(
       const waitMs = Math.max(0, delayMs - elapsed);
 
       if (waitMs > 0) {
-        dependencies.log(
-          `Waiting ${(waitMs / 1000).toFixed(1)}s before next request...`,
-        );
         await dependencies.sleep(waitMs);
       }
 
@@ -233,9 +230,7 @@ export async function processPendingCases(
               ? 'PASS'
               : 'FAIL';
 
-        dependencies.log(
-          `${status} ${testCase.id} — ${testCase.description} [${testCase.category}]`,
-        );
+        dependencies.log(`${status} ${testCase.id}`);
 
         if (result.structuralCorrect === false) {
           dependencies.log(`  Query: ${testCase.query}`);

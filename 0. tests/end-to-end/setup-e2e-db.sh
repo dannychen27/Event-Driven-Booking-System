@@ -15,14 +15,24 @@ fi
 
 DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-5432}"
+DB_USER="${DB_USER:-${USER:-}}"
+
+if [[ -z "$DB_USER" ]]; then
+  echo "ERROR: DB_USER or USER must identify the local PostgreSQL role." >&2
+  exit 1
+fi
+
+# Prevent inherited Neon credentials from overriding local authentication.
+export PGUSER="$DB_USER"
+unset PGPASSWORD
 
 # Terminate existing connections before resetting the test database.
-psql \
+psql --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="postgres" \
   --set=ON_ERROR_STOP=1 \
-  --command="SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DB_NAME' AND pid <> pg_backend_pid();"
+  --command="DO \$\$ BEGIN PERFORM pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DB_NAME' AND pid <> pg_backend_pid(); END \$\$;"
 
 dropdb \
   --if-exists \
@@ -36,7 +46,7 @@ createdb \
   "$DB_NAME"
 
 # Apply schema.
-psql \
+psql --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
@@ -44,7 +54,7 @@ psql \
   --file="$PROJECT_ROOT/2. data model/schema.sql"
 
 # Apply indexes.
-psql \
+psql --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
@@ -52,7 +62,7 @@ psql \
   --file="$PROJECT_ROOT/2. data model/indices/indices.sql"
 
 # Seed deterministic E2E data.
-psql \
+psql --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \

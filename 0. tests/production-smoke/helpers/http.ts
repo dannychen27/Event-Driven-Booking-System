@@ -1,7 +1,7 @@
 const DEFAULT_BASE_URL =
   "https://event-booking-backend-ecxz.onrender.com";
 
-const REQUEST_TIMEOUT_MS = 20_000;
+const REQUEST_TIMEOUT_MS = 60_000;
 
 export interface HttpResponse<T = unknown> {
   status: number;

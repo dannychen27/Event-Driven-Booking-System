@@ -37,6 +37,7 @@ describe('Rate limiting (HTTP)', () => {
     }).compile();
 
     const application = moduleRef.createNestApplication();
+    application.useLogger(false);
     await application.init();
     return application;
   }

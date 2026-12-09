@@ -7,7 +7,7 @@ interface HealthResponse {
 const smokeTestDescribe =
   process.env.RUN_PRODUCTION_SMOKE === "true" ? describe : describe.skip;
 
-jest.setTimeout(30_000);
+jest.setTimeout(70_000);
 
 smokeTestDescribe("Production smoke tests: health", () => {
   it("reports that the API is healthy", async () => {

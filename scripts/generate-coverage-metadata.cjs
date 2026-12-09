@@ -235,7 +235,6 @@ function writeCoverageMetadata(metadata) {
   );
 
   console.log(`Coverage metadata written to ${outputPath}`);
-  console.log(JSON.stringify(metadata, null, 2));
 }
 
 function writeCoverageHistoryRecord(metadata) {

@@ -146,6 +146,10 @@ jest.setTimeout(60_000);
 persistenceDescribe("Production persistence verification", () => {
   const userId = getUserId();
 
+  if (mode !== "baseline" && mode !== "verify") {
+    it.skip("requires an explicit production persistence mode", () => {});
+  }
+
   if (mode === "baseline") {
     it("captures the current production data baseline", async () => {
       const snapshot = await captureSnapshot(userId);
