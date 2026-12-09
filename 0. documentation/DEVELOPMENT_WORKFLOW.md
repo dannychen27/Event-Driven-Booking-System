@@ -93,13 +93,13 @@ Requirements:
 
 Classify newly discovered work before incorporating it into the current task.
 
-| Classification | Meaning | Recommended treatment |
-|---|---|---|
-| In scope | Directly required to satisfy the original objective. | Include in the current task. |
-| Dependency | Necessary to unblock or correctly complete the original objective. | Include, explain the dependency, and track its progress. |
-| Scope expansion | Newly discovered work beyond the original objective. | Flag explicitly and assess before adding it. |
-| Defer | Useful improvement that is not necessary now. | Keep separate for future consideration. |
-| Scope risk | A detour that threatens the original objective, timeline, or intended priority. | Raise a prominent warning and recommend narrowing or stopping the detour. |
+| Classification  | Meaning                                                                         | Recommended treatment                                                     |
+|-----------------|---------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| In scope        | Directly required to satisfy the original objective.                            | Include in the current task.                                              |
+| Dependency      | Necessary to unblock or correctly complete the original objective.              | Include, explain the dependency, and track its progress.                  |
+| Scope expansion | Newly discovered work beyond the original objective.                            | Flag explicitly and assess before adding it.                              |
+| Defer           | Useful improvement that is not necessary now.                                   | Keep separate for future consideration.                                   |
+| Scope risk      | A detour that threatens the original objective, timeline, or intended priority. | Raise a prominent warning and recommend narrowing or stopping the detour. |
 
 Requirements:
 

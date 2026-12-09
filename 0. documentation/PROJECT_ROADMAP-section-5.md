@@ -1178,10 +1178,87 @@ The remediation modified 38 tracked files across the following categories. Error
 
 **Implementation notes:**
 
-- The tooling setup and lint remediation are separate changes.
-- The ESLint and Prettier tooling setup has already been committed and pushed.
+- The tooling setup and lint remediation were completed in separate commits.
+- The ESLint and Prettier tooling configuration was committed and pushed in `3ec6fa2`.
 - The lint-remediation changes passed the full repository lint check and were committed and pushed in `0e12aa4`.
-- Console logging and test-output cleanup are explicitly excluded and tracked as separate follow-up work.
+- Console logging and test-output cleanup were completed separately under milestone 5.40 in `c567de2`.
 
 **Scope:** Repository-wide ESLint and Prettier tooling, TypeScript type safety, test-code and shared test-utility remediation, and regression verification.
 No intentional changes to booking behavior, API contracts, database schema, or production functionality.
+
+### 5.40 Repository-Wide Test Output and Logging Cleanup
+
+**Priority:** Medium
+
+**Status:** Completed — December 9, 2026
+
+Reduce unnecessary console output and redundant logging across the repository's test, development, and backend workflows. Improve test readability and operational signal-to-noise ratio while preserving meaningful error reporting, failure diagnostics, and production observability.
+
+#### Backend Test Output
+
+- [x] Suppress routine NestJS framework logs in HTTP and end-to-end tests.
+- [x] Disable HTTP request completion logging in test environments while preserving production request logging.
+- [x] Suppress successful booking hold expiration logs during tests while retaining error reporting.
+- [x] Preserve useful test failure output and diagnostic information.
+- [x] Configure hierarchical Vitest tree reporting for frontend tests.
+
+#### Backend and Application Logging
+
+- [x] Review backend logging for redundant output already covered by the structured logging infrastructure.
+- [x] Remove redundant Node.js startup version output.
+- [x] Preserve structured production logging and operationally useful diagnostics.
+- [x] Retain meaningful error reporting and failure-path logging.
+
+#### PostgreSQL and Database Workflow Output
+
+- [x] Reduce unnecessary PostgreSQL command output in end-to-end database setup.
+- [x] Use quiet PostgreSQL client execution where routine output is unnecessary.
+- [x] Simplify database connection cleanup output without weakening setup behavior.
+- [x] Harden local E2E database authentication by explicitly selecting the local PostgreSQL role and clearing inherited password credentials.
+- [x] Update database safety tests to verify the revised setup commands.
+
+#### Repository-Wide Console Audit
+
+- [x] Search source files across the repository for `console.log` and other direct console methods.
+- [x] Review all identified occurrences and classify intentional versus redundant output.
+- [x] Remove the redundant coverage metadata JSON dump because the generated metadata file is already consumed by CI workflows.
+- [x] Preserve intentional benchmark progress, evaluation summaries, security audit findings, utility output, and failure diagnostics.
+- [x] Verify that remaining direct console statements serve a useful diagnostic, operational, or user-facing purpose.
+
+#### Verification
+
+- [x] Run the full backend unit test suite: 660 tests across 46 suites.
+- [x] Run the full frontend unit test suite: 326 tests across 40 files.
+- [x] Run end-to-end tests: 17 tests.
+- [x] Run integration tests: 62 tests.
+- [x] Run database safety tests: 50 tests.
+- [x] Run production smoke tests: 11 tests.
+- [x] Run browser / Playwright tests: 73 tests.
+
+**Additional AI Evaluation Results:**
+
+- [x] Verify Gemini main evaluation: 50/50 cases.
+- [x] Verify Gemini holdout evaluation: 35/35 cases.
+- [x] Verify objective-scored Gemini cases: 14/14 cases.
+
+**Recorded results:**
+
+| Test category              |            Passed |
+|----------------------------|------------------:|
+| Backend unit tests         |         660 / 660 |
+| Frontend unit tests        |         326 / 326 |
+| End-to-end tests           |           17 / 17 |
+| Integration tests          |           62 / 62 |
+| Database safety tests      |           50 / 50 |
+| Production smoke tests     |           11 / 11 |
+| Browser / Playwright tests |           73 / 73 |
+| **Repository test total**  | **1,199 / 1,199** |
+
+**Implementation notes:**
+
+- The cleanup was committed and pushed separately from the ESLint/Prettier tooling and lint-remediation work.
+- Completed in commit `c567de2`.
+- The console inventory reviewed 337 source files and identified 213 direct console calls.
+- One redundant JSON metadata dump was removed; the remaining 212 direct console calls were reviewed and intentionally preserved.
+- The console inventory was a source-level audit of direct console methods, not an AST-level audit of every possible logging mechanism.
+- Meaningful operational logging, error reporting, benchmark output, security audit output, and failure diagnostics were preserved.
