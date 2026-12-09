@@ -10,22 +10,36 @@ import {
 } from "../helpers/bookingTestHelpers";
 import { mockUserDoesNotExist, mockUserExists } from "../helpers/usersTestHelpers";
 import { mockEventExists, mockEventDoesNotExist } from "../helpers/eventsTestHelpers";
-import { expectNthQuery, mockTransaction } from "../../utils/testHelpers";
+import {
+    asDatabaseService,
+    createMockQuery,
+    expectNthQuery,
+    mockTransaction,
+    type QueryExecutor,
+    type TransactionCallback,
+    type TransactionDatabase,
+} from "../../utils/testHelpers";
 
 
 describe("BookingsService.cancelBooking", () => {
     let service: BookingsService;
-    let db: any;
-    let client: any;
+    let db: TransactionDatabase;
+    let client: QueryExecutor;
 
     beforeEach(() => {
         client = {
-            query: jest.fn(),
+            query: createMockQuery(),
         };
 
-        db = {};
+        db = {
+            transaction: jest.fn<
+                Promise<unknown>,
+                [callback: TransactionCallback]
+            >(),
+        };
+
         mockTransaction(db, client);
-        service = new BookingsService(db);
+        service = new BookingsService(asDatabaseService(db));
     });
 
     it("should successfully cancel a booking", async () => {
@@ -117,7 +131,7 @@ describe("BookingsService.cancelBooking", () => {
         expectNthQuery(client, 2, "FROM bookings", [123]);
 
         expect(
-            client.query.mock.calls.some(([query]: [string]) =>
+            client.query.mock.calls.some(([query]) =>
                 query.includes("DELETE FROM bookings"),
             ),
         ).toBe(false);

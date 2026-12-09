@@ -1,3 +1,4 @@
+import type { GeminiClient } from '../../../4. backend/src/types/ai/gemini/gemini.types';
 import {
     GeminiEventRanker,
 } from '../../../4. backend/src/events/search/gemini-event-ranker';
@@ -17,13 +18,19 @@ jest.mock('@google/genai', () => ({
     })),
 }));
 
+type GenerateContent = GeminiClient['models']['generateContent'];
+
+const createGenerateContentMock = () =>
+    jest.fn<
+        ReturnType<GenerateContent>,
+        Parameters<GenerateContent>
+    >();
+
 describe('GeminiEventRanker', () => {
     const candidates = GEMINI_EVENT_RANKING_CANDIDATES_FIXTURE;
 
     it('configures the default Gemini client with a 20-second timeout and 2 attempts', () => {
-        const { GoogleGenAI } = jest.requireMock('@google/genai') as {
-            GoogleGenAI: jest.Mock;
-        };
+        const { GoogleGenAI } = jest.requireMock<{ GoogleGenAI: jest.Mock }>('@google/genai')
 
         new GeminiEventRanker(GEMINI_TEST_API_KEY);
 
@@ -33,7 +40,7 @@ describe('GeminiEventRanker', () => {
     });
 
     it('returns an empty ranking without calling Gemini when there are no candidates', async () => {
-        const generateContent = jest.fn();
+        const generateContent = createGenerateContentMock();
         const ranker = new GeminiEventRanker('', {
             models: { generateContent },
         });
@@ -62,7 +69,7 @@ describe('GeminiEventRanker', () => {
     });
 
     it('sends the request and event metadata to Gemini and returns ranked IDs', async () => {
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: '{"eventIds":[2,1]}',
         });
         const ranker = new GeminiEventRanker(GEMINI_TEST_API_KEY, {
@@ -108,7 +115,7 @@ describe('GeminiEventRanker', () => {
     });
 
     it('throws when Gemini returns no ranking text', async () => {
-        const generateContent = jest.fn().mockResolvedValue({});
+        const generateContent = createGenerateContentMock().mockResolvedValue({});
         const ranker = new GeminiEventRanker(GEMINI_TEST_API_KEY, {
             models: { generateContent },
         });
@@ -119,7 +126,7 @@ describe('GeminiEventRanker', () => {
     });
 
     it('propagates errors from the Gemini client', async () => {
-        const generateContent = jest.fn().mockRejectedValue(
+        const generateContent = createGenerateContentMock().mockRejectedValue(
             new Error('Gemini request failed'),
         );
         const ranker = new GeminiEventRanker(GEMINI_TEST_API_KEY, {
@@ -132,7 +139,7 @@ describe('GeminiEventRanker', () => {
     });
 
     it('uses empty strings when optional event metadata is missing', async () => {
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: '{"eventIds":[1]}',
         });
         const ranker = new GeminiEventRanker(GEMINI_TEST_API_KEY, {

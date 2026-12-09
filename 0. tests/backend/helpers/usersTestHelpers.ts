@@ -1,5 +1,7 @@
+import type { QueryExecutor } from "../../utils/testHelpers";
+
 export const mockUserExists = (
-    client: any,
+    client: QueryExecutor,
     userId: number,
 ) => {
     client.query.mockResolvedValueOnce({
@@ -8,7 +10,7 @@ export const mockUserExists = (
 };
 
 
-export const mockUserDoesNotExist = (db: any) => {
+export const mockUserDoesNotExist = (db: QueryExecutor) => {
     db.query.mockResolvedValueOnce({
         rows: [],
     });

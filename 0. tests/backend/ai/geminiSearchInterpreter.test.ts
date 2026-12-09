@@ -1,3 +1,4 @@
+import type { GeminiClient } from '../../../4. backend/src/types/ai/gemini/gemini.types';
 import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
 import { geminiClientConfigFixture } from '../fixtures/gemini/geminiClientConfigFixture';
 import { GEMINI_TEST_API_KEY } from '../fixtures/gemini/geminiTestConstants';
@@ -10,11 +11,17 @@ jest.mock('@google/genai', () => ({
     })),
 }));
 
+type GenerateContent = GeminiClient['models']['generateContent'];
+
+const createGenerateContentMock = () =>
+    jest.fn<
+        ReturnType<GenerateContent>,
+        Parameters<GenerateContent>
+    >();
+
 describe("GeminiSearchInterpreter", () => {
     it('configures the default Gemini client with a 20-second timeout and 2 attempts', () => {
-        const { GoogleGenAI } = jest.requireMock('@google/genai') as {
-            GoogleGenAI: jest.Mock;
-        };
+        const { GoogleGenAI } = jest.requireMock<{ GoogleGenAI: jest.Mock }>('@google/genai')
 
         new GeminiEventSearchInterpreter(GEMINI_TEST_API_KEY);
 
@@ -24,13 +31,13 @@ describe("GeminiSearchInterpreter", () => {
     });
 
     it("should include the current Toronto date and timezone in the prompt", async () => {
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: '{"intent":"coffee events"}',
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
             () => new Date("2026-10-24T16:00:00.000Z"),
         );
 
@@ -51,13 +58,13 @@ describe("GeminiSearchInterpreter", () => {
     });
 
     it("should return a validated semantic intent", async () => {
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: '{"intent":"Relaxing outdoor activities"}',
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
         );
 
         await expect(
@@ -71,18 +78,25 @@ describe("GeminiSearchInterpreter", () => {
         const request = generateContent.mock.calls[0][0];
 
         expect(request.config.responseMimeType).toBe("application/json");
-        expect(request.config.responseJsonSchema.properties).toHaveProperty("intent");
-        expect(request.config.responseJsonSchema.properties).not.toHaveProperty("keyword");
+
+        const responseJsonSchema = request.config.responseJsonSchema;
+
+        if (!responseJsonSchema) {
+            throw new Error('Expected Gemini response JSON schema');
+        }
+
+        expect(responseJsonSchema).toHaveProperty('properties.intent');
+        expect(responseJsonSchema).not.toHaveProperty('properties.keyword');
     });
 
     it("should prompt Gemini to interpret semantic preferences", async () => {
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: '{"intent":"Relaxing outdoor activities"}',
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
         );
 
         await interpreter.interpret("Find something relaxing outdoors");
@@ -128,13 +142,13 @@ describe("GeminiSearchInterpreter", () => {
             relativeDate: { kind: "THIS_WEEKEND" },
         };
 
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: JSON.stringify(plan),
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
             () => new Date("2026-10-23T16:00:00.000Z"),
         );
 
@@ -153,13 +167,13 @@ describe("GeminiSearchInterpreter", () => {
             relativeDate: { kind: "THIS_WEEKEND" },
         };
 
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: JSON.stringify(plan),
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
         );
 
         await expect(
@@ -173,13 +187,13 @@ describe("GeminiSearchInterpreter", () => {
             startBefore: "2026-10-27T00:00:00-04:00",
         };
 
-        const generateContent = jest.fn().mockResolvedValue({
+        const generateContent = createGenerateContentMock().mockResolvedValue({
             text: JSON.stringify(plan),
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } } as never,
+            { models: { generateContent } },
         );
 
         await expect(

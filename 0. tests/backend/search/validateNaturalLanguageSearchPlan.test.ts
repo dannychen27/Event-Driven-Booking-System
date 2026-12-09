@@ -1,9 +1,6 @@
 import {
     validateNaturalLanguageSearchPlan,
 } from "../../../4. backend/src/search/natural-language-search";
-import {
-    validateNaturalLanguageSearchRequest,
-} from "../../../4. backend/src/search/natural-language-search-request.validation";
 import { MAX_NATURAL_LANGUAGE_INTENT_LENGTH } from "../../../4. backend/src/constants/search.constants";
 
 import {
@@ -139,7 +136,7 @@ describe("validateNaturalLanguageSearchPlan", () => {
         expect(() => validateNaturalLanguageSearchPlan({
             intent: "coffee",
             keyword: "coffee",
-        } as Record<string, unknown>)).toThrow(/unsupported/i);
+        })).toThrow(/unsupported/i);
     });
 
     it("should reject non-object input", () => {

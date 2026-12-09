@@ -1037,3 +1037,151 @@ loading/error-state, persistence, and deployment checks completed for this miles
 - [x] The deployed application uses the intended production database and showcase data.
 - [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
 - [x] Production configuration and deployment instructions are documented.
+
+### 5.39 Repository-Wide ESLint and Type-Safety Remediation
+
+**Priority:** High
+
+**Status:** Completed — December 9, 2026
+
+Establish and enforce consistent repository-wide linting standards, eliminate existing lint violations, and improve TypeScript safety and maintainability across backend, frontend, integration, and test code.
+
+#### Tooling Setup
+
+- [x] Introduce ESLint as the repository-wide static analysis tool.
+- [x] Configure ESLint for the root, backend, frontend, and test code.
+- [x] Integrate TypeScript-aware lint rules.
+- [x] Configure Prettier for consistent code formatting.
+- [x] Verify the tooling works across the repository.
+- [x] Commit and push the ESLint and Prettier tooling configuration.
+
+#### Lint Remediation
+
+- [x] Establish the initial repository-wide lint baseline: 4,881 findings (4,729 errors and 152 warnings).
+- [x] Resolve all ESLint errors across backend, frontend, shared utilities, and test code.
+- [x] Resolve all ESLint warnings without weakening the configured lint rules.
+- [x] Replace unsafe test fixtures, loosely typed mocks, and unnecessary type assertions with appropriately typed implementations.
+- [x] Improve database query and transaction helper typing in backend tests.
+- [x] Correct asynchronous test and controller handling to eliminate unhandled-promise warnings.
+- [x] Improve HTTP test helper and logger mock typing.
+- [x] Preserve existing application behavior and test coverage while resolving lint violations.
+
+#### Verification
+
+- [x] Run the full repository ESLint check.
+- [x] Verify zero ESLint errors.
+- [x] Verify zero ESLint warnings.
+- [x] Run targeted regression test suites after remediation.
+- [x] Confirm the final ESLint command exits successfully (exit code 0).
+
+#### Files Affected
+
+The remediation modified 38 tracked files across the following categories. Error and warning counts represent the number of findings resolved in each file.
+
+##### Development Documentation
+
+| File                                       | Errors Resolved | Warnings Resolved |
+|--------------------------------------------|----------------:|------------------:|
+| `0. documentation/DEVELOPMENT_WORKFLOW.md` |             N/A |               N/A |
+| **Category total**                         |         **N/A** |           **N/A** |
+
+##### Backend AI Tests
+
+| File                                                        | Errors Resolved | Warnings Resolved |
+|-------------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/ai/geminiEventRanker.test.ts`             |             116 |                 0 |
+| `0. tests/backend/ai/geminiSearchInterpreter.test.ts`       |             197 |                 0 |
+| `0. tests/backend/ai/geminiSearchInterpreterErrors.test.ts` |              42 |                 0 |
+| **Category total**                                          |         **355** |             **0** |
+
+##### Backend Booking Tests
+
+| File                                                      | Errors Resolved | Warnings Resolved |
+|-----------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/bookings/bookingHistory.test.ts`        |              93 |                 1 |
+| `0. tests/backend/bookings/bookingHoldExpiration.test.ts` |              73 |                 1 |
+| `0. tests/backend/bookings/bookings.controller.test.ts`   |              35 |                 4 |
+| `0. tests/backend/bookings/cancelBooking.test.ts`         |              64 |                21 |
+| `0. tests/backend/bookings/confirmHold.test.ts`           |              71 |                 3 |
+| `0. tests/backend/bookings/createBooking.test.ts`         |             115 |                38 |
+| **Category total**                                        |         **451** |            **68** |
+
+##### Backend Database, Event, and Venue Tests
+
+| File                                                  | Errors Resolved | Warnings Resolved |
+|-------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/database/databaseService.test.ts`   |             314 |                 5 |
+| `0. tests/backend/events/getAllEvents.test.ts`        |              34 |                 8 |
+| `0. tests/backend/events/getAvailability.test.ts`     |              39 |                 6 |
+| `0. tests/backend/events/getEvent.test.ts`            |              22 |                 5 |
+| `0. tests/backend/events/search/searchEvents.test.ts` |             142 |                29 |
+| `0. tests/backend/venues/getAllVenues.test.ts`        |              27 |                 0 |
+| `0. tests/backend/venues/getVenue.test.ts`            |              21 |                 3 |
+| **Category total**                                    |         **599** |            **56** |
+
+##### Backend Test Fixtures and Helpers
+
+| File                                                     | Errors Resolved | Warnings Resolved |
+|----------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/fixtures/shared/sharedTestFixtures.ts` |               0 |                 0 |
+| `0. tests/backend/helpers/bookingTestHelpers.ts`         |              24 |                 0 |
+| `0. tests/backend/helpers/eventsTestHelpers.ts`          |              10 |                 0 |
+| `0. tests/backend/helpers/idempotencyHelpers.test.ts`    |              82 |                 0 |
+| `0. tests/backend/helpers/usersTestHelpers.ts`           |               4 |                 0 |
+| `0. tests/backend/helpers/venuesTestHelpers.ts`          |               6 |                 0 |
+| **Category total**                                       |         **126** |             **0** |
+
+##### Backend Observability and Logging Tests
+
+| File                                                            | Errors Resolved | Warnings Resolved |
+|-----------------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/observability/appRateLimiting.http.test.ts`   |             118 |                 0 |
+| `0. tests/backend/observability/globalException.filter.test.ts` |              99 |                 0 |
+| `0. tests/backend/observability/globalException.http.test.ts`   |              80 |                 0 |
+| `0. tests/backend/observability/rateLimiting.http.test.ts`      |              89 |                 0 |
+| `0. tests/backend/observability/requestId.middleware.test.ts`   |              81 |                 0 |
+| `0. tests/backend/observability/structuredLogger.test.ts`       |             111 |                10 |
+| `0. tests/backend/observability/structuredLoggerHelpers.ts`     |               1 |                 0 |
+| **Category total**                                              |         **579** |            **10** |
+
+##### Backend Search and Validation Tests
+
+| File                                                                        | Errors Resolved | Warnings Resolved |
+|-----------------------------------------------------------------------------|----------------:|------------------:|
+| `0. tests/backend/search/naturalLanguageSearch.test.ts`                     |             368 |                 0 |
+| `0. tests/backend/search/reconcileNaturalLanguageSearchTimeFilters.test.ts` |             100 |                 0 |
+| `0. tests/backend/search/validateNaturalLanguageSearchPlan.test.ts`         |             136 |                 0 |
+| `0. tests/backend/search/validateSearchFilters.test.ts`                     |              34 |                 0 |
+| `0. tests/backend/validation/api-input-validation.test.ts`                  |             192 |                 6 |
+| **Category total**                                                          |         **830** |             **6** |
+
+##### Frontend and Integration Tests
+
+| File                                                                         | Errors Resolved | Warnings Resolved |
+|------------------------------------------------------------------------------|----------------:|------------------:|
+| `0. tests/frontend/pages/EventsPage/EventsPage.activeFilterSummary.test.tsx` |               1 |                 0 |
+| `0. tests/integration/bookings/holdCreation.integration.test.ts`             |               1 |                 0 |
+| `0. tests/utils/testHelpers.ts`                                              |               0 |                 0 |
+| **Category total**                                                           |           **2** |             **0** |
+
+**File-level breakdown:** The current categorized breakdown documents 38 files and accounts for 2,942 errors and 140 warnings. The complete original ESLint report contains 331 file entries, with findings in 83 files. The remaining file-level findings have not yet been categorized in this breakdown.
+
+**Recorded results:**
+
+| Metric              | Initial | Final |
+|---------------------|--------:|------:|
+| ESLint errors       |   4,729 |     0 |
+| ESLint warnings     |     152 |     0 |
+| Total findings      |   4,881 |     0 |
+| Files analyzed      |     331 |   N/A |
+| Files with findings |      83 |     0 |
+
+**Implementation notes:**
+
+- The tooling setup and lint remediation are separate changes.
+- The ESLint and Prettier tooling setup has already been committed and pushed.
+- The lint-remediation changes passed the full repository lint check and were committed and pushed in `0e12aa4`.
+- Console logging and test-output cleanup are explicitly excluded and tracked as separate follow-up work.
+
+**Scope:** Repository-wide ESLint and Prettier tooling, TypeScript type safety, test-code and shared test-utility remediation, and regression verification.
+No intentional changes to booking behavior, API contracts, database schema, or production functionality.

@@ -1,3 +1,8 @@
+import type {
+    MockQuery,
+    MockTransactionClient,
+    TransactionDatabase,
+} from "../../utils/testHelpers";
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
 import { BOOKING_RESULT_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
 import {
@@ -18,17 +23,19 @@ import { createRequestHash } from "../../../4. backend/src/bookings/bookings.ser
 
 describe("BookingsService.createBooking", () => {
     let service: BookingsService;
-    let db: any;
-    let client: any;
+    let db: TransactionDatabase;
+    let client: MockTransactionClient;
 
     beforeEach(() => {
         client = {
-            query: jest.fn(),
+            query: jest.fn() as MockQuery,
         };
 
-        db = {};
+        db = { transaction: jest.fn() as TransactionDatabase["transaction"] };
         mockTransaction(db, client);
-        service = new BookingsService(db);
+        service = new BookingsService(
+            db as unknown as ConstructorParameters<typeof BookingsService>[0],
+        );
     });
 
     it("should successfully create a booking", async () => {

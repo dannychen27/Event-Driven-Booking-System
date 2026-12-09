@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 
-import EventsPage from "../../../../3. frontend/src/pages/EventsPage";
 import {
     getEvents,
     searchEvents,

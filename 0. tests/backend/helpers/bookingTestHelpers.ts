@@ -1,3 +1,5 @@
+import type { QueryExecutor } from "../../utils/testHelpers";
+
 const createBookingRow = (
     bookingId: number,
     userId: number,
@@ -12,7 +14,7 @@ const createBookingRow = (
 });
 
 export const mockBookingExists = (
-    client: any,
+    client: QueryExecutor,
     bookingId: number,
     userId: number,
     eventId: number,
@@ -23,14 +25,14 @@ export const mockBookingExists = (
 };
 
 
-export const mockBookingDoesNotExist = (client: any) => {
+export const mockBookingDoesNotExist = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
 };
 
 
-export const mockNoDuplicateBooking = (client: any) => {
+export const mockNoDuplicateBooking = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
@@ -38,7 +40,7 @@ export const mockNoDuplicateBooking = (client: any) => {
 
 
 export const mockDuplicateBooking = (
-    client: any,
+    client: QueryExecutor,
     bookingId: number,
 ) => {
     client.query.mockResolvedValueOnce({
@@ -48,7 +50,7 @@ export const mockDuplicateBooking = (
 
 
 export const mockBookingCount = (
-    client: any,
+    client: QueryExecutor,
     count: number,
     holdCount: number = 0,
 ) => {
@@ -61,21 +63,21 @@ export const mockBookingCount = (
 };
 
 
-export const mockNoActiveHold = (client: any) => {
+export const mockNoActiveHold = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
 };
 
 
-export const mockNoHoldScheduleConflict = (client: any) => {
+export const mockNoHoldScheduleConflict = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
 };
 
 
-export const mockNoScheduleConflict = (client: any) => {
+export const mockNoScheduleConflict = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
@@ -83,7 +85,7 @@ export const mockNoScheduleConflict = (client: any) => {
 
 
 export const mockScheduleConflict = (
-    client: any,
+    client: QueryExecutor,
     eventId: number,
 ) => {
     client.query.mockResolvedValueOnce({
@@ -93,7 +95,7 @@ export const mockScheduleConflict = (
 
 
 export const mockInsertedBooking = (
-    client: any,
+    client: QueryExecutor,
     bookingId: number,
     userId: number,
     eventId: number,
@@ -105,7 +107,7 @@ export const mockInsertedBooking = (
 
 
 export const mockCancelledBooking = (
-    client: any,
+    client: QueryExecutor,
     bookingId: number,
     userId: number,
     eventId: number,
@@ -121,8 +123,8 @@ export const mockCancelledBooking = (
 
 
 export const mockBookingHistory = (
-    db: any,
-    bookings: any[],
+    db: QueryExecutor,
+    bookings: unknown[],
 ) => {
     db.query.mockResolvedValueOnce({
         rows: bookings,

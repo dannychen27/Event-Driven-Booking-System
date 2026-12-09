@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { HttpAdapterHost } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
+import type { Server } from 'node:http';
 import request from 'supertest';
 
 import { GlobalExceptionFilter } from '../../../4. backend/src/observability/global-exception.filter';
@@ -43,7 +44,16 @@ class ExceptionTestController {
 
 describe('GlobalExceptionFilter (HTTP)', () => {
   let app: Awaited<ReturnType<typeof createTestApplication>>;
+
+  const getHttpServer = (): Server => {
+    const server: unknown = app.getHttpServer();
+    return server as Server;
+  };
   let logger: StructuredLogger;
+  let loggerErrorMock: jest.Mock<
+    ReturnType<StructuredLogger['error']>,
+    Parameters<StructuredLogger['error']>
+  >;
 
   async function createTestApplication() {
     const moduleRef = await Test.createTestingModule({
@@ -52,8 +62,12 @@ describe('GlobalExceptionFilter (HTTP)', () => {
 
     const application = moduleRef.createNestApplication();
 
+    loggerErrorMock = jest.fn<
+      ReturnType<StructuredLogger['error']>,
+      Parameters<StructuredLogger['error']>
+    >();
     logger = {
-      error: jest.fn(),
+      error: loggerErrorMock,
     } as unknown as StructuredLogger;
 
     application.useGlobalFilters(
@@ -87,7 +101,7 @@ describe('GlobalExceptionFilter (HTTP)', () => {
   ])(
     'sanitizes the HTTP response for %s with status %i',
     async (path, statusCode, sensitiveValue) => {
-      const response = await request(app.getHttpServer()).get(path);
+      const response = await request(getHttpServer()).get(path);
 
       expect(response.status).toBe(statusCode);
       expect(response.body).toEqual({
@@ -95,12 +109,12 @@ describe('GlobalExceptionFilter (HTTP)', () => {
         message: 'Internal server error',
       });
       expect(JSON.stringify(response.body)).not.toContain(sensitiveValue);
-      expect(logger.error).toHaveBeenCalled();
+      expect(loggerErrorMock).toHaveBeenCalled();
     },
   );
 
   it('preserves expected 404 responses', async () => {
-    const response = await request(app.getHttpServer()).get(
+    const response = await request(getHttpServer()).get(
       '/exception-test/not-found',
     );
 
@@ -110,6 +124,6 @@ describe('GlobalExceptionFilter (HTTP)', () => {
       error: 'Not Found',
       message: 'Requested event was not found',
     });
-    expect(logger.error).not.toHaveBeenCalled();
+    expect(loggerErrorMock).not.toHaveBeenCalled();
   });
 });

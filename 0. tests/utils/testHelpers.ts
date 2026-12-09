@@ -1,12 +1,44 @@
 import type { PoolClient } from "pg";
+import type { DatabaseService } from "../../4. backend/src/database/database.service";
 
-type QueryExecutor = {
-    query: jest.Mock;
+export type MockQueryResult = {
+    rows: unknown[];
 };
 
-type TransactionDatabase = {
-    transaction?: jest.Mock;
+export type MockQuery = jest.Mock<
+    Promise<MockQueryResult>,
+    [sql: string, params?: unknown[]]
+>;
+
+export type QueryExecutor = {
+    query: MockQuery;
 };
+
+export const createMockQuery = (): MockQuery =>
+    jest.fn<Promise<MockQueryResult>, [sql: string, params?: unknown[]]>();
+
+export type MockTransactionClient = {
+    query: MockQuery;
+};
+
+export type TransactionCallback = (
+    client: PoolClient,
+) => Promise<unknown>;
+
+export type TransactionDatabase = {
+    transaction: jest.Mock<
+        Promise<unknown>,
+        [callback: TransactionCallback]
+    >;
+};
+
+/**
+ * Bridges a lightweight Jest query mock to the production DatabaseService
+ * constructor type. This is a test-only adapter; it does not alter runtime behavior.
+ */
+export const asDatabaseService = (
+    mock: QueryExecutor | TransactionDatabase,
+): DatabaseService => mock as unknown as DatabaseService;
 
 export const expectNthQuery = (
     queryExecutor: QueryExecutor,
@@ -24,12 +56,13 @@ export const expectNthQuery = (
 
 export const mockTransaction = (
     db: TransactionDatabase,
-    client: PoolClient,
+    client: MockTransactionClient,
 ) => {
-    db.transaction = jest.fn(
-        async <T>(callback: (client: PoolClient) => Promise<T>): Promise<T> => {
-            return callback(client);
-        },
-    );
+    db.transaction = jest.fn<
+        Promise<unknown>,
+        [callback: TransactionCallback]
+    >(async (callback) => {
+        return callback(client as unknown as PoolClient);
+    });
 };
 

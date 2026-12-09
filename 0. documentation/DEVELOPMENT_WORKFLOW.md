@@ -310,3 +310,23 @@ At the end of each substantive implementation task, report:
 
 - [ ] Add the terminal and development workflow conventions documented here to the ChatGPT Project instructions, 
 so they persist across future project conversations.
+
+## Script-first codebase changes
+
+When recommending a codebase change, provide a complete, runnable script that makes the change for me.
+
+- Do not ask me to manually edit code or configuration files unless the change is genuinely very short and doing it manually is faster than writing a script.
+- Do not tell me to modify a script myself. Rewrite and provide the complete corrected script instead.
+- Prefer guarded scripts that validate their assumptions before modifying files.
+- Preserve existing work and avoid unnecessary changes.
+
+## Deferred codebase cleanup
+
+**Commit boundary:** Complete this cleanup in its own separate commit.
+Do not bundle it with ESLint/Prettier configuration or lint-remediation commits.
+
+- [ ] Clean up noisy test output, including unnecessary console output from backend tests.
+- [ ] Review and clean up redundant backend logging. The backend already has its own logging infrastructure.
+- [ ] Review and reduce unnecessary PostgreSQL output in development and test workflows.
+- [ ] Search the entire codebase for `console.log` and similar direct console statements, and remove or replace unnecessary occurrences.
+- [ ] Preserve intentional error reporting and useful diagnostic logging; do not blindly remove logging that serves an operational purpose.

@@ -1,19 +1,20 @@
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
 import { mockBookingHistory } from "../helpers/bookingTestHelpers";
 import { mockUserExists, mockUserDoesNotExist } from "../helpers/usersTestHelpers";
+import { asDatabaseService, createMockQuery, type QueryExecutor } from "../../utils/testHelpers";
 
 import { bookingHistoryFixture } from "../fixtures/bookings/bookingHistoryFixtures";
 
 describe("BookingsService.getBookingHistory", () => {
     let service: BookingsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
         db = {
-            query: jest.fn(),
+            query: createMockQuery(),
         };
 
-        service = new BookingsService(db);
+        service = new BookingsService(asDatabaseService(db));
     });
 
     it("should return the user's booking history", async () => {

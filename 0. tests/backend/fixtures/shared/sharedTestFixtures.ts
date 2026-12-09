@@ -1,3 +1,5 @@
+import type { EventWithAttendeeCount } from "../../../../4. backend/src/types/events/events.types";
+
 export const BOOKING_RESULT_FIXTURE = {
     id: 123,
     user_id: 1,
@@ -13,22 +15,32 @@ export const RANKED_EVENT_CANDIDATES_FIXTURE = [
     { id: 3, name: "Networking Night" },
 ];
 
-export const NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE = [
+export const NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE: EventWithAttendeeCount[] = [
     {
         id: 1,
         name: "Coffee Meetup",
+        venue_id: 1,
         description: "An informal social gathering over coffee.",
         venue_name: "Community Cafe",
         venue_address: "Toronto",
         start_time: "2026-10-24T14:00:00Z",
+        end_time: "2026-10-24T16:00:00Z",
+        capacity: 30,
+        image_url: null,
+        attendee_count: 0,
     },
     {
         id: 2,
         name: "Outdoor Yoga",
+        venue_id: 2,
         description: "A relaxing yoga session in a park.",
         venue_name: "Central Park",
         venue_address: "Toronto",
         start_time: "2026-10-25T14:00:00Z",
+        end_time: "2026-10-25T15:00:00Z",
+        capacity: 25,
+        image_url: null,
+        attendee_count: 0,
     },
 ];
 

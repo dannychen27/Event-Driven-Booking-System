@@ -1,3 +1,8 @@
+import type {
+    MockQuery,
+    MockTransactionClient,
+    TransactionDatabase,
+} from "../../utils/testHelpers";
 import { ConflictException } from "@nestjs/common";
 
 import { BOOKING_RESULT_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
@@ -11,8 +16,8 @@ import { BookingsService } from "../../../4. backend/src/bookings/bookings.servi
 
 describe("BookingsService.confirmHold", () => {
     let service: BookingsService;
-    let db: any;
-    let client: any;
+    let db: TransactionDatabase;
+    let client: MockTransactionClient;
 
     const userId = 1;
     const holdId = 10;
@@ -35,10 +40,12 @@ describe("BookingsService.confirmHold", () => {
     });
 
     beforeEach(() => {
-        client = { query: jest.fn() };
-        db = {};
+        client = { query: jest.fn() as MockQuery };
+        db = { transaction: jest.fn() as TransactionDatabase["transaction"] };
         mockTransaction(db, client);
-        service = new BookingsService(db);
+        service = new BookingsService(
+            db as unknown as ConstructorParameters<typeof BookingsService>[0],
+        );
     });
 
     it("should save an idempotency record when confirming a hold", async () => {

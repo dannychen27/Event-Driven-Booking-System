@@ -1,5 +1,5 @@
 import { VenuesService } from "../../../4. backend/src/venues/venues.service";
-import { expectNthQuery } from "../../utils/testHelpers";
+import { asDatabaseService, createMockQuery, expectNthQuery, type QueryExecutor } from "../../utils/testHelpers";
 import { mockGetVenue, mockVenueDoesNotExist } from "../helpers/venuesTestHelpers";
 import { VENUE_NOT_FOUND_MESSAGE } from "../fixtures/shared/errorMessageFixtures";
 import { BAHEN_CENTRE_VENUE_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
@@ -7,14 +7,14 @@ import { BAHEN_CENTRE_VENUE_FIXTURE } from "../fixtures/shared/sharedTestFixture
 
 describe("VenuesService.getVenue", () => {
     let service: VenuesService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
         db = {
-            query: jest.fn(),
+            query: createMockQuery(),
         };
 
-        service = new VenuesService(db);
+        service = new VenuesService(asDatabaseService(db));
     });
 
     it("should return the requested venue", async () => {
@@ -24,7 +24,7 @@ describe("VenuesService.getVenue", () => {
         const result = await service.getVenue(1);
 
         expect(result).toEqual(venue);
-        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.query.mock.calls).toHaveLength(1);
 
         expectNthQuery(db, 1, "FROM venues", [1]);
     });
@@ -35,7 +35,7 @@ describe("VenuesService.getVenue", () => {
         await expect(service.getVenue(999))
             .rejects.toThrow(VENUE_NOT_FOUND_MESSAGE);
 
-        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.query.mock.calls).toHaveLength(1);
 
         expectNthQuery(db, 1, "FROM venues", [999]);
     });

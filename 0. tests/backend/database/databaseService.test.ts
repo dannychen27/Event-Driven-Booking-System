@@ -6,7 +6,9 @@ jest.mock("../../../4. backend/node_modules/pg", () => ({
     Pool: jest.fn(),
 }));
 
-const MockPool = jest.requireMock("../../../4. backend/node_modules/pg").Pool as jest.Mock;
+const MockPool = jest.requireMock<{ Pool: jest.Mock }>(
+    "../../../4. backend/node_modules/pg",
+).Pool;
 
 
 describe("DatabaseService", () => {

@@ -13,16 +13,28 @@ describe("NaturalLanguageSearchService", () => {
     let service: NaturalLanguageSearchService;
 
     let eventsService: {
-        searchEvents: jest.Mock;
-        searchEventCandidates: jest.Mock;
+        searchEvents: jest.Mock<
+            ReturnType<EventsService['searchEvents']>,
+            Parameters<EventsService['searchEvents']>
+        >;
+        searchEventCandidates: jest.Mock<
+            ReturnType<EventsService['searchEventCandidates']>,
+            Parameters<EventsService['searchEventCandidates']>
+        >;
     };
 
     let interpreter: {
-        interpret: jest.Mock;
+        interpret: jest.Mock<
+            ReturnType<GeminiEventSearchInterpreter['interpret']>,
+            Parameters<GeminiEventSearchInterpreter['interpret']>
+        >;
     };
 
     let ranker: {
-        rank: jest.Mock;
+        rank: jest.Mock<
+            ReturnType<GeminiEventRanker['rank']>,
+            Parameters<GeminiEventRanker['rank']>
+        >;
     };
 
     const candidates = NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE;
@@ -37,12 +49,21 @@ describe("NaturalLanguageSearchService", () => {
 
     beforeEach(() => {
         eventsService = {
-            searchEvents: jest.fn().mockResolvedValue([]),
-            searchEventCandidates: jest.fn().mockResolvedValue(candidates),
+            searchEvents: jest.fn<
+                ReturnType<EventsService['searchEvents']>,
+                Parameters<EventsService['searchEvents']>
+            >().mockResolvedValue([]),
+            searchEventCandidates: jest.fn<
+                ReturnType<EventsService['searchEventCandidates']>,
+                Parameters<EventsService['searchEventCandidates']>
+            >().mockResolvedValue(candidates),
         };
 
         interpreter = {
-            interpret: jest.fn().mockResolvedValue({
+            interpret: jest.fn<
+                ReturnType<GeminiEventSearchInterpreter['interpret']>,
+                Parameters<GeminiEventSearchInterpreter['interpret']>
+            >().mockResolvedValue({
                 intent: 'relaxing outdoor activities',
                 startAfter: SEARCH_START_BOUNDARY,
                 startBefore: SEARCH_LATER_BOUNDARY,
@@ -50,7 +71,10 @@ describe("NaturalLanguageSearchService", () => {
         };
 
         ranker = {
-            rank: jest.fn().mockResolvedValue([2, 1]),
+            rank: jest.fn<
+                ReturnType<GeminiEventRanker['rank']>,
+                Parameters<GeminiEventRanker['rank']>
+            >().mockResolvedValue([2, 1]),
         };
 
         service = new NaturalLanguageSearchService(
@@ -90,13 +114,13 @@ describe("NaturalLanguageSearchService", () => {
                     keyword: "coffee",
                     startAfter: "2026-11-10T05:00:00.000Z",
                     startBefore: "2026-11-13T05:00:00.000Z",
-                    timeIntervals: expect.any(Array),
                 }),
             );
 
-            expect(
-                eventsService.searchEvents.mock.calls[0][0].timeIntervals,
-            ).not.toHaveLength(0);
+            const searchFilters = eventsService.searchEvents.mock.calls[0][0];
+
+            expect(Array.isArray(searchFilters.timeIntervals)).toBe(true);
+            expect(searchFilters.timeIntervals).not.toHaveLength(0);
 
             expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
             expect(interpreter.interpret).not.toHaveBeenCalled();

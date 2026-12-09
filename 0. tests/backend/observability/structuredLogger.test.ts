@@ -1,23 +1,27 @@
 import type { LogLevel } from '@nestjs/common';
 
-import { getLoggedEntry } from './structuredLoggerHelpers';
+import {
+    getLoggedEntries,
+    getLoggedEntry,
+    getLoggedOutput,
+} from './structuredLoggerHelpers';
 import { StructuredLogger } from '../../../4. backend/src/observability/structured-logger';
 
 
 describe('StructuredLogger', () => {
     let logger: StructuredLogger;
-    let stdoutSpy: jest.SpyInstance;
-    let stderrSpy: jest.SpyInstance;
+    let stdoutSpy: jest.SpiedFunction<typeof process.stdout.write>;
+    let stderrSpy: jest.SpiedFunction<typeof process.stderr.write>;
 
     beforeEach(() => {
         logger = new StructuredLogger();
 
         stdoutSpy = jest
             .spyOn(process.stdout, 'write')
-            .mockImplementation((() => true) as typeof process.stdout.write);
+            .mockImplementation(() => true);
         stderrSpy = jest
             .spyOn(process.stderr, 'write')
-            .mockImplementation((() => true) as typeof process.stderr.write);
+            .mockImplementation(() => true);
     });
 
     afterEach(() => {
@@ -37,7 +41,7 @@ describe('StructuredLogger', () => {
         expect(entry.timestamp).toEqual(expect.any(String));
         expect(Number.isNaN(Date.parse(entry.timestamp))).toBe(false);
         expect(stdoutSpy).toHaveBeenCalledTimes(1);
-        expect(stdoutSpy.mock.calls[0][0]).toMatch(/\n$/);
+        expect(getLoggedOutput(stdoutSpy)).toMatch(/\n$/);
     });
 
     it('should preserve object messages as structured JSON objects', () => {
@@ -161,13 +165,13 @@ describe('StructuredLogger', () => {
         expect(stdoutSpy).toHaveBeenCalledTimes(3);
         expect(stderrSpy).toHaveBeenCalledTimes(3);
 
-        const stdoutLevels = stdoutSpy.mock.calls.map((call) => {
-            return JSON.parse((call[0] as string).trim()).level;
-        });
+        const stdoutLevels = getLoggedEntries(stdoutSpy).map(
+            (entry) => entry.level,
+        );
 
-        const stderrLevels = stderrSpy.mock.calls.map((call) => {
-            return JSON.parse((call[0] as string).trim()).level;
-        });
+        const stderrLevels = getLoggedEntries(stderrSpy).map(
+            (entry) => entry.level,
+        );
 
         expect(stdoutLevels).toEqual(['log', 'debug', 'verbose']);
         expect(stderrLevels).toEqual(['error', 'warn', 'fatal']);
