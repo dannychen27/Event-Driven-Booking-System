@@ -84,6 +84,7 @@ Requirements:
 - Show individual progress and status at each applicable level. Do not assume that completing a child completes its parent.
 - Keep the original task or objective visible while working on its children and descendants.
 - Show the deepest known level of decomposition; do not truncate the hierarchy merely because it becomes lengthy.
+- When the applicable roadmap is organized beneath a root subsection (for example, `2.1 AI Orchestration and RAG`), begin the displayed hierarchy at that root subsection and include its complete descendant tree. Show every child milestone, nested subsection, task, and sibling branch beneath that root, not only the active branch. Preserve actual numbering and parent-child relationships. Do not include unrelated root subsections.
 - If a level is not defined in the roadmap, explicitly identify the missing level rather than inventing milestones or relationships.
 - If roadmap placement is unclear or unavailable, state that the hierarchy or progress at that level cannot yet be established.
 - Distinguish roadmap milestones from implementation subtasks and incidental technical discoveries.
@@ -139,21 +140,39 @@ Every deeper layer of work should have a clear justification connected to the or
 
 The purpose of scope monitoring is to make the depth, cost, dependencies, and opportunity cost of a rabbit hole visible so the user can make deliberate decisions about whether to continue.
 
-#### Collapsible Progress Checklists
+#### Full Progress Checklists
 
-Progress bars are compact and must remain visible. The detailed checklists should be independently collapsible to keep project-work responses readable.
+The complete progress checklist must always be displayed in every
+project-work response. It must never be hidden behind controls,
+collapsed, truncated, or replaced with a summary.
 
 Requirements:
 
-- Keep both progress bars, their headings, and their percentages visible at all times.
-- Provide a separate interactive **Show checklist / Hide checklist** control for each progress level.
-- The current-task checklist must be independently collapsible.
-- The parent-milestone checklist must be independently collapsible.
-- Collapsing one checklist must not affect the other checklist.
-- Hiding a checklist must never hide its progress bar, heading, or percentage.
-- Preserve all progress values, completion statuses, and checklist contents when toggling visibility.
-- Default both checklists to expanded unless the user requests otherwise.
-- Never truncate or replace checklist contents with a compact summary when expanded.
+- Display every current-task subtask and its explicit status.
+- Display every applicable parent-milestone deliverable and its explicit status.
+- Keep both progress bars, headings, percentages, and textual status labels
+  visible alongside their complete checklists.
+- Use colorful textual status labels or badges in ChatGPT responses.
+  Use consistent status colors and always include the status text; never
+  use non-ASCII decorative checklist symbols or checkbox glyphs.
+- Give every displayed roadmap milestone and task a substantive description,
+  regardless of its status. Explain what the work involves, why it matters,
+  what capability or outcome it leads to, and how it contributes to its
+  parent milestone.
+- Include relevant dependencies, sequencing, technical decisions,
+  constraints, and past implementation context when they help explain
+  the task's purpose or current state.
+- Distinguish completed, in-progress, partial, deferred, blocked, and
+  not-started work using explicit textual status labels.
+- Keep descriptions informative enough that the user can understand the
+  purpose and destination of each task without needing to open the roadmap.
+
+- Preserve native Markdown task-list syntax (`- [ ]` and `- [x]`) in
+  project documentation when interactive Markdown checklists are appropriate.
+- Include items that are deferred, not started, blocked, or unrelated to
+  the currently active descendant when they belong to the displayed scope.
+- Never omit checklist items to make a response shorter. If necessary,
+  continue the complete checklist in clearly connected sections.
 
 #### Milestone-Level Progress
 
