@@ -25,6 +25,15 @@ export default tseslint.config(
     },
   },
   {
+    files: ['0. tests/backend/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: ['../tsconfig.test.json'],
+      },
+    },
+  },
+  {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
       '@typescript-eslint/no-floating-promises': 'warn',
