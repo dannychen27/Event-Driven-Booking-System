@@ -152,6 +152,13 @@ Requirements:
 - Display every applicable parent-milestone deliverable and its explicit status.
 - Keep both progress bars, headings, percentages, and textual status labels
   visible alongside their complete checklists.
+- Render progress bars as actual graphical UI elements with a visual fill
+  proportional to the reported completion percentage. Do not represent
+  progress bars using ASCII art, repeated text characters, or Unicode
+  character approximations.
+- Display the numeric percentage and explicit textual status alongside
+  each graphical progress bar. Keep current-task and parent-milestone
+  progress visually distinct and independently measurable.
 - Use colorful textual status labels or badges in ChatGPT responses.
   Use consistent status colors and always include the status text; never
   use non-ASCII decorative checklist symbols or checkbox glyphs.
