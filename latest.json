@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "runId": "48225773597",
+  "runId": "48232327190",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-09T04:05:18.000Z",
-  "generatedAt": "2026-12-09T04:08:42.421Z",
-  "generatedAtDisplay": "December 08, 2026 at 11:08:42 p.m.",
-  "commit": "29b8872cfc919854b64710550976519a19716fda",
-  "commitShort": "29b8872",
+  "runStartedAt": "2026-12-09T04:57:23.000Z",
+  "generatedAt": "2026-12-09T05:00:33.096Z",
+  "generatedAtDisplay": "December 09, 2026 at 12:00:33 a.m.",
+  "commit": "f31173b0e53dbca54b337f78ad6123558b8a5537",
+  "commitShort": "f31173b",
   "branch": "feature/ai-orchestration",
   "backendStatements": 93.35,
   "backendBranches": 89.68,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "48225773597",
+  "sourceRunId": "48232327190",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-09T04:05:18.000Z"
+  "sourceRunStartedAt": "2026-12-09T04:57:23.000Z"
 }
