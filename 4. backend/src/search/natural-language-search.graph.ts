@@ -76,7 +76,7 @@ function buildNaturalLanguageSearchGraph(
 
 			const appliedFilters: SearchFilters = {
 				...dateResult.filters,
-				includePastEvents: plan.includePastEvents,
+				includePastEvents: plan.includePastEvents ?? false,
 				includeFutureEvents: plan.includeFutureEvents,
 				timeIntervals: timeResult.intervals
 			};

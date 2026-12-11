@@ -152,7 +152,9 @@ describe("NaturalLanguageSearchGraph", () => {
 		expect(interpreter.interpret).toHaveBeenCalledWith(query);
 		expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
 			"relaxing outdoor activities",
-			expect.any(Object)
+			expect.objectContaining({
+				includePastEvents: false
+			})
 		);
 		expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
 		expect(eventsService.getEventsByIds).toHaveBeenCalledWith([1, 2]);
@@ -165,6 +167,26 @@ describe("NaturalLanguageSearchGraph", () => {
 			status: "success",
 			events: [candidates[1], candidates[0]]
 		});
+	});
+
+	it("preserves explicit requests to include past events", async () => {
+		interpreter.interpret.mockResolvedValueOnce({
+			intent: "past outdoor activities",
+			includePastEvents: true
+		});
+
+		await graph.run(
+			createRequest({
+				query: "Find past outdoor events"
+			})
+		);
+
+		expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+			"past outdoor activities",
+			expect.objectContaining({
+				includePastEvents: true
+			})
+		);
 	});
 
 	it("skips ranking when the interpreted plan has no intent", async () => {
