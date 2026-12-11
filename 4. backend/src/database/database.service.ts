@@ -117,7 +117,7 @@ export class DatabaseService implements OnModuleDestroy {
 		lockKey: string,
 		callback: (client: PoolClient) => Promise<T>,
 	): Promise<T> {
-		if (!/^-?\\d+$/.test(lockKey)) {
+		if (!/^-?\d+$/.test(lockKey)) {
 			throw new Error('Advisory lock key must be a decimal integer string.');
 		}
 

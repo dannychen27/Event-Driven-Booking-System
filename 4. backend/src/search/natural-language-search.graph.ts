@@ -1,4 +1,5 @@
 import { END, START, StateGraph, StateSchema } from '@langchain/langgraph';
+import { Logger } from '@nestjs/common';
 import { z } from 'zod';
 
 import { EventWithAttendeeCount } from '../types/events/events.types';
@@ -27,6 +28,8 @@ const SearchGraphState = new StateSchema({
 	candidates: z.array(z.custom<EventWithAttendeeCount>()).default([]),
 	response: z.custom<NaturalLanguageSearchResponse>().optional(),
 });
+
+const logger = new Logger('NaturalLanguageSearchGraph');
 
 function buildNaturalLanguageSearchGraph(
 	eventsService: EventsService,
@@ -93,10 +96,43 @@ function buildNaturalLanguageSearchGraph(
 			const intent = state.plan.intent?.trim();
 
 			if (intent) {
-				const eventIds = await semanticSearchService.searchCandidates(
-					intent,
-					state.appliedFilters,
-				);
+				let eventIds: number[];
+
+				try {
+					eventIds = await semanticSearchService.searchCandidates(
+						intent,
+						state.appliedFilters,
+					);
+				} catch (error: unknown) {
+					logger.warn({
+						event: 'semantic_search.fallback',
+						reason: 'retrieval_error',
+						errorName: error instanceof Error ? error.name : 'UnknownError',
+						errorMessage:
+							error instanceof Error
+								? error.message
+								: 'Unknown semantic retrieval error',
+					});
+
+					return {
+						candidates: await eventsService.searchEventCandidates(
+							state.appliedFilters,
+						),
+					};
+				}
+
+				if (eventIds.length === 0) {
+					logger.warn({
+						event: 'semantic_search.fallback',
+						reason: 'empty_candidates',
+					});
+
+					return {
+						candidates: await eventsService.searchEventCandidates(
+							state.appliedFilters,
+						),
+					};
+				}
 
 				return {
 					candidates: await eventsService.getEventsByIds(eventIds),

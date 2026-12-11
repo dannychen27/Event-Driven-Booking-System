@@ -524,6 +524,32 @@ describe("DatabaseService", () => {
             expect(mockClient.release).toHaveBeenCalledWith();
         });
 
+        it("should accept negative decimal lock keys", async () => {
+            const negativeLockKey = "-72623859790382856";
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockResolvedValueOnce({ rows: [{ unlocked: true }] });
+
+            const callback = jest.fn().mockResolvedValue("result");
+
+            await expect(
+                service.withAdvisoryLock(negativeLockKey, callback),
+            ).resolves.toBe("result");
+
+            expect(mockClient.query).toHaveBeenNthCalledWith(
+                1,
+                "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
+                [negativeLockKey],
+            );
+            expect(mockClient.query).toHaveBeenNthCalledWith(
+                2,
+                "SELECT pg_advisory_unlock($1::bigint) AS unlocked",
+                [negativeLockKey],
+            );
+            expect(callback).toHaveBeenCalledWith(mockClient);
+        });
+
         it("should reject when another operation already holds the lock", async () => {
             mockClient.query.mockResolvedValueOnce({
                 rows: [{ acquired: false }],

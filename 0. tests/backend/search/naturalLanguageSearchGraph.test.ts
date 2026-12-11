@@ -186,42 +186,46 @@ describe("NaturalLanguageSearchGraph", () => {
     });
   });
 
-  it("skips ranking when candidate retrieval returns no events", async () => {
+  it("falls back to legacy retrieval when semantic search returns no candidates", async () => {
     semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
-    eventsService.getEventsByIds.mockResolvedValueOnce([]);
 
-    const result = await graph.run(
-      createRequest({
-        query: "Find relaxing outdoor activities",
-      }),
-    );
-
-    expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
-    expect(eventsService.getEventsByIds).toHaveBeenCalledWith([]);
-    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
-    expect(ranker.rank).not.toHaveBeenCalled();
-    expect(result).toMatchObject({
-      status: "success",
-      events: [],
-    });
-  });
-
-  it("propagates semantic retrieval errors without falling back to legacy retrieval", async () => {
-    const error = new Error("Semantic retrieval unavailable");
-    semanticSearchService.searchCandidates.mockRejectedValueOnce(error);
-
-    await expect(
-      graph.run(
-        createRequest({
-          query: "Find outdoor events",
-        }),
-      ),
-    ).rejects.toBe(error);
+    const query = "Find relaxing outdoor activities";
+    const result = await graph.run(createRequest({ query }));
 
     expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
     expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
-    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
-    expect(ranker.rank).not.toHaveBeenCalled();
+    expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+    expect(ranker.rank).toHaveBeenCalledWith(
+      query,
+      "relaxing outdoor activities",
+      candidates,
+    );
+    expect(result).toMatchObject({
+      status: "success",
+      events: [candidates[1], candidates[0]],
+    });
+  });
+
+  it("falls back to legacy retrieval when semantic search throws", async () => {
+    semanticSearchService.searchCandidates.mockRejectedValueOnce(
+      new Error("Semantic retrieval unavailable"),
+    );
+
+    const query = "Find outdoor events";
+    const result = await graph.run(createRequest({ query }));
+
+    expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
+    expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+    expect(ranker.rank).toHaveBeenCalledWith(
+      query,
+      "relaxing outdoor activities",
+      candidates,
+    );
+    expect(result).toMatchObject({
+      status: "success",
+      events: [candidates[1], candidates[0]],
+    });
   });
 
   it("propagates event hydration errors without ranking or falling back", async () => {

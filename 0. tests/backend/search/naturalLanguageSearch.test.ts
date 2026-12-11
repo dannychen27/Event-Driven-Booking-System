@@ -246,12 +246,22 @@ describe("NaturalLanguageSearchService", () => {
         expect(ranker.rank).not.toHaveBeenCalled();
     });
 
-    it('does not call the ranker when there are no candidates', async () => {
+    it('falls back to legacy retrieval and skips ranking when no candidates are found', async () => {
         semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
-        eventsService.getEventsByIds.mockResolvedValueOnce([]);
+        eventsService.searchEventCandidates.mockResolvedValueOnce([]);
 
         const result = await service.searchNaturalLanguage({
             query: 'Find relaxing outdoor activities',
+        });
+
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+        expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
+        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+            startAfter: SEARCH_START_BOUNDARY,
+            startBefore: SEARCH_LATER_BOUNDARY,
+            includePastEvents: undefined,
+            includeFutureEvents: undefined,
+            timeIntervals: undefined,
         });
 
         expect(result).toMatchObject({
