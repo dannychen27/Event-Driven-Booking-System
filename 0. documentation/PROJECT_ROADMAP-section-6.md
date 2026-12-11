@@ -55,3 +55,23 @@ This section records project-wide implementation decisions that should guide fut
 - Keep calendar selection state and date-range coordination in `CalendarSearchControls`; use `DateCalendar` for calendar rendering and `CompactTimePicker` for time entry.
 - Preserve canonical `HH:mm` values independently of the selected display format.
 - When changing responsive styles, preserve existing search, calendar, accessibility, and filtering behaviour and add focused regression coverage.
+
+### 6.6 Semantic Retrieval and Document Embeddings
+
+- Use Gemini embeddings to represent event and venue information for semantic retrieval.
+- Keep embedding dimensions consistent with the PostgreSQL `VECTOR(768)` column.
+- Store the embedding model identifier with every persisted embedding and filter retrieval by the configured model.
+- Use content hashes to avoid regenerating embeddings when source content and model have not changed.
+- Keep document embedding generation in the explicit backfill workflow; do not trigger a full backfill automatically during application startup.
+- Treat event and venue records as authoritative. Semantic retrieval returns candidate IDs; hydrate results from the existing event tables.
+- Treat semantic retrieval as an enhancement, not a replacement: provider failures or unavailable semantic candidates must not disable existing structured and keyword-search functionality.
+- Apply structured date and time constraints during retrieval and preserve deterministic relevance ordering.
+- Keep retrieval bounded to a maximum of 50 event candidates.
+- Use exact cosine-distance retrieval initially. Introduce approximate-nearest-neighbor indexes only when measured data volume and query performance justify them.
+- Keep the embedding migration separate from destructive database setup or reset workflows.
+- Run migrations and backfills only against an explicitly selected and authorized database. Never reset, reseed, or modify `booking_system_showcase` as part of embedding activation.
+- The document-embedding CLI must reject unsafe database targets before initializing the NestJS application context.
+- Keep inspection (`--inspect`), read-only classification (`--dry-run`), and write execution (`--confirm`) as distinct CLI modes. Do not allow these modes to be combined.
+- Implement dry-run inspection inside an explicit PostgreSQL `BEGIN READ ONLY` transaction and always roll it back. Do not call the embedding provider or write database records during dry-run execution.
+- Use per-document savepoints during dry-run inspection so an individual lookup failure can be rolled back without aborting the entire read-only transaction. If savepoint recovery fails, allow the transaction to fail safely.
+- Never execute the write-enabled backfill or apply the embedding migration without explicit authorization of the intended database target.

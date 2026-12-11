@@ -6,16 +6,75 @@ The project's strategic development priorities are organized into three sequenti
 
 **Priority:** First
 
-Build on the existing Gemini event search interpreter to develop more sophisticated, stateful AI-powered event discovery.
+Build on the existing Gemini search interpreter with stateful orchestration, retrieval-augmented generation, and semantic event discovery.
 
-- [ ] Develop familiarity with LangChain fundamentals.
-- [ ] Explore LangGraph for stateful AI workflows.
-- [ ] Implement RAG over event, venue, and policy information.
-- [ ] Develop intelligent event discovery and recommendation capabilities.
-- [ ] Establish retrieval, grounding, and workflow evaluation.
-- [ ] Integrate the resulting AI workflows into the NestJS backend.
+#### Learning and Further Exploration
 
-**Initial milestone:** Evolve the existing event search interpreter into a LangGraph-powered workflow. Establish a measurable evaluation baseline before introducing RAG.
+- [ ] Study LangChain's core abstractions, including models, prompts, output parsers, and runnable composition.
+- [ ] Understand how LangChain integrates with embedding models and vector stores for semantic retrieval.
+- [ ] Explore document loading, text splitting, and chunking strategies for retrieval-augmented generation.
+- [ ] Compare LangChain's retrieval abstractions with the project's direct Gemini and PostgreSQL/pgvector integration.
+- [ ] Evaluate when LangChain components would provide meaningful benefits over the existing implementation without introducing unnecessary dependencies.
+
+#### LangGraph Orchestration and Search Integration
+
+**Status:** Implemented and tested.
+
+- [x] Implement the LangGraph-powered natural-language search workflow.
+- [x] Integrate Gemini interpretation, filter reconciliation, retrieval, and result ranking.
+- [x] Preserve the existing structured-search and keyword-search paths.
+- [x] Preserve calendar-only searches without unnecessary Gemini requests.
+- [x] Add regression coverage for orchestration, validation, and provider failures.
+
+#### RAG and Semantic Retrieval
+
+**Status:** Implemented and tested; production schema, configuration, and persisted embeddings verified. Deployed semantic search remains outstanding.
+
+- [x] Implement Gemini document embeddings for event and venue information.
+- [x] Persist embeddings with content hashes and model identifiers.
+- [x] Implement semantic retrieval using PostgreSQL vector similarity.
+- [x] Apply structured date and time constraints during retrieval.
+- [x] Hydrate retrieved IDs using authoritative event records.
+- [x] Preserve semantic relevance ordering and bounded candidate retrieval.
+- [x] Add embedding, retrieval, and persistence regression tests.
+- [x] Implement and test a read-only document-embedding backfill dry run, including insert/update/skip classification and per-document failure isolation.
+- [x] Validate migration constraints and retrieval SQL against an isolated database.
+
+**Production verification completed:**
+
+- [x] Verify the production database contains the embedding schema introduced by migration 007 and the pgvector extension.
+- [x] Confirm `GEMINI_API_KEY` is configured in the production backend environment.
+- [x] Verify 12 persisted embeddings: 8 events and 4 venues, all with populated 768-dimensional vectors using `gemini-embedding-2`.
+
+**Remaining operational work:**
+
+- [x] Verify production document embeddings through endpoint inspection and read-only dry run; no write-enabled backfill was necessary (12 unchanged, 0 failures).
+- [x] Add regression coverage for provider failures and preservation of existing search paths.
+- [x] Verify existing search behavior when semantic retrieval returns no candidates.
+- [ ] Deploy the AI orchestration implementation and verify graceful fallback.
+- [ ] Verify semantic search through the deployed application.
+
+#### Evaluation and Reliability
+
+**Status:** Existing interpreter and semantic retrieval evaluations complete; production-scale validation remains outstanding.
+
+- [x] Build a 50-case Gemini regression benchmark.
+- [x] Create an independent 35-query holdout suite.
+- [x] Verify all 35 holdout queries produce schema-valid output.
+- [x] Verify all 14 objectively scored holdout cases pass.
+- [x] Add focused tests for embedding generation, persistence, retrieval, and provider errors.
+- [x] Establish a controlled semantic retrieval benchmark using event and venue queries.
+- [x] Record retrieval-quality results before considering additional retrieval infrastructure.
+
+**Implementation constraints:**
+
+- Keep retrieval and database access backend-controlled.
+- Preserve structured search independently of semantic retrieval.
+- Do not introduce approximate-nearest-neighbor indexes until data volume justifies them.
+- Keep policy-document retrieval as future scope unless explicitly implemented.
+- Never run migrations or backfills against `booking_system_showcase`.
+
+**Initial milestone:** Complete operational activation and verify semantic retrieval against the deployed application before expanding the AI feature set.
 
 ### 2.2 Infrastructure and Distributed Systems
 

@@ -330,3 +330,8 @@ Do not bundle it with ESLint/Prettier configuration or lint-remediation commits.
 - [ ] Review and reduce unnecessary PostgreSQL output in development and test workflows.
 - [ ] Search the entire codebase for `console.log` and similar direct console statements, and remove or replace unnecessary occurrences.
 - [ ] Preserve intentional error reporting and useful diagnostic logging; do not blindly remove logging that serves an operational purpose.
+
+Run commands from the project root by default. Avoid cd into subdirectories;
+use root-relative paths and package/workspace commands instead.
+
+If a command genuinely requires changing directories, I'll explain why.

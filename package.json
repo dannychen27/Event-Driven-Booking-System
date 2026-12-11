@@ -46,6 +46,10 @@
     "hooks:install": "bash scripts/install-git-hooks.sh",
     "test:frontend-security": "npm run build:frontend && node scripts/check-frontend-bundle-security.cjs && node scripts/check-source-security.cjs && node scripts/check-source-security.cjs --self-test",
     "evaluate:gemini-search": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-benchmark.ts\"",
-    "evaluate:gemini-search:holdout": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-holdout.ts\""
+    "evaluate:gemini-search:holdout": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/gemini-search/run-holdout.ts\"",
+    "evaluate:semantic-retrieval": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-retrieval.ts\"",
+    "evaluate:full-pipeline": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-full-pipeline.ts\"",
+    "test:evaluate:full-pipeline": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-full-pipeline.self-test.ts\"",
+    "backfill:document-embeddings": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"4. backend/scripts/backfill-document-embeddings.ts\""
   }
 }

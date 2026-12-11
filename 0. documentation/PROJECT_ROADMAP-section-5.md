@@ -502,7 +502,7 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 
 **Priority:** High
 
-**Status:** Complete — all 58 Section 2.1 acceptance criteria have been verified.
+**Status:** Complete — the demo-readiness acceptance criteria have been verified. AI orchestration and semantic retrieval are tracked separately in Section 2.1.
 The booking-history lifecycle is complete across all five My Bookings views, including cancellation,
 rebooking, and persistence after refresh.
 
@@ -533,9 +533,9 @@ Make the live booking application and its coverage reports independently discove
 - [x] Verify successful CI runs automatically publish updated coverage reports.
 - [x] Verify coverage report publishing does not affect the live booking application.
 
-#### AI Search Observability
+#### Regression Test Baseline
 
-The centralized test suites currently pass: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage is 91.89%, and frontend statement coverage is 95.02%.
+**Historical verification snapshot:** At the time this milestone was completed, the centralized test suites passed: 501 backend tests across 40 suites, 324 frontend tests across 40 files, 61 Playwright browser tests, 17 E2E tests, and 62 integration tests. Backend statement coverage was 91.89%, and frontend statement coverage was 95.02%.
 
 Playwright specs are centralized under `0. tests/frontend/e2e/`, and the health controller test is included in the centralized backend test structure. Vitest excludes Playwright specs from unit-test discovery. The full CI/CD pipeline passed after these test-structure changes, including the deployment workflow.
 The demo-readiness milestone is complete; remaining work proceeds under Deployment and Production Readiness.
@@ -1262,3 +1262,69 @@ Reduce unnecessary console output and redundant logging across the repository's 
 - One redundant JSON metadata dump was removed; the remaining 212 direct console calls were reviewed and intentionally preserved.
 - The console inventory was a source-level audit of direct console methods, not an AST-level audit of every possible logging mechanism.
 - Meaningful operational logging, error reporting, benchmark output, security audit output, and failure diagnostics were preserved.
+
+### 5.41 Safe Document Embedding Backfill and Dry-Run Tooling
+
+**Priority:** High
+
+**Status:** Completed — December 10, 2026
+
+Implement a controlled document-embedding backfill workflow for event and venue records. Provide a read-only dry-run mode that can classify the required embedding changes before any write-enabled backfill is authorized.
+
+#### Database Transaction Safety
+
+- [x] Add a reusable `DatabaseService.readOnlyTransaction()` helper.
+- [x] Begin transactions with PostgreSQL `BEGIN READ ONLY`.
+- [x] Roll back successful read-only transactions rather than committing them.
+- [x] Safely attempt rollback after transaction or callback failures.
+- [x] Always release the acquired database client.
+- [x] Preserve the original transaction error if rollback also fails.
+
+#### Document Embedding Dry Run
+
+- [x] Inspect event and venue source records using the read-only transaction client.
+- [x] Calculate content hashes using the same source-content representation as the write-enabled backfill.
+- [x] Classify missing embeddings as would-insert.
+- [x] Classify changed content or embedding models as would-update.
+- [x] Classify unchanged content and model combinations as skipped.
+- [x] Collect per-document inspection failures without losing subsequent inspection results.
+- [x] Use savepoints to recover from individual PostgreSQL lookup failures.
+- [x] Avoid embedding-provider calls and database writes during dry-run execution.
+
+#### CLI Safety and Reporting
+
+- [x] Add an exclusive `--dry-run` mode.
+- [x] Preserve the non-connecting `--inspect` mode.
+- [x] Require explicit `--confirm` authorization for write-enabled backfill execution.
+- [x] Reject conflicting or duplicate CLI arguments.
+- [x] Validate the database target before initializing the NestJS application context.
+- [x] Preserve the `booking_system_showcase` database safety guard.
+- [x] Report discovered, would-insert, would-update, skipped, and failed document counts.
+- [x] Return a non-zero exit code when document inspection failures occur.
+- [x] Close the NestJS application context after execution.
+
+#### Regression Coverage and Verification
+
+- [x] Test read-only transaction success, rollback, error handling, and client cleanup.
+- [x] Test dry-run insert, update, skip, and per-document failure classification.
+- [x] Test CLI argument validation, reporting, failure handling, and database-target protection.
+- [x] Run the focused regression suites: 71 tests across 3 suites passed.
+- [x] Run the backend TypeScript build successfully.
+- [x] Run non-mutating ESLint against all 3 production implementation files with zero errors and warnings.
+- [x] Verify tracked-diff whitespace and trailing whitespace across 7 feature files.
+
+**Operational work intentionally outstanding:**
+
+- [ ] Apply migration 007 to an explicitly selected application database.
+- [ ] Execute the dry-run CLI against an explicitly authorized database target.
+- [ ] Review dry-run classifications and failures before authorizing writes.
+- [ ] Run the write-enabled backfill only after explicit authorization.
+- [ ] Verify persisted event and venue embeddings and deployed semantic retrieval.
+
+**Implementation constraints:**
+
+- Dry-run verification is not evidence that a database migration or backfill has been executed.
+- Do not run the write-enabled CLI or modify any database without explicit authorization of the intended target.
+- Never reset, reseed, or modify `booking_system_showcase`.
+
+**Scope:** Read-only transaction support, document-embedding inspection, backfill CLI safety, and focused regression verification. No database migration or operational backfill was executed as part of this milestone.
