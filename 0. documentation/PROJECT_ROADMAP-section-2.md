@@ -17,7 +17,7 @@ semantic event discovery.
 - [ ] Explore document loading, text splitting, and chunking strategies for retrieval-augmented generation.
 - [ ] Compare LangChain's retrieval abstractions with the project's direct Gemini and PostgreSQL/pgvector integration.
 - [ ] Evaluate when LangChain components would provide meaningful benefits over the existing implementation without
-  introducing unnecessary dependencies.
+	introducing unnecessary dependencies.
 
 #### LangGraph Orchestration and Search Integration
 
@@ -31,7 +31,8 @@ semantic event discovery.
 
 #### RAG and Semantic Retrieval
 
-**Status:** Implemented and tested; production schema, configuration, and persisted embeddings verified. Deployed semantic search verified through live application queries.
+**Status:** Implemented and tested; production schema, configuration, and persisted embeddings verified. Deployed
+semantic search verified through live application queries.
 
 - [x] Implement Gemini document embeddings for event and venue information.
 - [x] Persist embeddings with content hashes and model identifiers.
@@ -41,26 +42,26 @@ semantic event discovery.
 - [x] Preserve semantic relevance ordering and bounded candidate retrieval.
 - [x] Add embedding, retrieval, and persistence regression tests.
 - [x] Implement and test a read-only document-embedding backfill dry run, including insert/update/skip classification
-  and per-document failure isolation.
+	and per-document failure isolation.
 - [x] Validate migration constraints and retrieval SQL against an isolated database.
 
 **Production verification completed:**
 
 - [x] Verify the production database contains the embedding schema introduced by migration 007 and the pgvector
-  extension.
+	extension.
 - [x] Confirm `GEMINI_API_KEY` is configured in the production backend environment.
 - [x] Verify 12 persisted embeddings: 8 events and 4 venues, all with populated 768-dimensional vectors using
-  `gemini-embedding-2`.
+	`gemini-embedding-2`.
 
 **Remaining operational work:**
 
 - [x] Verify production document embeddings through endpoint inspection and read-only dry run; no write-enabled backfill
-  was necessary (12 unchanged, 0 failures).
+	was necessary (12 unchanged, 0 failures).
 - [x] Add regression coverage for provider failures and preservation of existing search paths.
 - [x] Verify existing search behavior when semantic retrieval returns no candidates.
 - [x] Deploy the AI orchestration implementation.
 - [x] Verify graceful fallback through automated tests covering semantic retrieval errors and empty candidate results.
-- [ ] Verify a semantic-retrieval fallback event in production logs.
+- [x] Verify a semantic-retrieval fallback event in production logs.
 - [x] Verify semantic search through the deployed application.
 
 #### Evaluation and Reliability
@@ -141,9 +142,9 @@ The intended progression is:
 
 1. **Intelligent application:** Build on the existing AI search foundation and introduce more capable AI workflows.
 2. **Production infrastructure:** Develop the operational architecture needed to deploy, monitor, and scale the
-   application.
+	 application.
 3. **Multi-user product:** Introduce authentication and authorization to support real users and secure ownership
-   boundaries.
+	 boundaries.
 
 Do not introduce additional features or redesign completed interfaces merely to clear roadmap checkboxes. Prefer focused
 verification and evidence-based fixes.
