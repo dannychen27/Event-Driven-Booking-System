@@ -22,9 +22,13 @@ if [[ -z "$DB_USER" ]]; then
   exit 1
 fi
 
-# Prevent inherited Neon credentials from overriding local authentication.
+# Preserve GitHub Actions' configured test database credentials.
+# Locally, avoid inheriting credentials from another database.
 export PGUSER="$DB_USER"
-unset PGPASSWORD
+
+if [[ "${GITHUB_ACTIONS:-}" != "true" ]]; then
+  unset PGPASSWORD
+fi
 
 # Terminate existing connections before resetting the test database.
 psql --quiet \

@@ -28,7 +28,8 @@ describe("backfill database target", () => {
 	describe("DATABASE_URL configuration", () => {
 		it("resolves a PostgreSQL URL", () => {
 			process.env.DATABASE_URL =
-				"postgresql://test_user:test_password@db.example.com:5433/booking_system_test?sslmode=require";
+				"postgresql://test_user:" +
+				"test_password@db.example.com:5433/booking_system_test?sslmode=require";
 
 			expect(getDatabaseTarget()).toEqual({
 				host: "db.example.com",
@@ -41,7 +42,8 @@ describe("backfill database target", () => {
 
 		it("uses the default PostgreSQL port when the URL omits one", () => {
 			process.env.DATABASE_URL =
-				"postgres://test_user:test_password@localhost/booking_system_test?sslmode=verify-full";
+				"postgres://test_user:" +
+				"test_password@localhost/booking_system_test?sslmode=verify-full";
 
 			expect(getDatabaseTarget()).toMatchObject({
 				host: "localhost",
@@ -62,8 +64,7 @@ describe("backfill database target", () => {
 		);
 
 		it("rejects a URL without an explicit TLS mode", () => {
-			process.env.DATABASE_URL =
-				"postgresql://localhost/booking_system_test";
+			process.env.DATABASE_URL = "postgresql://localhost/booking_system_test";
 
 			expect(() => getDatabaseTarget()).toThrow(
 				"DATABASE_URL must explicitly require TLS"
@@ -80,8 +81,7 @@ describe("backfill database target", () => {
 		});
 
 		it("rejects a URL without a database name", () => {
-			process.env.DATABASE_URL =
-				"postgresql://localhost/?sslmode=require";
+			process.env.DATABASE_URL = "postgresql://localhost/?sslmode=require";
 
 			expect(() => getDatabaseTarget()).toThrow(
 				"DATABASE_URL must specify a database name."

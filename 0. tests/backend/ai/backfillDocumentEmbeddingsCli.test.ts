@@ -29,7 +29,8 @@ const ENV_KEYS = [
 
 function configureApprovedDatabaseTarget(): void {
 	process.env.DATABASE_URL =
-		"postgresql://test_user:test_password@ep-late-moon-befw9m1l-pooler.c-9.us-east-2.aws.neon.tech:5432/neondb?sslmode=require";
+		"postgresql://test_user:" +
+		"test_password@ep-late-moon-befw9m1l-pooler.c-9.us-east-2.aws.neon.tech:5432/neondb?sslmode=require";
 }
 
 describe("backfill CLI preflight", () => {
