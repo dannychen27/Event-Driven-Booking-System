@@ -389,6 +389,247 @@ describe("DatabaseService", () => {
         });
     });
 
+    describe("readOnlyTransaction", () => {
+        beforeEach(() => {
+            service = new DatabaseService();
+            mockClient.query.mockResolvedValue({ rows: [] });
+        });
+
+        it("should roll back a successful read-only transaction and return its result", async () => {
+            const callbackResult = { total: 12 };
+            const callback = jest.fn().mockResolvedValue(callbackResult);
+
+            await expect(
+                service.readOnlyTransaction(callback),
+            ).resolves.toBe(callbackResult);
+
+            expect(mockPool.connect).toHaveBeenCalledTimes(1);
+            expect(mockClient.query.mock.calls).toEqual([
+                ["BEGIN READ ONLY"],
+                ["ROLLBACK"],
+            ]);
+            expect(callback).toHaveBeenCalledWith(mockClient);
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+        });
+
+        it("should roll back when the read-only callback fails", async () => {
+            const error = new Error("Read-only operation failed");
+            const callback = jest.fn().mockRejectedValue(error);
+
+            await expect(
+                service.readOnlyTransaction(callback),
+            ).rejects.toBe(error);
+
+            expect(mockClient.query.mock.calls).toEqual([
+                ["BEGIN READ ONLY"],
+                ["ROLLBACK"],
+            ]);
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+        });
+
+        it("should release the client when BEGIN READ ONLY fails", async () => {
+            const error = new Error("Read-only transaction start failed");
+            mockClient.query.mockRejectedValueOnce(error);
+
+            const callback = jest.fn();
+
+            await expect(
+                service.readOnlyTransaction(callback),
+            ).rejects.toBe(error);
+
+            expect(callback).not.toHaveBeenCalled();
+            expect(mockClient.query.mock.calls).toEqual([
+                ["BEGIN READ ONLY"],
+                ["ROLLBACK"],
+            ]);
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+        });
+
+        it("should preserve the original error when ROLLBACK also fails", async () => {
+            const originalError = new Error("Read-only operation failed");
+            const rollbackError = new Error("Rollback failed");
+
+            const loggerSpy = jest
+                .spyOn(Logger.prototype, "error")
+                .mockImplementation();
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [] })
+                .mockRejectedValueOnce(rollbackError);
+
+            const callback = jest.fn().mockRejectedValue(originalError);
+
+            await expect(
+                service.readOnlyTransaction(callback),
+            ).rejects.toBe(originalError);
+
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+            expect(loggerSpy).toHaveBeenCalledWith(
+                "Transaction rollback failed",
+                rollbackError.stack,
+            );
+
+            loggerSpy.mockRestore();
+        });
+
+        it("should release the client when the final rollback fails", async () => {
+            const error = new Error("Final rollback failed");
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [] })
+                .mockRejectedValueOnce(error);
+
+            const callback = jest.fn().mockResolvedValue("result");
+
+            await expect(
+                service.readOnlyTransaction(callback),
+            ).rejects.toBe(error);
+
+            expect(callback).toHaveBeenCalledWith(mockClient);
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+        });
+    });
+
+    describe("withAdvisoryLock", () => {
+        const lockKey = "72623859790382856";
+
+        beforeEach(() => {
+            service = new DatabaseService();
+        });
+
+        it("should acquire the lock, pass the dedicated client to the callback, and release the lock", async () => {
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockResolvedValueOnce({ rows: [{ unlocked: true }] });
+
+            const callback = jest.fn().mockResolvedValue("backfill result");
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).resolves.toBe("backfill result");
+
+            expect(mockPool.connect).toHaveBeenCalledTimes(1);
+            expect(mockClient.query.mock.calls).toEqual([
+                [
+                    "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
+                    [lockKey],
+                ],
+                [
+                    "SELECT pg_advisory_unlock($1::bigint) AS unlocked",
+                    [lockKey],
+                ],
+            ]);
+            expect(callback).toHaveBeenCalledWith(mockClient);
+            expect(mockClient.release).toHaveBeenCalledTimes(1);
+            expect(mockClient.release).toHaveBeenCalledWith();
+        });
+
+        it("should reject when another operation already holds the lock", async () => {
+            mockClient.query.mockResolvedValueOnce({
+                rows: [{ acquired: false }],
+            });
+
+            const callback = jest.fn();
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).rejects.toThrow("Advisory lock " + lockKey + " is already held.");
+
+            expect(callback).not.toHaveBeenCalled();
+            expect(mockClient.query).toHaveBeenCalledTimes(1);
+            expect(mockClient.release).toHaveBeenCalledWith();
+        });
+
+        it("should release the lock when the callback fails", async () => {
+            const callbackError = new Error("Backfill operation failed");
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockResolvedValueOnce({ rows: [{ unlocked: true }] });
+
+            const callback = jest.fn().mockRejectedValue(callbackError);
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).rejects.toBe(callbackError);
+
+            expect(mockClient.query).toHaveBeenCalledTimes(2);
+            expect(mockClient.release).toHaveBeenCalledWith();
+        });
+
+        it("should discard the connection when lock acquisition fails", async () => {
+            const acquisitionError = new Error("Lock query failed");
+            mockClient.query.mockRejectedValueOnce(acquisitionError);
+
+            const callback = jest.fn();
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).rejects.toBe(acquisitionError);
+
+            expect(callback).not.toHaveBeenCalled();
+            expect(mockClient.release).toHaveBeenCalledWith(acquisitionError);
+        });
+
+        it("should discard the connection and reject when unlocking fails", async () => {
+            const unlockError = new Error("Unlock query failed");
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockRejectedValueOnce(unlockError);
+
+            const callback = jest.fn().mockResolvedValue("result");
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).rejects.toBe(unlockError);
+
+            expect(callback).toHaveBeenCalledWith(mockClient);
+            expect(mockClient.release).toHaveBeenCalledWith(unlockError);
+        });
+
+        it("should preserve the callback error when unlocking also fails", async () => {
+            const callbackError = new Error("Backfill failed");
+            const unlockError = new Error("Unlock failed");
+
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockRejectedValueOnce(unlockError);
+
+            const callback = jest.fn().mockRejectedValue(callbackError);
+
+            await expect(
+                service.withAdvisoryLock(lockKey, callback),
+            ).rejects.toBe(callbackError);
+
+            expect(mockClient.release).toHaveBeenCalledWith(unlockError);
+        });
+
+        it("should reject a non-decimal lock key without acquiring a connection", async () => {
+            await expect(
+                service.withAdvisoryLock("not-a-number", jest.fn()),
+            ).rejects.toThrow(
+                "Advisory lock key must be a decimal integer string.",
+            );
+
+            expect(mockPool.connect).not.toHaveBeenCalled();
+        });
+
+        it("should discard the connection if PostgreSQL reports that the lock was not released", async () => {
+            mockClient.query
+                .mockResolvedValueOnce({ rows: [{ acquired: true }] })
+                .mockResolvedValueOnce({ rows: [{ unlocked: false }] });
+
+            await expect(
+                service.withAdvisoryLock(lockKey, jest.fn().mockResolvedValue("result")),
+            ).rejects.toThrow("Failed to release advisory lock");
+
+            expect(mockClient.release).toHaveBeenCalledWith(
+                expect.any(Error),
+            );
+        });
+    });
+
     describe("onModuleDestroy", () => {
         beforeEach(() => {
             service = new DatabaseService();

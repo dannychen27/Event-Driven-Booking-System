@@ -3,12 +3,14 @@ import {
     ServiceUnavailableException,
     BadGatewayException,
 } from '@nestjs/common';
+import { ApiError } from '@google/genai';
 
 import { NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
 import { EventsService } from '../../../4. backend/src/events/events.service';
 import { GeminiEventRanker } from '../../../4. backend/src/events/search/gemini-event-ranker';
 import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
 import { NaturalLanguageSearchService } from '../../../4. backend/src/search/natural-language-search.service';
+import type { SemanticSearchService } from '../../../4. backend/src/search/semantic-search.service';
 import { InvalidGeminiSearchPlanError } from "../../../4. backend/src/events/search/InvalidGeminiSearchPlanError";
 
 
@@ -17,12 +19,16 @@ describe("NaturalLanguageSearchService", () => {
     let eventsService: {
         searchEvents: jest.Mock;
         searchEventCandidates: jest.Mock;
+        getEventsByIds: jest.Mock;
     };
     let interpreter: {
         interpret: jest.Mock;
     };
     let ranker: {
         rank: jest.Mock;
+    };
+    let semanticSearchService: {
+        searchCandidates: jest.Mock;
     };
 
     const candidates = NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE;
@@ -31,6 +37,7 @@ describe("NaturalLanguageSearchService", () => {
         eventsService = {
             searchEvents: jest.fn().mockResolvedValue([]),
             searchEventCandidates: jest.fn().mockResolvedValue(candidates),
+            getEventsByIds: jest.fn().mockResolvedValue(candidates),
         };
 
         interpreter = {
@@ -43,10 +50,17 @@ describe("NaturalLanguageSearchService", () => {
             rank: jest.fn().mockResolvedValue([2, 1]),
         };
 
+        semanticSearchService = {
+            searchCandidates: jest.fn().mockResolvedValue(
+                candidates.map((candidate) => candidate.id),
+            ),
+        };
+
         service = new NaturalLanguageSearchService(
             eventsService as unknown as EventsService,
             interpreter as unknown as GeminiEventSearchInterpreter,
             ranker as unknown as GeminiEventRanker,
+            semanticSearchService as unknown as SemanticSearchService,
         );
     });
 
@@ -55,7 +69,9 @@ describe("NaturalLanguageSearchService", () => {
     });
 
     it('maps interpreter service-unavailable errors to ServiceUnavailableException', async () => {
-        interpreter.interpret.mockRejectedValueOnce({ status: 503 });
+        interpreter.interpret.mockRejectedValueOnce(
+            new ApiError({ message: 'Gemini temporarily unavailable', status: 503 }),
+        );
 
         await expect(service.searchNaturalLanguage({ query: 'Find coffee events' }))
             .rejects.toThrow(ServiceUnavailableException);
@@ -65,7 +81,9 @@ describe("NaturalLanguageSearchService", () => {
     });
 
     it('maps ranker service-unavailable errors to ServiceUnavailableException', async () => {
-        ranker.rank.mockRejectedValueOnce({ status: 503 });
+        ranker.rank.mockRejectedValueOnce(
+            new ApiError({ message: 'Gemini temporarily unavailable', status: 503 }),
+        );
 
         await expect(service.searchNaturalLanguage({ query: 'Find coffee events' }))
             .rejects.toThrow(ServiceUnavailableException);
@@ -93,7 +111,9 @@ describe("NaturalLanguageSearchService", () => {
             service.searchNaturalLanguage({ query: 'Find coffee events' }),
         ).rejects.toThrow(ServiceUnavailableException);
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalled();
+        expect(eventsService.getEventsByIds).toHaveBeenCalledWith(
+            candidates.map((candidate) => candidate.id),
+        );
     });
 
     it('returns a controlled unavailable error when Gemini interpretation times out', async () => {
@@ -120,10 +140,10 @@ describe("NaturalLanguageSearchService", () => {
     });
 
     it('returns a controlled unavailable error when Gemini returns 504', async () => {
-        const deadlineError = Object.assign(
-            new Error('Deadline expired before operation could complete.'),
-            { status: 504 },
-        );
+        const deadlineError = new ApiError({
+            message: 'Deadline expired before operation could complete.',
+            status: 504,
+        });
 
         interpreter.interpret.mockRejectedValueOnce(deadlineError);
 

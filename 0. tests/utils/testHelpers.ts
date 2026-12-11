@@ -32,12 +32,26 @@ export type TransactionDatabase = {
     >;
 };
 
+export type ReadOnlyTransactionCallback = (
+    client: PoolClient,
+) => Promise<unknown>;
+
+export type ReadOnlyTransactionDatabase = {
+    readOnlyTransaction: jest.Mock<
+        Promise<unknown>,
+        [callback: ReadOnlyTransactionCallback]
+    >;
+};
+
 /**
  * Bridges a lightweight Jest query mock to the production DatabaseService
  * constructor type. This is a test-only adapter; it does not alter runtime behavior.
  */
 export const asDatabaseService = (
-    mock: QueryExecutor | TransactionDatabase,
+    mock:
+        | QueryExecutor
+        | TransactionDatabase
+        | ReadOnlyTransactionDatabase,
 ): DatabaseService => mock as unknown as DatabaseService;
 
 export const expectNthQuery = (
