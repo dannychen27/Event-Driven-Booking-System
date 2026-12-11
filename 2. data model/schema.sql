@@ -1,3 +1,5 @@
+CREATE EXTENSION IF NOT EXISTS vector;
+
 -- So I'd say your next mini-milestone is:
 --
 -- Turn this conceptual schema into a proper relational schema with PKs, FKs,
@@ -76,4 +78,29 @@ CREATE TABLE idempotency_requests (
     response_body       JSONB           NOT NULL,
     created_at          TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, operation, idempotency_key)
+);
+
+-- Store semantic representations separately from authoritative source records.
+-- Event and venue documents can be independently embedded and refreshed.
+
+CREATE TABLE document_embeddings (
+    id              BIGSERIAL       PRIMARY KEY,
+    event_id        INT             REFERENCES events(id) ON DELETE CASCADE,
+    venue_id        INT             REFERENCES venues(id) ON DELETE CASCADE,
+    chunk_index     INT             NOT NULL DEFAULT 0
+                    CHECK (chunk_index >= 0),
+    content         TEXT            NOT NULL
+                    CHECK (BTRIM(content) <> ''),
+    content_hash    VARCHAR(64)     NOT NULL
+                    CHECK (content_hash ~ '^[a-f0-9]{64}$'),
+    embedding       VECTOR(768)     NOT NULL,
+    embedding_model VARCHAR(100)   NOT NULL
+                    CHECK (BTRIM(embedding_model) <> ''),
+    created_at      TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      TIMESTAMPTZ     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (
+        (event_id IS NOT NULL AND venue_id IS NULL)
+        OR
+        (event_id IS NULL AND venue_id IS NOT NULL)
+    )
 );

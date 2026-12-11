@@ -292,6 +292,62 @@ describe("EventsService.searchEventCandidates", () => {
         );
     });
 
+    it("should hydrate events while preserving semantic relevance order", async () => {
+        const hydratedEvents = [
+            { id: 12, name: "Event 12" },
+            { id: 7, name: "Event 7" },
+            { id: 24, name: "Event 24" },
+        ];
+
+        (db.query as jest.Mock).mockResolvedValueOnce({
+            rows: hydratedEvents,
+        });
+
+        const result = await service.getEventsByIds([12, 7, 24]);
+
+        expect(result).toEqual(hydratedEvents);
+        expect(db.query).toHaveBeenCalledTimes(1);
+        expect(db.query).toHaveBeenCalledWith(
+            expect.stringContaining("array_position($1::int[], e.id)"),
+            [[12, 7, 24]],
+        );
+
+        expect(result.map((event) => event.id)).toEqual([12, 7, 24]);
+    });
+
+    it("should retrieve authoritative event, venue, and attendee data", async () => {
+        await service.getEventsByIds([12]);
+
+        const sql = db.query.mock.calls[0][0];
+
+        for (const column of [
+            "e.id",
+            "e.name",
+            "e.description",
+            "e.venue_id",
+            "e.start_time",
+            "e.end_time",
+            "e.capacity",
+            "e.image_url",
+            "v.name AS venue_name",
+            "v.address AS venue_address",
+            "attendee_count",
+        ]) {
+            expect(sql).toContain(column);
+        }
+
+        expect(sql).toContain("JOIN venues");
+        expect(sql).toMatch(/FROM bookings\s+WHERE status = 'confirmed'/i);
+        expect(sql).toContain("WHERE e.id = ANY($1::int[])");
+    });
+
+    it("should return immediately without querying the database for empty IDs", async () => {
+        const result = await service.getEventsByIds([]);
+
+        expect(result).toEqual([]);
+        expect(db.query).not.toHaveBeenCalled();
+    });
+
     it("should apply past and future inclusion filters to candidates", async () => {
         await service.searchEventCandidates({
             includePastEvents: false,
