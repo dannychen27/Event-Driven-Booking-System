@@ -27,3 +27,12 @@ CREATE INDEX idx_booking_holds_expiration
 CREATE UNIQUE INDEX idx_bookings_one_confirmed_per_user_event
     ON bookings(user_id, event_id)
     WHERE status = 'confirmed';
+
+-- Enforce one embedding chunk per source and chunk position.
+CREATE UNIQUE INDEX idx_document_embeddings_event_chunk
+    ON document_embeddings(event_id, chunk_index)
+    WHERE event_id IS NOT NULL;
+
+CREATE UNIQUE INDEX idx_document_embeddings_venue_chunk
+    ON document_embeddings(venue_id, chunk_index)
+    WHERE venue_id IS NOT NULL;

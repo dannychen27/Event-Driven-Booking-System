@@ -31,3 +31,4 @@
 
 -- 6. DELETE constraint tests
 \ir 'tests/constraint tests/3. delete_constraint_tests.sql'
+\ir 'tests/constraint tests/4. document_embedding_constraint_tests.sql'
