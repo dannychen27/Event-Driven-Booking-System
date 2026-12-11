@@ -75,3 +75,12 @@ This section records project-wide implementation decisions that should guide fut
 - Implement dry-run inspection inside an explicit PostgreSQL `BEGIN READ ONLY` transaction and always roll it back. Do not call the embedding provider or write database records during dry-run execution.
 - Use per-document savepoints during dry-run inspection so an individual lookup failure can be rolled back without aborting the entire read-only transaction. If savepoint recovery fails, allow the transaction to fail safely.
 - Never execute the write-enabled backfill or apply the embedding migration without explicit authorization of the intended database target.
+
+### 6.7 Event Pricing and Free-Event Filtering
+
+- Event pricing is not currently represented in the database schema.
+- The backend does not implement structured pricing or free-event filters.
+- Natural-language queries requesting free or paid events cannot currently be filtered reliably.
+- Do not interpret zero results for pricing-constrained queries as evidence of semantic retrieval failure.
+- Defer pricing support until ticket pricing becomes an explicit product requirement.
+- If implemented, introduce the necessary data model, query interpretation, structured filtering, and regression coverage together.

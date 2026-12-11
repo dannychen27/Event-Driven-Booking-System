@@ -1,12 +1,14 @@
 ## 2. Active Milestones
 
-The project's strategic development priorities are organized into three sequential workstreams: AI orchestration, infrastructure and distributed systems, and authentication and authorization.
+The project's strategic development priorities are organized into three sequential workstreams: AI orchestration,
+infrastructure and distributed systems, and authentication and authorization.
 
 ### 2.1 AI Orchestration and RAG
 
 **Priority:** First
 
-Build on the existing Gemini search interpreter with stateful orchestration, retrieval-augmented generation, and semantic event discovery.
+Build on the existing Gemini search interpreter with stateful orchestration, retrieval-augmented generation, and
+semantic event discovery.
 
 #### Learning and Further Exploration
 
@@ -14,7 +16,8 @@ Build on the existing Gemini search interpreter with stateful orchestration, ret
 - [ ] Understand how LangChain integrates with embedding models and vector stores for semantic retrieval.
 - [ ] Explore document loading, text splitting, and chunking strategies for retrieval-augmented generation.
 - [ ] Compare LangChain's retrieval abstractions with the project's direct Gemini and PostgreSQL/pgvector integration.
-- [ ] Evaluate when LangChain components would provide meaningful benefits over the existing implementation without introducing unnecessary dependencies.
+- [ ] Evaluate when LangChain components would provide meaningful benefits over the existing implementation without
+  introducing unnecessary dependencies.
 
 #### LangGraph Orchestration and Search Integration
 
@@ -28,7 +31,7 @@ Build on the existing Gemini search interpreter with stateful orchestration, ret
 
 #### RAG and Semantic Retrieval
 
-**Status:** Implemented and tested; production schema, configuration, and persisted embeddings verified. Deployed semantic search remains outstanding.
+**Status:** Implemented and tested; production schema, configuration, and persisted embeddings verified. Deployed semantic search verified through live application queries.
 
 - [x] Implement Gemini document embeddings for event and venue information.
 - [x] Persist embeddings with content hashes and model identifiers.
@@ -37,26 +40,33 @@ Build on the existing Gemini search interpreter with stateful orchestration, ret
 - [x] Hydrate retrieved IDs using authoritative event records.
 - [x] Preserve semantic relevance ordering and bounded candidate retrieval.
 - [x] Add embedding, retrieval, and persistence regression tests.
-- [x] Implement and test a read-only document-embedding backfill dry run, including insert/update/skip classification and per-document failure isolation.
+- [x] Implement and test a read-only document-embedding backfill dry run, including insert/update/skip classification
+  and per-document failure isolation.
 - [x] Validate migration constraints and retrieval SQL against an isolated database.
 
 **Production verification completed:**
 
-- [x] Verify the production database contains the embedding schema introduced by migration 007 and the pgvector extension.
+- [x] Verify the production database contains the embedding schema introduced by migration 007 and the pgvector
+  extension.
 - [x] Confirm `GEMINI_API_KEY` is configured in the production backend environment.
-- [x] Verify 12 persisted embeddings: 8 events and 4 venues, all with populated 768-dimensional vectors using `gemini-embedding-2`.
+- [x] Verify 12 persisted embeddings: 8 events and 4 venues, all with populated 768-dimensional vectors using
+  `gemini-embedding-2`.
 
 **Remaining operational work:**
 
-- [x] Verify production document embeddings through endpoint inspection and read-only dry run; no write-enabled backfill was necessary (12 unchanged, 0 failures).
+- [x] Verify production document embeddings through endpoint inspection and read-only dry run; no write-enabled backfill
+  was necessary (12 unchanged, 0 failures).
 - [x] Add regression coverage for provider failures and preservation of existing search paths.
 - [x] Verify existing search behavior when semantic retrieval returns no candidates.
-- [ ] Deploy the AI orchestration implementation and verify graceful fallback.
-- [ ] Verify semantic search through the deployed application.
+- [x] Deploy the AI orchestration implementation.
+- [x] Verify graceful fallback through automated tests covering semantic retrieval errors and empty candidate results.
+- [ ] Verify a semantic-retrieval fallback event in production logs.
+- [x] Verify semantic search through the deployed application.
 
 #### Evaluation and Reliability
 
-**Status:** Existing interpreter and semantic retrieval evaluations complete; production-scale validation remains outstanding.
+**Status:** Existing interpreter and semantic retrieval evaluations complete; production-scale validation remains
+outstanding.
 
 - [x] Build a 50-case Gemini regression benchmark.
 - [x] Create an independent 35-query holdout suite.
@@ -74,13 +84,15 @@ Build on the existing Gemini search interpreter with stateful orchestration, ret
 - Keep policy-document retrieval as future scope unless explicitly implemented.
 - Never run migrations or backfills against `booking_system_showcase`.
 
-**Initial milestone:** Complete operational activation and verify semantic retrieval against the deployed application before expanding the AI feature set.
+**Initial milestone:** Complete operational activation and verify semantic retrieval against the deployed application
+before expanding the AI feature set.
 
 ### 2.2 Infrastructure and Distributed Systems
 
 **Priority:** Second
 
-Strengthen the application's operational architecture and develop practical experience with modern infrastructure and distributed systems.
+Strengthen the application's operational architecture and develop practical experience with modern infrastructure and
+distributed systems.
 
 - [ ] Introduce Docker and multi-stage builds.
 - [ ] Explore Kubernetes deployments and orchestration.
@@ -100,14 +112,16 @@ Evolve the booking system into a proper multi-user application with secure ident
 - [ ] Implement user-specific booking experiences.
 - [ ] Add security and access-control testing.
 
-Authentication being scheduled third does not mean postponing basic security controls. AI and infrastructure work must still follow secure development practices and protect sensitive data.
+Authentication being scheduled third does not mean postponing basic security controls. AI and infrastructure work must
+still follow secure development practices and protect sensitive data.
 
 ### 2.4 Separate Engineering Workstreams
 
-Keep supporting engineering work independent of the three strategic priorities. Create each branch when its work begins, branching from an appropriate, up-to-date `main`.
+Keep supporting engineering work independent of the three strategic priorities. Create each branch when its work begins,
+branching from an appropriate, up-to-date `main`.
 
 | Workstream               | Proposed Branch              | Purpose                                                                 |
-| ------------------------ | ---------------------------- | ----------------------------------------------------------------------- |
+|--------------------------|------------------------------|-------------------------------------------------------------------------|
 | AI Orchestration and RAG | `feat/ai-orchestration`      | LangChain, LangGraph, tool calling, retrieval, and evaluation           |
 | Infrastructure           | `feat/infrastructure`        | Docker, Kubernetes, Terraform, and deployment workflows                 |
 | Authentication           | `feat/authentication`        | Authentication, authorization, and resource ownership                   |
@@ -118,14 +132,18 @@ Keep supporting engineering work independent of the three strategic priorities. 
 | Accessibility            | `feat/accessibility`         | Keyboard navigation, screen-reader support, and accessible interactions |
 | Portfolio Readiness      | `test/portfolio-readiness`   | Concrete presentation improvements and production smoke-test follow-up  |
 
-These workstreams do not need to begin simultaneously. Prioritize them according to their relevance to the active milestone.
+These workstreams do not need to begin simultaneously. Prioritize them according to their relevance to the active
+milestone.
 
 ### 2.5 Development Sequence
 
 The intended progression is:
 
 1. **Intelligent application:** Build on the existing AI search foundation and introduce more capable AI workflows.
-2. **Production infrastructure:** Develop the operational architecture needed to deploy, monitor, and scale the application.
-3. **Multi-user product:** Introduce authentication and authorization to support real users and secure ownership boundaries.
+2. **Production infrastructure:** Develop the operational architecture needed to deploy, monitor, and scale the
+   application.
+3. **Multi-user product:** Introduce authentication and authorization to support real users and secure ownership
+   boundaries.
 
-Do not introduce additional features or redesign completed interfaces merely to clear roadmap checkboxes. Prefer focused verification and evidence-based fixes.
+Do not introduce additional features or redesign completed interfaces merely to clear roadmap checkboxes. Prefer focused
+verification and evidence-based fixes.
