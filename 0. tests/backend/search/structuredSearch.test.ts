@@ -2,6 +2,7 @@ import { EventsService } from '../../../4. backend/src/events/events.service';
 import { GeminiEventRanker } from '../../../4. backend/src/events/search/gemini-event-ranker';
 import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
 import { NaturalLanguageSearchService } from '../../../4. backend/src/search/natural-language-search.service';
+import { SemanticSearchService } from '../../../4. backend/src/search/semantic-search.service';
 
 import {
     SEARCH_START_BOUNDARY,
@@ -22,6 +23,10 @@ describe("NaturalLanguageSearchService", () => {
         rank: jest.Mock;
     };
 
+    let semanticSearchService: {
+        searchCandidates: jest.Mock;
+    };
+
     beforeEach(() => {
         eventsService = {
             searchEvents: jest.fn().mockResolvedValue([]),
@@ -36,10 +41,15 @@ describe("NaturalLanguageSearchService", () => {
             rank: jest.fn(),
         };
 
+        semanticSearchService = {
+            searchCandidates: jest.fn(),
+        };
+
         service = new NaturalLanguageSearchService(
             eventsService as unknown as EventsService,
             interpreter as unknown as GeminiEventSearchInterpreter,
             ranker as unknown as GeminiEventRanker,
+            semanticSearchService as unknown as SemanticSearchService,
         );
     });
 
@@ -54,6 +64,7 @@ describe("NaturalLanguageSearchService", () => {
             startAfter: SEARCH_START_BOUNDARY,
         });
         expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+        expect(semanticSearchService.searchCandidates).not.toHaveBeenCalled();
         expect(ranker.rank).not.toHaveBeenCalled();
     });
 

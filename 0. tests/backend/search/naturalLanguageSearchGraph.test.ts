@@ -2,6 +2,7 @@ import { EventsService } from "../../../4. backend/src/events/events.service";
 import { GeminiEventRanker } from "../../../4. backend/src/events/search/gemini-event-ranker";
 import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
 import { NaturalLanguageSearchGraph } from "../../../4. backend/src/search/natural-language-search.graph";
+import { SemanticSearchService } from "../../../4. backend/src/search/semantic-search.service";
 import { NaturalLanguageSearchRequest } from "../../../4. backend/src/types/search/natural-language-search-request.types";
 
 import {
@@ -15,6 +16,11 @@ describe("NaturalLanguageSearchGraph", () => {
 
   let eventsService: {
     searchEventCandidates: jest.Mock;
+    getEventsByIds: jest.Mock;
+  };
+
+  let semanticSearchService: {
+    searchCandidates: jest.Mock;
   };
 
   let interpreter: {
@@ -33,6 +39,11 @@ describe("NaturalLanguageSearchGraph", () => {
   beforeEach(() => {
     eventsService = {
       searchEventCandidates: jest.fn().mockResolvedValue(candidates),
+      getEventsByIds: jest.fn().mockResolvedValue(candidates),
+    };
+
+    semanticSearchService = {
+      searchCandidates: jest.fn().mockResolvedValue([1, 2]),
     };
 
     interpreter = {
@@ -51,6 +62,7 @@ describe("NaturalLanguageSearchGraph", () => {
       eventsService as unknown as EventsService,
       interpreter as unknown as GeminiEventSearchInterpreter,
       ranker as unknown as GeminiEventRanker,
+      semanticSearchService as unknown as SemanticSearchService,
     );
   });
 
@@ -75,6 +87,8 @@ describe("NaturalLanguageSearchGraph", () => {
 
     expect(interpreter.interpret).not.toHaveBeenCalled();
     expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+    expect(semanticSearchService.searchCandidates).not.toHaveBeenCalled();
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
     expect(eventsService.searchEventCandidates).toHaveBeenCalledWith(
       expect.objectContaining({
         startAfter: "2026-11-08T05:00:00.000Z",
@@ -122,6 +136,8 @@ describe("NaturalLanguageSearchGraph", () => {
     });
 
     expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+    expect(semanticSearchService.searchCandidates).not.toHaveBeenCalled();
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
     expect(ranker.rank).not.toHaveBeenCalled();
   });
 
@@ -132,7 +148,12 @@ describe("NaturalLanguageSearchGraph", () => {
     const result = await graph.run(createRequest({ query }));
 
     expect(interpreter.interpret).toHaveBeenCalledWith(query);
-    expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+    expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+      "relaxing outdoor activities",
+      expect.any(Object),
+    );
+    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+    expect(eventsService.getEventsByIds).toHaveBeenCalledWith([1, 2]);
     expect(ranker.rank).toHaveBeenCalledWith(
       query,
       "relaxing outdoor activities",
@@ -156,6 +177,8 @@ describe("NaturalLanguageSearchGraph", () => {
     );
 
     expect(eventsService.searchEventCandidates).toHaveBeenCalled();
+    expect(semanticSearchService.searchCandidates).not.toHaveBeenCalled();
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
     expect(ranker.rank).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       status: "success",
@@ -164,7 +187,8 @@ describe("NaturalLanguageSearchGraph", () => {
   });
 
   it("skips ranking when candidate retrieval returns no events", async () => {
-    eventsService.searchEventCandidates.mockResolvedValueOnce([]);
+    semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
+    eventsService.getEventsByIds.mockResolvedValueOnce([]);
 
     const result = await graph.run(
       createRequest({
@@ -172,12 +196,50 @@ describe("NaturalLanguageSearchGraph", () => {
       }),
     );
 
-    expect(eventsService.searchEventCandidates).toHaveBeenCalled();
+    expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+    expect(eventsService.getEventsByIds).toHaveBeenCalledWith([]);
+    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
     expect(ranker.rank).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       status: "success",
       events: [],
     });
+  });
+
+  it("propagates semantic retrieval errors without falling back to legacy retrieval", async () => {
+    const error = new Error("Semantic retrieval unavailable");
+    semanticSearchService.searchCandidates.mockRejectedValueOnce(error);
+
+    await expect(
+      graph.run(
+        createRequest({
+          query: "Find outdoor events",
+        }),
+      ),
+    ).rejects.toBe(error);
+
+    expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
+    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+    expect(ranker.rank).not.toHaveBeenCalled();
+  });
+
+  it("propagates event hydration errors without ranking or falling back", async () => {
+    const error = new Error("Event hydration unavailable");
+    eventsService.getEventsByIds.mockRejectedValueOnce(error);
+
+    await expect(
+      graph.run(
+        createRequest({
+          query: "Find outdoor events",
+        }),
+      ),
+    ).rejects.toBe(error);
+
+    expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+    expect(eventsService.getEventsByIds).toHaveBeenCalledWith([1, 2]);
+    expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+    expect(ranker.rank).not.toHaveBeenCalled();
   });
 
   it("propagates interpreter errors to the calling service", async () => {
@@ -193,6 +255,8 @@ describe("NaturalLanguageSearchGraph", () => {
     ).rejects.toBe(error);
 
     expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
+    expect(semanticSearchService.searchCandidates).not.toHaveBeenCalled();
+    expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
     expect(ranker.rank).not.toHaveBeenCalled();
   });
 });
