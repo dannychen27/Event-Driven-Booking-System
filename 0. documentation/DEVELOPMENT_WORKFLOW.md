@@ -50,7 +50,7 @@ Requirements:
 Use consistent, color-coded status badges in ChatGPT progress trackers so that progress states are easy to distinguish visually.
 
 | Status                | Badge color | Meaning                                                             |
-|-----------------------|-------------|---------------------------------------------------------------------|
+| --------------------- | ----------- | ------------------------------------------------------------------- |
 | Complete              | Green       | Verified and finished.                                              |
 | In progress           | Blue        | Currently being worked on.                                          |
 | Almost done           | Purple      | Nearly finished, with minor work remaining.                         |
@@ -94,7 +94,7 @@ Requirements:
 Classify newly discovered work before incorporating it into the current task.
 
 | Classification  | Meaning                                                                         | Recommended treatment                                                     |
-|-----------------|---------------------------------------------------------------------------------|---------------------------------------------------------------------------|
+| --------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | In scope        | Directly required to satisfy the original objective.                            | Include in the current task.                                              |
 | Dependency      | Necessary to unblock or correctly complete the original objective.              | Include, explain the dependency, and track its progress.                  |
 | Scope expansion | Newly discovered work beyond the original objective.                            | Flag explicitly and assess before adding it.                              |
@@ -201,7 +201,6 @@ has not started yet. Status and progress communicate where things
 stand; descriptions communicate what the work means and where the
 project is going.
 
-
 Track progress at two distinct levels for project implementation work:
 
 1. **Current task progress:** Measures completion of the subtasks required for the current implementation task.
@@ -244,7 +243,7 @@ Only include criteria relevant to the task, but do not silently omit important v
 For substantive changes, provide a detailed QA checklist with concrete examples. Each test case should include:
 
 | Field           | Required information                     |
-|-----------------|------------------------------------------|
+| --------------- | ---------------------------------------- |
 | Test ID         | Unique, stable identifier                |
 | Scenario        | What behavior is being tested            |
 | Input / setup   | Concrete input, fixture, or precondition |
@@ -308,8 +307,8 @@ At the end of each substantive implementation task, report:
 
 ### ChatGPT Project Instructions
 
-- [ ] Add the terminal and development workflow conventions documented here to the ChatGPT Project instructions, 
-so they persist across future project conversations.
+- [ ] Add the terminal and development workflow conventions documented here to the ChatGPT Project instructions,
+      so they persist across future project conversations.
 
 ## Script-first codebase changes
 

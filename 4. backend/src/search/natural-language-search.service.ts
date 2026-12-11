@@ -2,26 +2,26 @@ import {
 	Injectable,
 	Logger,
 	ServiceUnavailableException,
-	BadGatewayException,
-} from '@nestjs/common';
-import { EventsService } from '../events/events.service';
-import { NaturalLanguageSearchGraph } from './natural-language-search.graph';
+	BadGatewayException
+} from "@nestjs/common";
+import { EventsService } from "../events/events.service";
+import { NaturalLanguageSearchGraph } from "./natural-language-search.graph";
 
-import { SearchFilters } from '../types/search/natural-language-search.types';
+import { SearchFilters } from "../types/search/natural-language-search.types";
 import {
 	NaturalLanguageSearchRequest,
-	NaturalLanguageSearchResponse,
-} from '../types/search/natural-language-search-request.types';
+	NaturalLanguageSearchResponse
+} from "../types/search/natural-language-search-request.types";
 
-import { validateSearchFilters } from './natural-language-search';
-import { validateNaturalLanguageSearchRequest } from './natural-language-search-request.validation';
-import { reconcileDateFilter } from './natural-language-search-filter-reconciler';
-import { reconcileTimeFilter } from './natural-language-search-time-reconciler';
-import { GeminiEventSearchInterpreter } from '../events/search/gemini-event-search-interpreter';
-import { GeminiEventRanker } from '../events/search/gemini-event-ranker';
-import { SemanticSearchService } from './semantic-search.service';
-import { isTransientGeminiProviderError } from '../ai/gemini/gemini-provider-error.helper';
-import { InvalidGeminiSearchPlanError } from '../events/search/InvalidGeminiSearchPlanError';
+import { validateSearchFilters } from "./natural-language-search";
+import { validateNaturalLanguageSearchRequest } from "./natural-language-search-request.validation";
+import { reconcileDateFilter } from "./natural-language-search-filter-reconciler";
+import { reconcileTimeFilter } from "./natural-language-search-time-reconciler";
+import { GeminiEventSearchInterpreter } from "../events/search/gemini-event-search-interpreter";
+import { GeminiEventRanker } from "../events/search/gemini-event-ranker";
+import { SemanticSearchService } from "./semantic-search.service";
+import { isTransientGeminiProviderError } from "../ai/gemini/gemini-provider-error.helper";
+import { InvalidGeminiSearchPlanError } from "../events/search/InvalidGeminiSearchPlanError";
 
 @Injectable()
 export class NaturalLanguageSearchService {
@@ -32,13 +32,13 @@ export class NaturalLanguageSearchService {
 		private readonly eventsService: EventsService,
 		private readonly interpreter: GeminiEventSearchInterpreter,
 		private readonly ranker: GeminiEventRanker,
-		private readonly semanticSearchService: SemanticSearchService,
+		private readonly semanticSearchService: SemanticSearchService
 	) {
 		this.searchGraph = new NaturalLanguageSearchGraph(
 			eventsService,
 			interpreter,
 			ranker,
-			semanticSearchService,
+			semanticSearchService
 		);
 	}
 
@@ -48,7 +48,7 @@ export class NaturalLanguageSearchService {
 	}
 
 	async searchNaturalLanguage(
-		input: unknown,
+		input: unknown
 	): Promise<NaturalLanguageSearchResponse> {
 		const request: NaturalLanguageSearchRequest =
 			validateNaturalLanguageSearchRequest(input);
@@ -59,36 +59,36 @@ export class NaturalLanguageSearchService {
 			if (error instanceof InvalidGeminiSearchPlanError) {
 				this.logger.error(
 					{
-						event: 'gemini.search_plan.invalid',
+						event: "gemini.search_plan.invalid",
 						errorName: error.name,
-						errorMessage: error.message,
+						errorMessage: error.message
 					},
-					error.stack,
+					error.stack
 				);
 
 				throw new BadGatewayException(
-					'I couldn’t interpret that search correctly. Please try rephrasing your request.',
+					"I couldn’t interpret that search correctly. Please try rephrasing your request."
 				);
 			}
 
 			if (
 				error instanceof Error &&
-				error.message === 'Gemini API key is required'
+				error.message === "Gemini API key is required"
 			) {
 				throw new ServiceUnavailableException(
-					'AI search is temporarily unavailable. Please try again later.',
+					"AI search is temporarily unavailable. Please try again later."
 				);
 			}
 
-			if (error instanceof Error && error.name === 'AbortError') {
+			if (error instanceof Error && error.name === "AbortError") {
 				throw new ServiceUnavailableException(
-					'AI search is temporarily unavailable. Please try again later.',
+					"AI search is temporarily unavailable. Please try again later."
 				);
 			}
 
 			if (isTransientGeminiProviderError(error)) {
 				throw new ServiceUnavailableException(
-					'AI search is temporarily unavailable. Please try again later.',
+					"AI search is temporarily unavailable. Please try again later."
 				);
 			}
 
@@ -100,17 +100,17 @@ export class NaturalLanguageSearchService {
 		const request = validateNaturalLanguageSearchRequest(input);
 
 		const dateResult = reconcileDateFilter({
-			selection: request.filters?.date,
+			selection: request.filters?.date
 		});
 
 		const timeResult = reconcileTimeFilter({
-			selection: request.filters?.time,
+			selection: request.filters?.time
 		});
 
 		return this.eventsService.searchEvents({
 			keyword: request.query,
 			...dateResult.filters,
-			timeIntervals: timeResult.intervals,
+			timeIntervals: timeResult.intervals
 		});
 	}
 }

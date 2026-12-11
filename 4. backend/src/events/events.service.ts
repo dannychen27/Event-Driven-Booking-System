@@ -1,16 +1,16 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
+import { Injectable, NotFoundException } from "@nestjs/common";
+import { DatabaseService } from "../database/database.service";
 import {
 	EventAvailability,
-	EventWithAttendeeCount,
-} from '../types/events/events.types';
+	EventWithAttendeeCount
+} from "../types/events/events.types";
 import {
 	TimeInterval,
 	TimeOfDay,
-	TimeRange,
-} from '../types/search/time-range.types';
-import { buildEventDateRangeFilters } from './events.helpers';
-import { buildTimeOfDayIntervals } from '../search/time-of-day-intervals';
+	TimeRange
+} from "../types/search/time-range.types";
+import { buildEventDateRangeFilters } from "./events.helpers";
+import { buildTimeOfDayIntervals } from "../search/time-of-day-intervals";
 
 @Injectable()
 export class EventsService {
@@ -49,7 +49,7 @@ export class EventsService {
             FROM events
             WHERE id = $1;
         `,
-			[event_id],
+			[event_id]
 		);
 		if (eventResult.rows.length === 0) {
 			throw new NotFoundException(`Event ${event_id} not found`);
@@ -81,7 +81,7 @@ export class EventsService {
           ) h ON h.event_id = e.id
           WHERE e.id = $1;
         `,
-			[event_id],
+			[event_id]
 		);
 		// if event has no bookings, all spots are available
 		return availabilityResult.rows[0];
@@ -103,7 +103,7 @@ export class EventsService {
 		if (filters.keyword) {
 			params.push(`%${filters.keyword}%`);
 			conditions.push(
-				`(e.name ILIKE $${params.length} OR v.name ILIKE $${params.length})`,
+				`(e.name ILIKE $${params.length} OR v.name ILIKE $${params.length})`
 			);
 		}
 
@@ -117,15 +117,15 @@ export class EventsService {
 					? filters.timeIntervals
 					: buildTimeOfDayIntervals(filters.timeOfDay),
 			timeRange: filters.timeRange,
-			initialParamCount: params.length,
+			initialParamCount: params.length
 		});
 
 		conditions.push(...dateRangeFilters.conditions);
 		params.push(...dateRangeFilters.params);
 
 		const whereClause = conditions.length
-			? `WHERE ${conditions.join(' AND ')}`
-			: '';
+			? `WHERE ${conditions.join(" AND ")}`
+			: "";
 
 		const result = await this.db.query<EventWithAttendeeCount>(
 			`
@@ -152,7 +152,7 @@ export class EventsService {
                 ${whereClause}
             ORDER BY e.start_time ASC;
         `,
-			params,
+			params
 		);
 
 		return result.rows;
@@ -188,7 +188,7 @@ export class EventsService {
         WHERE e.id = ANY($1::int[])
         ORDER BY array_position($1::int[], e.id);
       `,
-			[ids],
+			[ids]
 		);
 
 		return result.rows;
@@ -214,12 +214,12 @@ export class EventsService {
 			includePastEvents: filters.includePastEvents,
 			includeFutureEvents: filters.includeFutureEvents,
 			timeIntervals,
-			timeRange: filters.timeRange,
+			timeRange: filters.timeRange
 		});
 
 		const whereClause = conditions.length
-			? `WHERE ${conditions.join(' AND ')}`
-			: '';
+			? `WHERE ${conditions.join(" AND ")}`
+			: "";
 
 		const result = await this.db.query<EventWithAttendeeCount>(
 			`
@@ -246,7 +246,7 @@ export class EventsService {
         ${whereClause}
         ORDER BY e.start_time ASC;
       `,
-			params,
+			params
 		);
 
 		return result.rows;
@@ -270,7 +270,7 @@ export class EventsService {
         JOIN venues v ON e.venue_id = v.id
         WHERE e.id = $1;
         `,
-			[event_id],
+			[event_id]
 		);
 		if (eventResult.rows.length === 0) {
 			throw new NotFoundException(`Event ${event_id} not found`);

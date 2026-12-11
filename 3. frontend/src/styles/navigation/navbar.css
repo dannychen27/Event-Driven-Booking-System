@@ -1,53 +1,53 @@
 /* Shared height estimate used by the Events page sticky controls. */
 #app {
-    --navbar-height: 4.1rem;
+	--navbar-height: 4.1rem;
 }
 
 nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: var(--surface);
-    color: var(--text);
+	position: sticky;
+	top: 0;
+	z-index: 100;
+	background: var(--surface);
+	color: var(--text);
 
-    display: flex;
-    align-items: center;
-    gap: 20px;
+	display: flex;
+	align-items: center;
+	gap: 20px;
 
-    padding: 1rem;
-    border-bottom: 1px solid var(--border);
+	padding: 1rem;
+	border-bottom: 1px solid var(--border);
 }
 
 nav a {
-    color: var(--text);
+	color: var(--text);
 
-    transition: border-color 0.2s ease;
-    text-decoration: none;
-    font-weight: 500;
+	transition: border-color 0.2s ease;
+	text-decoration: none;
+	font-weight: 500;
 
-    border-bottom: 2px solid transparent;
+	border-bottom: 2px solid transparent;
 }
 
 nav a:hover {
-    border-bottom-color: var(--text);
+	border-bottom-color: var(--text);
 }
 
 nav a.active {
-    color: var(--secondary-text);
-    font-weight: 700;
+	color: var(--secondary-text);
+	font-weight: 700;
 }
 
 .theme-toggle {
-    color: var(--text);
-    background: none;
-    border: none;
-    cursor: pointer;
+	color: var(--text);
+	background: none;
+	border: none;
+	cursor: pointer;
 
-    display: flex;
-    align-items: center;
-    justify-content: center;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 
-    width: 2rem;
-    height: 2rem;
-    font-size: 1.25rem;
+	width: 2rem;
+	height: 2rem;
+	font-size: 1.25rem;
 }

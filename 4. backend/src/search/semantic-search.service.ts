@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
-import { DatabaseService } from '../database/database.service';
-import { SearchFilters } from '../types/search/natural-language-search.types';
-import { buildTimeOfDayIntervals } from './time-of-day-intervals';
-import { buildEventDateRangeFilters } from '../events/events.helpers';
-import { GeminiEmbeddingService } from '../ai/gemini/gemini-embedding.service';
-import { GEMINI_EMBEDDING_MODEL } from '../ai/gemini/constants/gemini-embedding.constants';
+import { Injectable } from "@nestjs/common";
+import { DatabaseService } from "../database/database.service";
+import { SearchFilters } from "../types/search/natural-language-search.types";
+import { buildTimeOfDayIntervals } from "./time-of-day-intervals";
+import { buildEventDateRangeFilters } from "../events/events.helpers";
+import { GeminiEmbeddingService } from "../ai/gemini/gemini-embedding.service";
+import { GEMINI_EMBEDDING_MODEL } from "../ai/gemini/constants/gemini-embedding.constants";
 
 const MAX_SEMANTIC_SEARCH_CANDIDATES = 50;
 
@@ -17,19 +17,19 @@ type SemanticEventMatch = Record<string, unknown> & {
 export class SemanticSearchService {
 	constructor(
 		private readonly db: DatabaseService,
-		private readonly embeddingService: GeminiEmbeddingService,
+		private readonly embeddingService: GeminiEmbeddingService
 	) {}
 
 	async searchCandidates(
 		intent: string,
-		filters: SearchFilters,
+		filters: SearchFilters
 	): Promise<number[]> {
 		if (!intent.trim()) {
-			throw new Error('Semantic search intent must not be empty');
+			throw new Error("Semantic search intent must not be empty");
 		}
 
 		const embedding = await this.embeddingService.embedQuery(intent);
-		const vector = `[${embedding.join(',')}]`;
+		const vector = `[${embedding.join(",")}]`;
 
 		const timeIntervals =
 			filters.timeIntervals !== undefined
@@ -43,12 +43,12 @@ export class SemanticSearchService {
 			includeFutureEvents: filters.includeFutureEvents,
 			timeIntervals,
 			timeRange: filters.timeRange,
-			initialParamCount: 2,
+			initialParamCount: 2
 		});
 
 		const conditions = dateFilters.conditions.length
-			? `WHERE ${dateFilters.conditions.join(' AND ')}`
-			: '';
+			? `WHERE ${dateFilters.conditions.join(" AND ")}`
+			: "";
 
 		const limitParameterIndex = 2 + dateFilters.params.length + 1;
 
@@ -94,8 +94,8 @@ export class SemanticSearchService {
 				vector,
 				GEMINI_EMBEDDING_MODEL,
 				...dateFilters.params,
-				MAX_SEMANTIC_SEARCH_CANDIDATES,
-			],
+				MAX_SEMANTIC_SEARCH_CANDIDATES
+			]
 		);
 
 		return result.rows.map((row) => row.event_id);

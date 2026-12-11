@@ -1,12 +1,12 @@
-import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
-import type { PoolClient } from 'pg';
-import { DatabaseService } from '../database/database.service';
-import { GEMINI_EMBEDDING_MODEL } from './gemini/constants/gemini-embedding.constants';
-import { GeminiEmbeddingService } from './gemini/gemini-embedding.service';
+import { createHash } from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import type { PoolClient } from "pg";
+import { DatabaseService } from "../database/database.service";
+import { GEMINI_EMBEDDING_MODEL } from "./gemini/constants/gemini-embedding.constants";
+import { GeminiEmbeddingService } from "./gemini/gemini-embedding.service";
 
 // Dedicated application-level PostgreSQL advisory lock for embedding backfills.
-const DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY = '72419023847651001';
+const DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY = "72419023847651001";
 
 type EventDocumentRow = Record<string, unknown> & {
 	id: number;
@@ -29,7 +29,7 @@ type ExistingEmbeddingRow = Record<string, unknown> & {
 	embedding_model: string;
 };
 
-type DocumentSource = 'event' | 'venue';
+type DocumentSource = "event" | "venue";
 
 type DocumentFailure = {
 	source: DocumentSource;
@@ -58,7 +58,7 @@ export type DocumentEmbeddingDryRunResult = {
 export class DocumentEmbeddingService {
 	constructor(
 		private readonly db: DatabaseService,
-		private readonly embeddingService: GeminiEmbeddingService,
+		private readonly embeddingService: GeminiEmbeddingService
 	) {}
 
 	async backfill(): Promise<DocumentEmbeddingBackfillResult> {
@@ -93,33 +93,33 @@ export class DocumentEmbeddingService {
 					embedded: 0,
 					skipped: 0,
 					failed: 0,
-					failures: [],
+					failures: []
 				};
 
 				for (const event of eventsResult.rows) {
 					await this.processDocument(
-						'event',
+						"event",
 						event.id,
 						event.name,
 						this.buildEventContent(event),
 						result,
-						client,
+						client
 					);
 				}
 
 				for (const venue of venuesResult.rows) {
 					await this.processDocument(
-						'venue',
+						"venue",
 						venue.id,
 						venue.name,
 						this.buildVenueContent(venue),
 						result,
-						client,
+						client
 					);
 				}
 
 				return result;
-			},
+			}
 		);
 	}
 
@@ -154,34 +154,34 @@ export class DocumentEmbeddingService {
 				wouldUpdate: 0,
 				skipped: 0,
 				failed: 0,
-				failures: [],
+				failures: []
 			};
 
 			const inspectDocument = async (
 				source: DocumentSource,
 				sourceId: number,
 				title: string,
-				content: string,
+				content: string
 			): Promise<void> => {
 				try {
-					const contentHash = createHash('sha256')
+					const contentHash = createHash("sha256")
 						.update(JSON.stringify([title.trim(), content]))
-						.digest('hex');
+						.digest("hex");
 
 					let savepointCreated = false;
 
 					try {
-						await client.query('SAVEPOINT document_embedding_dry_run_item');
+						await client.query("SAVEPOINT document_embedding_dry_run_item");
 						savepointCreated = true;
 
 						const existing = await this.findExistingEmbedding(
 							source,
 							sourceId,
-							client,
+							client
 						);
 
 						await client.query(
-							'RELEASE SAVEPOINT document_embedding_dry_run_item',
+							"RELEASE SAVEPOINT document_embedding_dry_run_item"
 						);
 						savepointCreated = false;
 
@@ -198,10 +198,10 @@ export class DocumentEmbeddingService {
 					} catch (error) {
 						if (savepointCreated) {
 							await client.query(
-								'ROLLBACK TO SAVEPOINT document_embedding_dry_run_item',
+								"ROLLBACK TO SAVEPOINT document_embedding_dry_run_item"
 							);
 							await client.query(
-								'RELEASE SAVEPOINT document_embedding_dry_run_item',
+								"RELEASE SAVEPOINT document_embedding_dry_run_item"
 							);
 						}
 
@@ -215,26 +215,26 @@ export class DocumentEmbeddingService {
 						message:
 							error instanceof Error
 								? error.message
-								: 'Unknown inspection error',
+								: "Unknown inspection error"
 					});
 				}
 			};
 
 			for (const event of eventsResult.rows) {
 				await inspectDocument(
-					'event',
+					"event",
 					event.id,
 					event.name,
-					this.buildEventContent(event),
+					this.buildEventContent(event)
 				);
 			}
 
 			for (const venue of venuesResult.rows) {
 				await inspectDocument(
-					'venue',
+					"venue",
 					venue.id,
 					venue.name,
-					this.buildVenueContent(venue),
+					this.buildVenueContent(venue)
 				);
 			}
 
@@ -248,10 +248,10 @@ export class DocumentEmbeddingService {
 				? `Description: ${event.description.trim()}`
 				: undefined,
 			`Venue: ${event.venue_name.trim()}`,
-			`Venue address: ${event.venue_address.trim()}`,
+			`Venue address: ${event.venue_address.trim()}`
 		]
 			.filter((value): value is string => Boolean(value))
-			.join('\n');
+			.join("\n");
 	}
 
 	private buildVenueContent(venue: VenueDocumentRow): string {
@@ -262,10 +262,10 @@ export class DocumentEmbeddingService {
 				: undefined,
 			venue.description?.trim()
 				? `Description: ${venue.description.trim()}`
-				: undefined,
+				: undefined
 		]
 			.filter((value): value is string => Boolean(value))
-			.join('\n');
+			.join("\n");
 	}
 
 	private async processDocument(
@@ -274,17 +274,17 @@ export class DocumentEmbeddingService {
 		title: string,
 		content: string,
 		result: DocumentEmbeddingBackfillResult,
-		client: PoolClient,
+		client: PoolClient
 	): Promise<void> {
 		try {
-			const contentHash = createHash('sha256')
+			const contentHash = createHash("sha256")
 				.update(JSON.stringify([title.trim(), content]))
-				.digest('hex');
+				.digest("hex");
 
 			const existing = await this.findExistingEmbedding(
 				source,
 				sourceId,
-				client,
+				client
 			);
 
 			if (
@@ -297,12 +297,12 @@ export class DocumentEmbeddingService {
 
 			const embedding = await this.embeddingService.embedDocument(
 				title,
-				content,
+				content
 			);
 
-			const vector = `[${embedding.join(',')}]`;
+			const vector = `[${embedding.join(",")}]`;
 
-			if (source === 'event') {
+			if (source === "event") {
 				await client.query(
 					`
             INSERT INTO document_embeddings (
@@ -323,7 +323,7 @@ export class DocumentEmbeddingService {
               embedding_model = EXCLUDED.embedding_model,
               updated_at = CURRENT_TIMESTAMP;
           `,
-					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL],
+					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL]
 				);
 			} else {
 				await client.query(
@@ -346,7 +346,7 @@ export class DocumentEmbeddingService {
               embedding_model = EXCLUDED.embedding_model,
               updated_at = CURRENT_TIMESTAMP;
           `,
-					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL],
+					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL]
 				);
 			}
 
@@ -357,7 +357,7 @@ export class DocumentEmbeddingService {
 				source,
 				sourceId,
 				message:
-					error instanceof Error ? error.message : 'Unknown embedding error',
+					error instanceof Error ? error.message : "Unknown embedding error"
 			});
 		}
 	}
@@ -365,10 +365,10 @@ export class DocumentEmbeddingService {
 	private async findExistingEmbedding(
 		source: DocumentSource,
 		sourceId: number,
-		client?: PoolClient,
+		client?: PoolClient
 	): Promise<ExistingEmbeddingRow | undefined> {
 		const query =
-			source === 'event'
+			source === "event"
 				? `
             SELECT content_hash, embedding_model
             FROM document_embeddings

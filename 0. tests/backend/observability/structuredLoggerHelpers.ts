@@ -1,62 +1,62 @@
-import type { LogOutputSpy } from './structuredLogger.types';
+import type { LogOutputSpy } from "./structuredLogger.types";
 
 type LogEntry = {
-    timestamp: string;
-    level: string;
-    message: unknown;
+	timestamp: string;
+	level: string;
+	message: unknown;
 };
 
 const isLogEntry = (value: unknown): value is LogEntry => {
-    return (
-        typeof value === 'object' &&
-        value !== null &&
-        !Array.isArray(value) &&
-        'timestamp' in value &&
-        typeof value.timestamp === 'string' &&
-        'level' in value &&
-        typeof value.level === 'string' &&
-        'message' in value
-    );
+	return (
+		typeof value === "object" &&
+		value !== null &&
+		!Array.isArray(value) &&
+		"timestamp" in value &&
+		typeof value.timestamp === "string" &&
+		"level" in value &&
+		typeof value.level === "string" &&
+		"message" in value
+	);
 };
 
 const parseLoggedEntry = (output: string): LogEntry => {
-    const parsed: unknown = JSON.parse(output.trim());
+	const parsed: unknown = JSON.parse(output.trim());
 
-    if (!isLogEntry(parsed)) {
-        throw new Error('Expected logger output to contain a valid log entry');
-    }
+	if (!isLogEntry(parsed)) {
+		throw new Error("Expected logger output to contain a valid log entry");
+	}
 
-    return parsed;
+	return parsed;
 };
 
 export const getLoggedOutput = (stdoutSpy: LogOutputSpy): string => {
-    const firstCall = stdoutSpy.mock.calls[0];
+	const firstCall = stdoutSpy.mock.calls[0];
 
-    if (!firstCall) {
-        throw new Error('Expected logger to write at least one log entry');
-    }
+	if (!firstCall) {
+		throw new Error("Expected logger to write at least one log entry");
+	}
 
-    const output = firstCall[0];
+	const output = firstCall[0];
 
-    if (typeof output !== 'string') {
-        throw new Error('Expected logger output to be a string');
-    }
+	if (typeof output !== "string") {
+		throw new Error("Expected logger output to be a string");
+	}
 
-    return output;
+	return output;
 };
 
 export const getLoggedEntry = (stdoutSpy: LogOutputSpy): LogEntry => {
-    return parseLoggedEntry(getLoggedOutput(stdoutSpy));
+	return parseLoggedEntry(getLoggedOutput(stdoutSpy));
 };
 
 export const getLoggedEntries = (stdoutSpy: LogOutputSpy): LogEntry[] => {
-    return stdoutSpy.mock.calls.map((call) => {
-        const output = call[0];
+	return stdoutSpy.mock.calls.map((call) => {
+		const output = call[0];
 
-        if (typeof output !== 'string') {
-            throw new Error('Expected logger output to be a string');
-        }
+		if (typeof output !== "string") {
+			throw new Error("Expected logger output to be a string");
+		}
 
-        return parseLoggedEntry(output);
-    });
+		return parseLoggedEntry(output);
+	});
 };

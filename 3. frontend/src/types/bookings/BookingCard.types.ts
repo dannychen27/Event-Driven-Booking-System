@@ -1,9 +1,6 @@
-import type {
-    Booking,
-    BookingCancellationResult,
-} from "./Booking.ts";
+import type { Booking, BookingCancellationResult } from "./Booking.ts";
 
 export interface BookingCardProps {
-    booking: Booking;
-    onBookingCancelled: (result: BookingCancellationResult) => void;
+	booking: Booking;
+	onBookingCancelled: (result: BookingCancellationResult) => void;
 }

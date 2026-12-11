@@ -9,64 +9,61 @@ import SearchControls from "./SearchControls.tsx";
 const MOBILE_BREAKPOINT_QUERY = "(max-width: 520px)";
 
 export default function AiSearchForm({
-    prompt,
-    searching,
-    onQueryChange,
-    onSearch,
-    onClearQuery,
+	prompt,
+	searching,
+	onQueryChange,
+	onSearch,
+	onClearQuery
 }: AiSearchFormProps) {
-    const [isMobile, setIsMobile] = useState(
-        () => window.matchMedia?.(MOBILE_BREAKPOINT_QUERY).matches ?? false,
-    );
+	const [isMobile, setIsMobile] = useState(
+		() => window.matchMedia?.(MOBILE_BREAKPOINT_QUERY).matches ?? false
+	);
 
-    useEffect(() => {
-        const mediaQuery = window.matchMedia?.(MOBILE_BREAKPOINT_QUERY);
+	useEffect(() => {
+		const mediaQuery = window.matchMedia?.(MOBILE_BREAKPOINT_QUERY);
 
-        if (!mediaQuery) {
-            return;
-        }
+		if (!mediaQuery) {
+			return;
+		}
 
-        const handleBreakpointChange = (event: MediaQueryListEvent) => {
-            setIsMobile(event.matches);
-        };
+		const handleBreakpointChange = (event: MediaQueryListEvent) => {
+			setIsMobile(event.matches);
+		};
 
-        mediaQuery.addEventListener("change", handleBreakpointChange);
+		mediaQuery.addEventListener("change", handleBreakpointChange);
 
-        return () => {
-            mediaQuery.removeEventListener("change", handleBreakpointChange);
-        };
-    }, []);
+		return () => {
+			mediaQuery.removeEventListener("change", handleBreakpointChange);
+		};
+	}, []);
 
-    return (
-        <form
-            className="search-form ai-search-form"
-            onSubmit={onSearch}
-        >
-            <p className="ai-search-help">
-                Describe the events you’re looking for in plain English.
-            </p>
+	return (
+		<form className="search-form ai-search-form" onSubmit={onSearch}>
+			<p className="ai-search-help">
+				Describe the events you’re looking for in plain English.
+			</p>
 
-            <AiSearchExamples
-                examples={SEARCH_EXAMPLES}
-                disabled={searching}
-                onSelectExample={onQueryChange}
-            />
+			<AiSearchExamples
+				examples={SEARCH_EXAMPLES}
+				disabled={searching}
+				onSelectExample={onQueryChange}
+			/>
 
-            <SearchControls
-                inputId="natural-language-search"
-                inputLabel="Describe events to search for"
-                query={prompt}
-                searching={searching}
-                placeholder={
-                    isMobile
-                        ? "e.g., Friday outdoor events"
-                        : "e.g. Find events happening this weekend"
-                }
-                submitLabel="Ask AI"
-                onQueryChange={onQueryChange}
-                onClearQuery={onClearQuery}
-                clearButtonClassName="ai-search-clear"
-            />
-        </form>
-    );
+			<SearchControls
+				inputId="natural-language-search"
+				inputLabel="Describe events to search for"
+				query={prompt}
+				searching={searching}
+				placeholder={
+					isMobile
+						? "e.g., Friday outdoor events"
+						: "e.g. Find events happening this weekend"
+				}
+				submitLabel="Ask AI"
+				onQueryChange={onQueryChange}
+				onClearQuery={onClearQuery}
+				clearButtonClassName="ai-search-clear"
+			/>
+		</form>
+	);
 }

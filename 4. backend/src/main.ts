@@ -1,20 +1,20 @@
-import type { Application } from 'express';
-import { createAppValidationPipe } from './config/validation';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import type { Application } from "express";
+import { createAppValidationPipe } from "./config/validation";
+import { NestFactory } from "@nestjs/core";
+import { AppModule } from "./app.module";
 
-import { StructuredLogger } from './observability/structured-logger';
-import { resolveFrontendOrigin } from './config/frontend-origin';
+import { StructuredLogger } from "./observability/structured-logger";
+import { resolveFrontendOrigin } from "./config/frontend-origin";
 
 async function bootstrap() {
 	const app = await NestFactory.create(AppModule, {
-		bufferLogs: true,
+		bufferLogs: true
 	});
 
 	// Render proxy chain verified with a three-hop trust configuration.
 	const expressInstance: unknown = app.getHttpAdapter().getInstance();
 	const expressApp = expressInstance as Application;
-	expressApp.set('trust proxy', 3);
+	expressApp.set("trust proxy", 3);
 
 	app.useLogger(app.get(StructuredLogger));
 
@@ -24,10 +24,10 @@ async function bootstrap() {
 	const frontendOrigin = resolveFrontendOrigin();
 
 	app.enableCors({
-		origin: [frontendOrigin],
+		origin: [frontendOrigin]
 	});
 
-	await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
+	await app.listen(process.env.PORT ?? 3000, "0.0.0.0");
 }
 
 void bootstrap();

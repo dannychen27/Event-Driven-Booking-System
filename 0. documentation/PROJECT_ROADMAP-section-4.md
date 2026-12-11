@@ -42,7 +42,7 @@ The unchecked items below are deferred and should be revisited only when a concr
 **Events browser-testing milestones:**
 
 | Milestone                     |    Result |
-|-------------------------------|----------:|
+| ----------------------------- | --------: |
 | Responsive loading layout     |       8/8 |
 | Page functionality            |       8/8 |
 | Loading-to-loaded transitions |       3/3 |
@@ -55,7 +55,7 @@ The latest recorded full Playwright browser suite: **73/73 tests passed**.
 The following table records representative viewport widths used during responsive development and verification. It is not a checklist for another application-wide manual testing pass.
 
 | Device category | Viewport widths            |
-|-----------------|----------------------------|
+| --------------- | -------------------------- |
 | Mobile          | 320px, 375px, 390px, 480px |
 | Tablet          | 768px, 1024px              |
 | Desktop         | 1366px, 1920px             |

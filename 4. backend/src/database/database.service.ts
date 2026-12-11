@@ -1,12 +1,12 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
-import { Pool, PoolClient, QueryResult } from 'pg';
+import { Injectable, OnModuleDestroy } from "@nestjs/common";
+import { Pool, PoolClient, QueryResult } from "pg";
 
-import { rollbackTransactionSafely } from './database-transaction.helper';
+import { rollbackTransactionSafely } from "./database-transaction.helper";
 
 export class AdvisoryLockUnavailableError extends Error {
 	constructor(lockKey: string) {
 		super(`Advisory lock ${lockKey} is already held.`);
-		this.name = 'AdvisoryLockUnavailableError';
+		this.name = "AdvisoryLockUnavailableError";
 	}
 }
 
@@ -19,7 +19,7 @@ export class DatabaseService implements OnModuleDestroy {
 		const poolMax = Number(process.env.DB_POOL_MAX ?? 5);
 
 		if (!Number.isInteger(poolMax) || poolMax < 1 || poolMax > 20) {
-			throw new Error('DB_POOL_MAX must be an integer between 1 and 20.');
+			throw new Error("DB_POOL_MAX must be an integer between 1 and 20.");
 		}
 
 		if (databaseUrl) {
@@ -29,28 +29,28 @@ export class DatabaseService implements OnModuleDestroy {
 				const connectionUrl = new URL(databaseUrl);
 
 				if (
-					connectionUrl.protocol !== 'postgres:' &&
-					connectionUrl.protocol !== 'postgresql:'
+					connectionUrl.protocol !== "postgres:" &&
+					connectionUrl.protocol !== "postgresql:"
 				) {
-					throw new Error('Unsupported database URL protocol.');
+					throw new Error("Unsupported database URL protocol.");
 				}
 
-				sslMode = connectionUrl.searchParams.get('sslmode');
+				sslMode = connectionUrl.searchParams.get("sslmode");
 			} catch {
 				throw new Error(
-					'DATABASE_URL must be a valid PostgreSQL connection URL.',
+					"DATABASE_URL must be a valid PostgreSQL connection URL."
 				);
 			}
 
-			if (!['require', 'verify-ca', 'verify-full'].includes(sslMode ?? '')) {
+			if (!["require", "verify-ca", "verify-full"].includes(sslMode ?? "")) {
 				throw new Error(
-					'DATABASE_URL must explicitly require TLS using sslmode=require, verify-ca, or verify-full.',
+					"DATABASE_URL must explicitly require TLS using sslmode=require, verify-ca, or verify-full."
 				);
 			}
 
 			this.pool = new Pool({
 				connectionString: databaseUrl,
-				max: poolMax,
+				max: poolMax
 			});
 
 			return;
@@ -61,13 +61,13 @@ export class DatabaseService implements OnModuleDestroy {
 
 		if (!database) {
 			throw new Error(
-				'DB_NAME must be explicitly configured. Refusing to connect without a database name.',
+				"DB_NAME must be explicitly configured. Refusing to connect without a database name."
 			);
 		}
 
 		if (!user) {
 			throw new Error(
-				'DB_USER must be explicitly configured. Refusing to connect without a database user.',
+				"DB_USER must be explicitly configured. Refusing to connect without a database user."
 			);
 		}
 
@@ -80,45 +80,43 @@ export class DatabaseService implements OnModuleDestroy {
 					: NaN;
 
 		if (!Number.isInteger(port) || port < 1 || port > 65535) {
-			throw new Error('DB_PORT must be an integer between 1 and 65535.');
+			throw new Error("DB_PORT must be an integer between 1 and 65535.");
 		}
 
 		if (
-			process.env.NODE_ENV === 'production' &&
-			process.env.DB_SSL !== 'true'
+			process.env.NODE_ENV === "production" &&
+			process.env.DB_SSL !== "true"
 		) {
 			throw new Error(
-				'DB_SSL must be set to true in production when using discrete database configuration.',
+				"DB_SSL must be set to true in production when using discrete database configuration."
 			);
 		}
 
 		this.pool = new Pool({
-			host: process.env.DB_HOST || 'localhost',
+			host: process.env.DB_HOST || "localhost",
 			port,
 			database,
 			user,
 			password: process.env.DB_PASSWORD,
 			max: poolMax,
 			ssl:
-				process.env.DB_SSL === 'true'
-					? { rejectUnauthorized: true }
-					: undefined,
+				process.env.DB_SSL === "true" ? { rejectUnauthorized: true } : undefined
 		});
 	}
 
 	query<T extends Record<string, unknown> = Record<string, unknown>>(
 		text: string,
-		params?: unknown[],
+		params?: unknown[]
 	): Promise<QueryResult<T>> {
 		return this.pool.query<T>(text, params);
 	}
 
 	async withAdvisoryLock<T>(
 		lockKey: string,
-		callback: (client: PoolClient) => Promise<T>,
+		callback: (client: PoolClient) => Promise<T>
 	): Promise<T> {
 		if (!/^-?\d+$/.test(lockKey)) {
-			throw new Error('Advisory lock key must be a decimal integer string.');
+			throw new Error("Advisory lock key must be a decimal integer string.");
 		}
 
 		const client = await this.pool.connect();
@@ -135,8 +133,8 @@ export class DatabaseService implements OnModuleDestroy {
 			lockAttempted = true;
 
 			const lockResult = await client.query<{ acquired: boolean }>(
-				'SELECT pg_try_advisory_lock($1::bigint) AS acquired',
-				[lockKey],
+				"SELECT pg_try_advisory_lock($1::bigint) AS acquired",
+				[lockKey]
 			);
 
 			if (lockResult.rows[0]?.acquired !== true) {
@@ -162,13 +160,13 @@ export class DatabaseService implements OnModuleDestroy {
 		if (lockAcquired) {
 			try {
 				const unlockResult = await client.query<{ unlocked: boolean }>(
-					'SELECT pg_advisory_unlock($1::bigint) AS unlocked',
-					[lockKey],
+					"SELECT pg_advisory_unlock($1::bigint) AS unlocked",
+					[lockKey]
 				);
 
 				if (unlockResult.rows[0]?.unlocked !== true) {
 					throw new Error(
-						`Failed to release advisory lock ${lockKey}; the connection will be discarded.`,
+						`Failed to release advisory lock ${lockKey}; the connection will be discarded.`
 					);
 				}
 			} catch (error) {
@@ -182,7 +180,7 @@ export class DatabaseService implements OnModuleDestroy {
 			client.release(
 				cleanupError instanceof Error
 					? cleanupError
-					: new Error('Advisory lock connection state is uncertain.'),
+					: new Error("Advisory lock connection state is uncertain.")
 			);
 		} else {
 			client.release();
@@ -200,16 +198,16 @@ export class DatabaseService implements OnModuleDestroy {
 	}
 
 	async transaction<T>(
-		callback: (client: PoolClient) => Promise<T>,
+		callback: (client: PoolClient) => Promise<T>
 	): Promise<T> {
 		const client = await this.pool.connect();
 
 		try {
-			await client.query('BEGIN');
+			await client.query("BEGIN");
 
 			const result = await callback(client);
 
-			await client.query('COMMIT');
+			await client.query("COMMIT");
 
 			return result;
 		} catch (error) {
@@ -221,16 +219,16 @@ export class DatabaseService implements OnModuleDestroy {
 	}
 
 	async readOnlyTransaction<T>(
-		callback: (client: PoolClient) => Promise<T>,
+		callback: (client: PoolClient) => Promise<T>
 	): Promise<T> {
 		const client = await this.pool.connect();
 
 		try {
-			await client.query('BEGIN READ ONLY');
+			await client.query("BEGIN READ ONLY");
 
 			const result = await callback(client);
 
-			await client.query('ROLLBACK');
+			await client.query("ROLLBACK");
 
 			return result;
 		} catch (error) {

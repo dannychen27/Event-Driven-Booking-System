@@ -79,6 +79,7 @@ Further observability, prompt-injection testing, and expanded provider-error han
 - [x] Resolved the local data-loading issue caused by the showcase database missing migrations 005 and 006.
 
 Notes:
+
 - These migrations were applied to the local showcase database only. Production Neon was not modified.
 - Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
 - No application source-code changes were required to resolve this issue.

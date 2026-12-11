@@ -1,11 +1,11 @@
-import { GoogleGenAI } from '@google/genai';
+import { GoogleGenAI } from "@google/genai";
 import {
 	GEMINI_EMBEDDING_DIMENSIONS,
-	GEMINI_EMBEDDING_MODEL,
-} from './constants/gemini-embedding.constants';
-import { createGeminiClientConfig } from './gemini-client-config';
-import type { GeminiEmbeddingClient } from '../../types/ai/gemini/gemini-embedding.types';
-import { isTransientGeminiProviderError } from './gemini-provider-error.helper';
+	GEMINI_EMBEDDING_MODEL
+} from "./constants/gemini-embedding.constants";
+import { createGeminiClientConfig } from "./gemini-client-config";
+import type { GeminiEmbeddingClient } from "../../types/ai/gemini/gemini-embedding.types";
+import { isTransientGeminiProviderError } from "./gemini-provider-error.helper";
 
 const MAX_EMBEDDING_ATTEMPTS = 3;
 const FIRST_RETRY_DELAY_MS = 500;
@@ -16,7 +16,7 @@ export class GeminiEmbeddingService {
 
 	constructor(
 		private readonly apiKey: string,
-		client?: GeminiEmbeddingClient,
+		client?: GeminiEmbeddingClient
 	) {
 		this.client =
 			client ??
@@ -27,11 +27,11 @@ export class GeminiEmbeddingService {
 
 	async embedDocument(title: string, content: string): Promise<number[]> {
 		if (!title.trim()) {
-			throw new Error('Document title must not be empty');
+			throw new Error("Document title must not be empty");
 		}
 
 		if (!content.trim()) {
-			throw new Error('Document content must not be empty');
+			throw new Error("Document content must not be empty");
 		}
 
 		return this.embed(`title: ${title.trim()} | text: ${content.trim()}`);
@@ -39,7 +39,7 @@ export class GeminiEmbeddingService {
 
 	async embedQuery(query: string): Promise<number[]> {
 		if (!query.trim()) {
-			throw new Error('Search query must not be empty');
+			throw new Error("Search query must not be empty");
 		}
 
 		return this.embed(`task: search result | query: ${query.trim()}`);
@@ -47,12 +47,12 @@ export class GeminiEmbeddingService {
 
 	private async embed(contents: string): Promise<number[]> {
 		if (!this.apiKey.trim()) {
-			throw new Error('Gemini API key is required');
+			throw new Error("Gemini API key is required");
 		}
 
 		const client = this.client;
 		if (!client) {
-			throw new Error('Gemini embedding client is unavailable');
+			throw new Error("Gemini embedding client is unavailable");
 		}
 
 		const response = await this.embedWithRetry(contents, client);
@@ -65,7 +65,7 @@ export class GeminiEmbeddingService {
 			values.some((value) => !Number.isFinite(value))
 		) {
 			throw new Error(
-				`Gemini returned an invalid embedding; expected ${GEMINI_EMBEDDING_DIMENSIONS} finite values`,
+				`Gemini returned an invalid embedding; expected ${GEMINI_EMBEDDING_DIMENSIONS} finite values`
 			);
 		}
 
@@ -74,7 +74,7 @@ export class GeminiEmbeddingService {
 
 	private async embedWithRetry(
 		contents: string,
-		client: GeminiEmbeddingClient,
+		client: GeminiEmbeddingClient
 	) {
 		for (let attempt = 1; attempt <= MAX_EMBEDDING_ATTEMPTS; attempt += 1) {
 			try {
@@ -82,8 +82,8 @@ export class GeminiEmbeddingService {
 					model: GEMINI_EMBEDDING_MODEL,
 					contents,
 					config: {
-						outputDimensionality: GEMINI_EMBEDDING_DIMENSIONS,
-					},
+						outputDimensionality: GEMINI_EMBEDDING_DIMENSIONS
+					}
 				});
 			} catch (error) {
 				if (
@@ -100,6 +100,6 @@ export class GeminiEmbeddingService {
 			}
 		}
 
-		throw new Error('Gemini embedding request exhausted its retry attempts');
+		throw new Error("Gemini embedding request exhausted its retry attempts");
 	}
 }

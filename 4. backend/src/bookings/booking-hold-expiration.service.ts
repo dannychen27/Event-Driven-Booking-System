@@ -1,7 +1,7 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { Cron, CronExpression } from '@nestjs/schedule';
-import { BOOKING_HOLD_EXPIRATION_BATCH_SIZE } from '../constants/bookings.constants';
-import { DatabaseService } from '../database/database.service';
+import { Injectable, Logger } from "@nestjs/common";
+import { Cron, CronExpression } from "@nestjs/schedule";
+import { BOOKING_HOLD_EXPIRATION_BATCH_SIZE } from "../constants/bookings.constants";
+import { DatabaseService } from "../database/database.service";
 
 @Injectable()
 export class BookingHoldExpirationService {
@@ -10,8 +10,8 @@ export class BookingHoldExpirationService {
 	constructor(private readonly db: DatabaseService) {}
 
 	@Cron(CronExpression.EVERY_MINUTE, {
-		name: 'booking-hold-expiration',
-		waitForCompletion: true,
+		name: "booking-hold-expiration",
+		waitForCompletion: true
 	})
 	async expireExpiredHolds(): Promise<void> {
 		try {
@@ -32,16 +32,16 @@ export class BookingHoldExpirationService {
           WHERE bh.id = expired_holds.id
           RETURNING bh.id;
         `,
-				[BOOKING_HOLD_EXPIRATION_BATCH_SIZE],
+				[BOOKING_HOLD_EXPIRATION_BATCH_SIZE]
 			);
 
-			if (result.rows.length > 0 && process.env.NODE_ENV !== 'test') {
+			if (result.rows.length > 0 && process.env.NODE_ENV !== "test") {
 				this.logger.log(`Expired ${result.rows.length} booking hold(s).`);
 			}
 		} catch (error) {
 			this.logger.error(
-				'Failed to expire booking holds',
-				error instanceof Error ? error.stack : String(error),
+				"Failed to expire booking holds",
+				error instanceof Error ? error.stack : String(error)
 			);
 		}
 	}

@@ -2,45 +2,40 @@ import type { PoolClient } from "pg";
 import type { DatabaseService } from "../../4. backend/src/database/database.service";
 
 export type MockQueryResult = {
-    rows: unknown[];
+	rows: unknown[];
 };
 
 export type MockQuery = jest.Mock<
-    Promise<MockQueryResult>,
-    [sql: string, params?: unknown[]]
+	Promise<MockQueryResult>,
+	[sql: string, params?: unknown[]]
 >;
 
 export type QueryExecutor = {
-    query: MockQuery;
+	query: MockQuery;
 };
 
 export const createMockQuery = (): MockQuery =>
-    jest.fn<Promise<MockQueryResult>, [sql: string, params?: unknown[]]>();
+	jest.fn<Promise<MockQueryResult>, [sql: string, params?: unknown[]]>();
 
 export type MockTransactionClient = {
-    query: MockQuery;
+	query: MockQuery;
 };
 
-export type TransactionCallback = (
-    client: PoolClient,
-) => Promise<unknown>;
+export type TransactionCallback = (client: PoolClient) => Promise<unknown>;
 
 export type TransactionDatabase = {
-    transaction: jest.Mock<
-        Promise<unknown>,
-        [callback: TransactionCallback]
-    >;
+	transaction: jest.Mock<Promise<unknown>, [callback: TransactionCallback]>;
 };
 
 export type ReadOnlyTransactionCallback = (
-    client: PoolClient,
+	client: PoolClient
 ) => Promise<unknown>;
 
 export type ReadOnlyTransactionDatabase = {
-    readOnlyTransaction: jest.Mock<
-        Promise<unknown>,
-        [callback: ReadOnlyTransactionCallback]
-    >;
+	readOnlyTransaction: jest.Mock<
+		Promise<unknown>,
+		[callback: ReadOnlyTransactionCallback]
+	>;
 };
 
 /**
@@ -48,35 +43,29 @@ export type ReadOnlyTransactionDatabase = {
  * constructor type. This is a test-only adapter; it does not alter runtime behavior.
  */
 export const asDatabaseService = (
-    mock:
-        | QueryExecutor
-        | TransactionDatabase
-        | ReadOnlyTransactionDatabase,
+	mock: QueryExecutor | TransactionDatabase | ReadOnlyTransactionDatabase
 ): DatabaseService => mock as unknown as DatabaseService;
 
 export const expectNthQuery = (
-    queryExecutor: QueryExecutor,
-    queryNumber: number,
-    sqlFragment: string,
-    params?: unknown[],
+	queryExecutor: QueryExecutor,
+	queryNumber: number,
+	sqlFragment: string,
+	params?: unknown[]
 ) => {
-    expect(queryExecutor.query).toHaveBeenNthCalledWith(
-        queryNumber,
-        expect.stringContaining(sqlFragment),
-        ...(params === undefined ? [] : [params]),
-    );
+	expect(queryExecutor.query).toHaveBeenNthCalledWith(
+		queryNumber,
+		expect.stringContaining(sqlFragment),
+		...(params === undefined ? [] : [params])
+	);
 };
-
 
 export const mockTransaction = (
-    db: TransactionDatabase,
-    client: MockTransactionClient,
+	db: TransactionDatabase,
+	client: MockTransactionClient
 ) => {
-    db.transaction = jest.fn<
-        Promise<unknown>,
-        [callback: TransactionCallback]
-    >(async (callback) => {
-        return callback(client as unknown as PoolClient);
-    });
+	db.transaction = jest.fn<Promise<unknown>, [callback: TransactionCallback]>(
+		async (callback) => {
+			return callback(client as unknown as PoolClient);
+		}
+	);
 };
-

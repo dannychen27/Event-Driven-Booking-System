@@ -1,125 +1,137 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-    createBooking,
-    getBookingHistory,
-    cancelBooking,
+	createBooking,
+	getBookingHistory,
+	cancelBooking
 } from "../../../3. frontend/src/api/bookings";
 import { apiBookingFixture } from "../fixtures/bookings/bookingFixtures";
 import { mockFetchResponse } from "../helpers/apiTestHelpers";
 
 afterEach(() => {
-    vi.unstubAllGlobals();
+	vi.unstubAllGlobals();
 });
 
 describe("createBooking", () => {
-    it("sends a POST request with the user ID", async () => {
-        const fetchMock = mockFetchResponse(apiBookingFixture);
+	it("sends a POST request with the user ID", async () => {
+		const fetchMock = mockFetchResponse(apiBookingFixture);
 
-        await createBooking(1, 2);
+		await createBooking(1, 2);
 
-        expect(fetchMock).toHaveBeenCalledWith(
-            "http://localhost:3000/events/2/book",
-            {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ user_id: 1 }),
-            },
-        );
-    });
+		expect(fetchMock).toHaveBeenCalledWith(
+			"http://localhost:3000/events/2/book",
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({ user_id: 1 })
+			}
+		);
+	});
 
-    it("returns the booking from a successful response", async () => {
-        mockFetchResponse(apiBookingFixture);
+	it("returns the booking from a successful response", async () => {
+		mockFetchResponse(apiBookingFixture);
 
-        await expect(createBooking(1, 2)).resolves.toEqual(apiBookingFixture);
-    });
+		await expect(createBooking(1, 2)).resolves.toEqual(apiBookingFixture);
+	});
 
-    it.each([
-        ["already booked", "You have already booked this event."],
-        ["Event is full", "This event is fully booked."],
-        [
-            "conflicting booking",
-            "You already have another booking that conflicts with this event.",
-        ],
-        ["User not found", "The user was not found."],
-        ["Event not found", "The event was not found."],
-    ])("translates backend error %s", async (message, expectedMessage) => {
-        mockFetchResponse({ message }, { ok: false });
+	it.each([
+		["already booked", "You have already booked this event."],
+		["Event is full", "This event is fully booked."],
+		[
+			"conflicting booking",
+			"You already have another booking that conflicts with this event."
+		],
+		["User not found", "The user was not found."],
+		["Event not found", "The event was not found."]
+	])("translates backend error %s", async (message, expectedMessage) => {
+		mockFetchResponse({ message }, { ok: false });
 
-        await expect(createBooking(1, 2)).rejects.toThrow(expectedMessage);
-    });
+		await expect(createBooking(1, 2)).rejects.toThrow(expectedMessage);
+	});
 
-    it("uses a fallback message when the error response cannot be parsed", async () => {
-        mockFetchResponse(null, { ok: false, rejectJson: true });
+	it("uses a fallback message when the error response cannot be parsed", async () => {
+		mockFetchResponse(null, { ok: false, rejectJson: true });
 
-        await expect(createBooking(1, 2)).rejects.toThrow("Failed to create booking");
-    });
+		await expect(createBooking(1, 2)).rejects.toThrow(
+			"Failed to create booking"
+		);
+	});
 
-    it("uses a fallback message when the error response has no message", async () => {
-        mockFetchResponse({}, { ok: false });
+	it("uses a fallback message when the error response has no message", async () => {
+		mockFetchResponse({}, { ok: false });
 
-        await expect(createBooking(1, 2)).rejects.toThrow("Failed to create booking");
-    });
+		await expect(createBooking(1, 2)).rejects.toThrow(
+			"Failed to create booking"
+		);
+	});
 });
 
 describe("getBookingHistory", () => {
-    it("sends a GET request to the user's bookings endpoint", async () => {
-        const fetchMock = mockFetchResponse([]);
+	it("sends a GET request to the user's bookings endpoint", async () => {
+		const fetchMock = mockFetchResponse([]);
 
-        await getBookingHistory(1);
+		await getBookingHistory(1);
 
-        expect(fetchMock).toHaveBeenCalledWith("http://localhost:3000/users/1/bookings");
-    });
+		expect(fetchMock).toHaveBeenCalledWith(
+			"http://localhost:3000/users/1/bookings"
+		);
+	});
 
-    it("returns bookings from a successful response", async () => {
-        const bookings = [apiBookingFixture];
-        mockFetchResponse(bookings);
+	it("returns bookings from a successful response", async () => {
+		const bookings = [apiBookingFixture];
+		mockFetchResponse(bookings);
 
-        await expect(getBookingHistory(1)).resolves.toEqual(bookings);
-    });
+		await expect(getBookingHistory(1)).resolves.toEqual(bookings);
+	});
 
-    it("throws an error when the request fails", async () => {
-        mockFetchResponse(null, { ok: false });
+	it("throws an error when the request fails", async () => {
+		mockFetchResponse(null, { ok: false });
 
-        await expect(getBookingHistory(1)).rejects.toThrow("Failed to fetch bookings for user 1");
-    });
+		await expect(getBookingHistory(1)).rejects.toThrow(
+			"Failed to fetch bookings for user 1"
+		);
+	});
 });
 
 describe("cancelBooking", () => {
-    const cancelledBookingResponse = {
-        ...apiBookingFixture,
-        status: "cancelled" as const,
-        cancelled_at: "2026-09-06T12:34:56.000Z",
-    };
+	const cancelledBookingResponse = {
+		...apiBookingFixture,
+		status: "cancelled" as const,
+		cancelled_at: "2026-09-06T12:34:56.000Z"
+	};
 
-    it("sends a DELETE request with the user ID", async () => {
-        const fetchMock = mockFetchResponse(cancelledBookingResponse);
+	it("sends a DELETE request with the user ID", async () => {
+		const fetchMock = mockFetchResponse(cancelledBookingResponse);
 
-        await cancelBooking(1, 10);
+		await cancelBooking(1, 10);
 
-        expect(fetchMock).toHaveBeenCalledWith(
-            "http://localhost:3000/bookings/10",
-            {
-                method: "DELETE",
-                headers: {
-                    "Content-Type": "application/json",
-                },
-                body: JSON.stringify({ user_id: 1 }),
-            },
-        );
-    });
+		expect(fetchMock).toHaveBeenCalledWith(
+			"http://localhost:3000/bookings/10",
+			{
+				method: "DELETE",
+				headers: {
+					"Content-Type": "application/json"
+				},
+				body: JSON.stringify({ user_id: 1 })
+			}
+		);
+	});
 
-    it("returns the cancelled booking from a successful response", async () => {
-        mockFetchResponse(cancelledBookingResponse);
+	it("returns the cancelled booking from a successful response", async () => {
+		mockFetchResponse(cancelledBookingResponse);
 
-        await expect(cancelBooking(1, 10)).resolves.toEqual(cancelledBookingResponse);
-    });
+		await expect(cancelBooking(1, 10)).resolves.toEqual(
+			cancelledBookingResponse
+		);
+	});
 
-    it("throws an error when the request fails", async () => {
-        mockFetchResponse(null, { ok: false });
+	it("throws an error when the request fails", async () => {
+		mockFetchResponse(null, { ok: false });
 
-        await expect(cancelBooking(1, 10)).rejects.toThrow("Failed to cancel booking");
-    });
+		await expect(cancelBooking(1, 10)).rejects.toThrow(
+			"Failed to cancel booking"
+		);
+	});
 });

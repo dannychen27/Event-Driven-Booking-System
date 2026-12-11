@@ -1,3 +1,3 @@
 export interface BookingCardModalBodyProps {
-    cancellationError: string | null;
+	cancellationError: string | null;
 }

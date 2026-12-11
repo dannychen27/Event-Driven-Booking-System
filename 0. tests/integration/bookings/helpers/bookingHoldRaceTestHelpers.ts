@@ -1,14 +1,12 @@
 import type { ConcurrentRaceWinner } from "../../types/bookingHoldRace.types";
 
-
 export const CONCURRENT_RACE_WINNERS = [
-    "cancellation",
-    "confirmation",
+	"cancellation",
+	"confirmation"
 ] as const satisfies readonly ConcurrentRaceWinner[];
 
 export const HOLD_STATUS_UPDATE_MATCHER = (query: string): boolean =>
-    query.includes("UPDATE booking_holds")
-    && query.includes("SET status = CASE");
+	query.includes("UPDATE booking_holds") && query.includes("SET status = CASE");
 
 export const USER_ROW_LOCK_WAIT_QUERY = `
     SELECT COUNT(*)::int AS count

@@ -107,7 +107,7 @@ Authentication being scheduled third does not mean postponing basic security con
 Keep supporting engineering work independent of the three strategic priorities. Create each branch when its work begins, branching from an appropriate, up-to-date `main`.
 
 | Workstream               | Proposed Branch              | Purpose                                                                 |
-|--------------------------|------------------------------|-------------------------------------------------------------------------|
+| ------------------------ | ---------------------------- | ----------------------------------------------------------------------- |
 | AI Orchestration and RAG | `feat/ai-orchestration`      | LangChain, LangGraph, tool calling, retrieval, and evaluation           |
 | Infrastructure           | `feat/infrastructure`        | Docker, Kubernetes, Terraform, and deployment workflows                 |
 | Authentication           | `feat/authentication`        | Authentication, authorization, and resource ownership                   |

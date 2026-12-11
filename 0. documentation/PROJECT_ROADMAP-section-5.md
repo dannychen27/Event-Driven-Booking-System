@@ -113,6 +113,7 @@ This section records completed work for historical reference. New work should be
 - [x] Verify dark-mode presentation.
 
 **Recorded validation:**
+
 - Backend: 458/458 tests passed.
 - Frontend: 159/159 tests passed.
 - Production builds passed.
@@ -290,6 +291,7 @@ The calendar status correction remains outstanding until the duplicate condition
 **Status:** Implemented and manually verified; ready to commit.
 
 #### Implementation
+
 - [x] Wrap keyword search in its own independently collapsible disclosure.
 - [x] Wrap AI-powered natural-language search in its own independently collapsible disclosure.
 - [x] Keep both disclosures expanded by default and collapsible at every viewport size.
@@ -300,6 +302,7 @@ The calendar status correction remains outstanding until the duplicate condition
 - [x] Reduce sidebar height when either search section is collapsed.
 
 #### Validation
+
 - [x] Verify independent collapse and expansion behavior.
 - [x] Verify query preservation after collapse and expansion.
 - [x] Verify calendar disclosure remains independent.
@@ -317,6 +320,7 @@ The calendar status correction remains outstanding until the duplicate condition
 **Status:** Implemented and manually verified; ready to commit.
 
 #### Implementation
+
 - [x] Add a reusable image lightbox component using the native HTML dialog element.
 - [x] Make available EventCard images clickable and keyboard-accessible.
 - [x] Make available VenueCard images clickable and keyboard-accessible.
@@ -328,6 +332,7 @@ The calendar status correction remains outstanding until the duplicate condition
 - [x] Add visible keyboard focus styling to image triggers and the close button.
 
 #### Validation
+
 - [x] New lightbox regression tests passed (6/6).
 - [x] EventCard regression tests passed (14/14).
 - [x] VenueCard regression tests passed (8/8).
@@ -345,6 +350,7 @@ The calendar status correction remains outstanding until the duplicate condition
 **Status:** Complete — implemented, tested, committed, pushed, and manually verified.
 
 #### Frontend Implementation
+
 - [x] Track pending calendar filter changes independently of selected filter values.
 - [x] Allow users to apply explicitly cleared date and time filters, including when clearing the final active filter.
 - [x] Send explicit cleared filter selections to the natural-language search endpoint.
@@ -352,6 +358,7 @@ The calendar status correction remains outstanding until the duplicate condition
 - [x] Preserve existing search and calendar filtering behavior.
 
 #### Backend Validation
+
 - [x] Accept explicitly cleared date and time filters as valid search requests without requiring a query.
 - [x] Recognize both `selected` and `cleared` filter states as explicit filter changes.
 - [x] Preserve rejection of empty requests and empty filter objects.
@@ -361,6 +368,7 @@ The calendar status correction remains outstanding until the duplicate condition
 #### Regression Testing
 
 **Frontend**
+
 - [x] Add component tests for Apply button behavior with explicitly cleared date and time selections.
 - [x] Add EventsPage regression coverage verifying cleared date and time filters are submitted together.
 - [x] Verify pending state resets after a successful search.
@@ -368,12 +376,14 @@ The calendar status correction remains outstanding until the duplicate condition
 - [x] Verify frontend TypeScript and production build.
 
 **Backend**
+
 - [x] Run complete backend suite (465/465 tests passed across 38 suites).
 - [x] Run focused request-validator tests after final changes (35/35 passed).
 - [x] Verify backend production build.
 - [x] Verify request-validator coverage (96.1% statements, 93.9% branches, 100% functions).
 
 **Final Checks**
+
 - [x] Pass `git diff --check`.
 - [x] Confirm changes are limited to intended files.
 - [x] Commit and push the backend fix and roadmap update.
@@ -434,10 +444,12 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 **Status:** Completed — November 30, 2026
 
 #### Repository Hooks
+
 - [x] Add lightweight Git hooks under `.githooks`.
 - [x] Commit the repository hook configuration.
 
 #### Coverage Report Automation
+
 - [x] Configure automated coverage-history archiving through GitHub Actions.
 - [x] Configure automated publication of backend and frontend coverage reports.
 - [x] Preserve downloadable coverage report release artifacts.
@@ -449,12 +461,14 @@ Make booking timestamps in My Bookings consistent with the app-wide 12/24-hour d
 - [x] Verify the later Archive Coverage History #18 and Publish Coverage Reports #61 workflows completed successfully.
 
 **Recorded coverage release:**
+
 - Source branch: `main`
 - Source commit: `005ccd4`
 - CI run: `46378462029`
 - Release asset: `coverage-reports-run-46378462029-attempt-1.zip`
 
 **Completion Notes:**
+
 - Automated coverage archiving and publication are verified.
 - GitHub Releases contain downloadable backend and frontend HTML coverage reports.
 - README links direct visitors to the Render Live Demo and GitHub Releases Coverage Report.
@@ -904,6 +918,7 @@ Protect the backend against excessive request volume and abuse of sensitive or r
 - [x] Verify cancellation decrements attendance and restores booking availability.
 
 **Implementation and verification notes:**
+
 - Updated `EventsPage` to increment the matching event's attendance count immediately after successful booking creation.
 - Added regression tests covering initial attendance (`0 / 10`), successful booking (`1 / 10`), and failed booking (attendance remains `0 / 10`).
 - Manually verified attendance remains correct after navigation and page refresh.
@@ -921,7 +936,7 @@ Protect the backend against excessive request volume and abuse of sensitive or r
 **Initial dependency audit — December 1, 2026**
 
 | Dependency tree |      Full audit | Production-only audit |
-|-----------------|----------------:|----------------------:|
+| --------------- | --------------: | --------------------: |
 | Root            |               0 |                     0 |
 | Frontend        |               0 |                     0 |
 | Backend         |     19 moderate |                     0 |
@@ -1025,7 +1040,9 @@ loading/error-state, persistence, and deployment checks completed for this miles
 
 - [x] Never commit secrets or production credentials.
 - [x] Never expose database credentials or privileged backend configuration to the frontend.
+
 > **Design note:** See [ADR-001](decisions/ADR-001-security-scanner-test-fixtures.md) for the rationale behind splitting credential-like test fixtures and the planned improvement to make the source scanner fixture-aware.
+
 - [x] Do not use destructive database initialization or reset scripts in production.
 - [x] Preserve existing database safety protections.
 - [x] Keep deployment reproducible and document the required configuration.
@@ -1081,14 +1098,14 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Development Documentation
 
 | File                                       | Errors Resolved | Warnings Resolved |
-|--------------------------------------------|----------------:|------------------:|
+| ------------------------------------------ | --------------: | ----------------: |
 | `0. documentation/DEVELOPMENT_WORKFLOW.md` |             N/A |               N/A |
 | **Category total**                         |         **N/A** |           **N/A** |
 
 ##### Backend AI Tests
 
 | File                                                        | Errors Resolved | Warnings Resolved |
-|-------------------------------------------------------------|----------------:|------------------:|
+| ----------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/ai/geminiEventRanker.test.ts`             |             116 |                 0 |
 | `0. tests/backend/ai/geminiSearchInterpreter.test.ts`       |             197 |                 0 |
 | `0. tests/backend/ai/geminiSearchInterpreterErrors.test.ts` |              42 |                 0 |
@@ -1097,7 +1114,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Backend Booking Tests
 
 | File                                                      | Errors Resolved | Warnings Resolved |
-|-----------------------------------------------------------|----------------:|------------------:|
+| --------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/bookings/bookingHistory.test.ts`        |              93 |                 1 |
 | `0. tests/backend/bookings/bookingHoldExpiration.test.ts` |              73 |                 1 |
 | `0. tests/backend/bookings/bookings.controller.test.ts`   |              35 |                 4 |
@@ -1109,7 +1126,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Backend Database, Event, and Venue Tests
 
 | File                                                  | Errors Resolved | Warnings Resolved |
-|-------------------------------------------------------|----------------:|------------------:|
+| ----------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/database/databaseService.test.ts`   |             314 |                 5 |
 | `0. tests/backend/events/getAllEvents.test.ts`        |              34 |                 8 |
 | `0. tests/backend/events/getAvailability.test.ts`     |              39 |                 6 |
@@ -1122,7 +1139,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Backend Test Fixtures and Helpers
 
 | File                                                     | Errors Resolved | Warnings Resolved |
-|----------------------------------------------------------|----------------:|------------------:|
+| -------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/fixtures/shared/sharedTestFixtures.ts` |               0 |                 0 |
 | `0. tests/backend/helpers/bookingTestHelpers.ts`         |              24 |                 0 |
 | `0. tests/backend/helpers/eventsTestHelpers.ts`          |              10 |                 0 |
@@ -1134,7 +1151,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Backend Observability and Logging Tests
 
 | File                                                            | Errors Resolved | Warnings Resolved |
-|-----------------------------------------------------------------|----------------:|------------------:|
+| --------------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/observability/appRateLimiting.http.test.ts`   |             118 |                 0 |
 | `0. tests/backend/observability/globalException.filter.test.ts` |              99 |                 0 |
 | `0. tests/backend/observability/globalException.http.test.ts`   |              80 |                 0 |
@@ -1147,7 +1164,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Backend Search and Validation Tests
 
 | File                                                                        | Errors Resolved | Warnings Resolved |
-|-----------------------------------------------------------------------------|----------------:|------------------:|
+| --------------------------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/backend/search/naturalLanguageSearch.test.ts`                     |             368 |                 0 |
 | `0. tests/backend/search/reconcileNaturalLanguageSearchTimeFilters.test.ts` |             100 |                 0 |
 | `0. tests/backend/search/validateNaturalLanguageSearchPlan.test.ts`         |             136 |                 0 |
@@ -1158,7 +1175,7 @@ The remediation modified 38 tracked files across the following categories. Error
 ##### Frontend and Integration Tests
 
 | File                                                                         | Errors Resolved | Warnings Resolved |
-|------------------------------------------------------------------------------|----------------:|------------------:|
+| ---------------------------------------------------------------------------- | --------------: | ----------------: |
 | `0. tests/frontend/pages/EventsPage/EventsPage.activeFilterSummary.test.tsx` |               1 |                 0 |
 | `0. tests/integration/bookings/holdCreation.integration.test.ts`             |               1 |                 0 |
 | `0. tests/utils/testHelpers.ts`                                              |               0 |                 0 |
@@ -1169,7 +1186,7 @@ The remediation modified 38 tracked files across the following categories. Error
 **Recorded results:**
 
 | Metric              | Initial | Final |
-|---------------------|--------:|------:|
+| ------------------- | ------: | ----: |
 | ESLint errors       |   4,729 |     0 |
 | ESLint warnings     |     152 |     0 |
 | Total findings      |   4,881 |     0 |
@@ -1244,7 +1261,7 @@ Reduce unnecessary console output and redundant logging across the repository's 
 **Recorded results:**
 
 | Test category              |            Passed |
-|----------------------------|------------------:|
+| -------------------------- | ----------------: |
 | Backend unit tests         |         660 / 660 |
 | Frontend unit tests        |         326 / 326 |
 | End-to-end tests           |           17 / 17 |

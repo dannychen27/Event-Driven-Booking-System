@@ -1,24 +1,24 @@
-import { END, START, StateGraph, StateSchema } from '@langchain/langgraph';
-import { Logger } from '@nestjs/common';
-import { z } from 'zod';
+import { END, START, StateGraph, StateSchema } from "@langchain/langgraph";
+import { Logger } from "@nestjs/common";
+import { z } from "zod";
 
-import { EventWithAttendeeCount } from '../types/events/events.types';
+import { EventWithAttendeeCount } from "../types/events/events.types";
 import {
 	NaturalLanguageSearchRequest,
 	NaturalLanguageSearchResponse,
-	SearchFilterConflict,
-} from '../types/search/natural-language-search-request.types';
+	SearchFilterConflict
+} from "../types/search/natural-language-search-request.types";
 import {
 	NaturalLanguageSearchPlan,
-	SearchFilters,
-} from '../types/search/natural-language-search.types';
-import { EventsService } from '../events/events.service';
-import { SemanticSearchService } from './semantic-search.service';
-import { GeminiEventSearchInterpreter } from '../events/search/gemini-event-search-interpreter';
-import { GeminiEventRanker } from '../events/search/gemini-event-ranker';
-import { reconcileDateFilter } from './natural-language-search-filter-reconciler';
-import { reconcileTimeFilter } from './natural-language-search-time-reconciler';
-import { resolveRelativeDateRange } from './relative-date-range.resolver';
+	SearchFilters
+} from "../types/search/natural-language-search.types";
+import { EventsService } from "../events/events.service";
+import { SemanticSearchService } from "./semantic-search.service";
+import { GeminiEventSearchInterpreter } from "../events/search/gemini-event-search-interpreter";
+import { GeminiEventRanker } from "../events/search/gemini-event-ranker";
+import { reconcileDateFilter } from "./natural-language-search-filter-reconciler";
+import { reconcileTimeFilter } from "./natural-language-search-time-reconciler";
+import { resolveRelativeDateRange } from "./relative-date-range.resolver";
 
 const SearchGraphState = new StateSchema({
 	request: z.custom<NaturalLanguageSearchRequest>(),
@@ -26,51 +26,51 @@ const SearchGraphState = new StateSchema({
 	conflicts: z.array(z.custom<SearchFilterConflict>()).default([]),
 	appliedFilters: z.custom<SearchFilters>().default({}),
 	candidates: z.array(z.custom<EventWithAttendeeCount>()).default([]),
-	response: z.custom<NaturalLanguageSearchResponse>().optional(),
+	response: z.custom<NaturalLanguageSearchResponse>().optional()
 });
 
-const logger = new Logger('NaturalLanguageSearchGraph');
+const logger = new Logger("NaturalLanguageSearchGraph");
 
 function buildNaturalLanguageSearchGraph(
 	eventsService: EventsService,
 	interpreter: GeminiEventSearchInterpreter,
 	ranker: GeminiEventRanker,
-	semanticSearchService: SemanticSearchService,
+	semanticSearchService: SemanticSearchService
 ) {
 	return new StateGraph(SearchGraphState)
-		.addNode('interpret', async (state) => ({
+		.addNode("interpret", async (state) => ({
 			plan: state.request.query
 				? await interpreter.interpret(state.request.query)
-				: {},
+				: {}
 		}))
-		.addNode('reconcile', (state) => {
+		.addNode("reconcile", (state) => {
 			const plan = state.plan;
 			const aiDateRange = plan.relativeDate
 				? resolveRelativeDateRange(plan.relativeDate, new Date())
 				: {
 						startAfter: plan.startAfter,
-						startBefore: plan.startBefore,
+						startBefore: plan.startBefore
 					};
 
 			const dateResult = reconcileDateFilter({
 				aiRange: aiDateRange,
 				selection: state.request.filters?.date,
-				resolution: state.request.resolutions?.date,
+				resolution: state.request.resolutions?.date
 			});
 
 			const timeResult = reconcileTimeFilter({
 				aiTimeOfDay: plan.timeOfDay,
 				aiTimeRange: plan.timeRange,
 				selection: state.request.filters?.time,
-				resolution: state.request.resolutions?.time,
+				resolution: state.request.resolutions?.time
 			});
 
 			if (dateResult.conflict || timeResult.conflict) {
 				return {
 					conflicts: [
 						...(dateResult.conflict ? [dateResult.conflict] : []),
-						...(timeResult.conflict ? [timeResult.conflict] : []),
-					],
+						...(timeResult.conflict ? [timeResult.conflict] : [])
+					]
 				};
 			}
 
@@ -78,21 +78,21 @@ function buildNaturalLanguageSearchGraph(
 				...dateResult.filters,
 				includePastEvents: plan.includePastEvents,
 				includeFutureEvents: plan.includeFutureEvents,
-				timeIntervals: timeResult.intervals,
+				timeIntervals: timeResult.intervals
 			};
 
 			return {
 				conflicts: [],
-				appliedFilters,
+				appliedFilters
 			};
 		})
-		.addNode('clarify', (state) => ({
+		.addNode("clarify", (state) => ({
 			response: {
-				status: 'clarification_required' as const,
-				conflicts: state.conflicts,
-			},
+				status: "clarification_required" as const,
+				conflicts: state.conflicts
+			}
 		}))
-		.addNode('retrieve', async (state) => {
+		.addNode("retrieve", async (state) => {
 			const intent = state.plan.intent?.trim();
 
 			if (intent) {
@@ -101,102 +101,102 @@ function buildNaturalLanguageSearchGraph(
 				try {
 					eventIds = await semanticSearchService.searchCandidates(
 						intent,
-						state.appliedFilters,
+						state.appliedFilters
 					);
 				} catch (error: unknown) {
 					logger.warn({
-						event: 'semantic_search.fallback',
-						reason: 'retrieval_error',
-						errorName: error instanceof Error ? error.name : 'UnknownError',
+						event: "semantic_search.fallback",
+						reason: "retrieval_error",
+						errorName: error instanceof Error ? error.name : "UnknownError",
 						errorMessage:
 							error instanceof Error
 								? error.message
-								: 'Unknown semantic retrieval error',
+								: "Unknown semantic retrieval error"
 					});
 
 					return {
 						candidates: await eventsService.searchEventCandidates(
-							state.appliedFilters,
-						),
+							state.appliedFilters
+						)
 					};
 				}
 
 				if (eventIds.length === 0) {
 					logger.warn({
-						event: 'semantic_search.fallback',
-						reason: 'empty_candidates',
+						event: "semantic_search.fallback",
+						reason: "empty_candidates"
 					});
 
 					return {
 						candidates: await eventsService.searchEventCandidates(
-							state.appliedFilters,
-						),
+							state.appliedFilters
+						)
 					};
 				}
 
 				return {
-					candidates: await eventsService.getEventsByIds(eventIds),
+					candidates: await eventsService.getEventsByIds(eventIds)
 				};
 			}
 
 			return {
 				candidates: await eventsService.searchEventCandidates(
-					state.appliedFilters,
-				),
+					state.appliedFilters
+				)
 			};
 		})
-		.addNode('rank', async (state) => {
+		.addNode("rank", async (state) => {
 			const rankedIds = await ranker.rank(
-				state.request.query ?? '',
-				state.plan.intent ?? '',
-				state.candidates,
+				state.request.query ?? "",
+				state.plan.intent ?? "",
+				state.candidates
 			);
 
 			const candidatesById = new Map(
-				state.candidates.map((event) => [event.id, event]),
+				state.candidates.map((event) => [event.id, event])
 			);
 
 			return {
 				candidates: rankedIds
 					.map((id) => candidatesById.get(id))
 					.filter(
-						(event): event is EventWithAttendeeCount => event !== undefined,
-					),
+						(event): event is EventWithAttendeeCount => event !== undefined
+					)
 			};
 		})
-		.addNode('finish', (state) => ({
+		.addNode("finish", (state) => ({
 			response: {
-				status: 'success' as const,
+				status: "success" as const,
 				events: state.candidates,
-				appliedFilters: state.appliedFilters,
-			},
+				appliedFilters: state.appliedFilters
+			}
 		}))
-		.addEdge(START, 'interpret')
-		.addEdge('interpret', 'reconcile')
+		.addEdge(START, "interpret")
+		.addEdge("interpret", "reconcile")
 		.addConditionalEdges(
-			'reconcile',
-			(state) => (state.conflicts.length > 0 ? 'clarify' : 'retrieve'),
+			"reconcile",
+			(state) => (state.conflicts.length > 0 ? "clarify" : "retrieve"),
 			{
-				clarify: 'clarify',
-				retrieve: 'retrieve',
-			},
+				clarify: "clarify",
+				retrieve: "retrieve"
+			}
 		)
-		.addEdge('clarify', END)
+		.addEdge("clarify", END)
 		.addConditionalEdges(
-			'retrieve',
+			"retrieve",
 			(state) =>
 				state.request.query &&
 				state.plan.intent?.trim() &&
 				state.candidates.length > 0
-					? 'rank'
-					: 'finish',
+					? "rank"
+					: "finish",
 			{
-				rank: 'rank',
-				finish: 'finish',
-			},
+				rank: "rank",
+				finish: "finish"
+			}
 		)
-		.addEdge('rank', 'finish')
-		.addEdge('finish', END)
+		.addEdge("rank", "finish")
+		.addEdge("finish", END)
 		.compile();
 }
 
@@ -207,24 +207,24 @@ export class NaturalLanguageSearchGraph {
 		eventsService: EventsService,
 		interpreter: GeminiEventSearchInterpreter,
 		ranker: GeminiEventRanker,
-		semanticSearchService: SemanticSearchService,
+		semanticSearchService: SemanticSearchService
 	) {
 		this.graph = buildNaturalLanguageSearchGraph(
 			eventsService,
 			interpreter,
 			ranker,
-			semanticSearchService,
+			semanticSearchService
 		);
 	}
 
 	async run(
-		request: NaturalLanguageSearchRequest,
+		request: NaturalLanguageSearchRequest
 	): Promise<NaturalLanguageSearchResponse> {
 		const result = await this.graph.invoke({ request });
 
 		if (!result.response) {
 			throw new Error(
-				'Natural-language search graph completed without a response',
+				"Natural-language search graph completed without a response"
 			);
 		}
 

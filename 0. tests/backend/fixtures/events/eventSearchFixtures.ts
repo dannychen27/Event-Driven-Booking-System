@@ -5,14 +5,14 @@ export const SEARCH_LATER_BOUNDARY = "2026-10-27T00:00:00Z";
 export const NO_FILTER_EVENTS_FIXTURE = [{ id: 1 }, { id: 2 }];
 
 export const COFFEE_MEETUP_SEARCH_RESULT_FIXTURE = [
-    { id: 1, name: "Coffee Meetup" },
+	{ id: 1, name: "Coffee Meetup" }
 ];
 
 export const eventCandidateFixture = [
-    {
-        id: 1,
-        name: "Outdoor Yoga",
-        description: "A relaxing session in a park.",
-        venue_name: "Central Park",
-    },
+	{
+		id: 1,
+		name: "Outdoor Yoga",
+		description: "A relaxing session in a park.",
+		venue_name: "Central Park"
+	}
 ];

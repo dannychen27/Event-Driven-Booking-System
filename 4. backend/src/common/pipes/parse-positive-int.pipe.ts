@@ -1,18 +1,18 @@
-import { BadRequestException, Injectable, PipeTransform } from '@nestjs/common';
+import { BadRequestException, Injectable, PipeTransform } from "@nestjs/common";
 
 @Injectable()
 export class ParsePositiveIntPipe implements PipeTransform<string, number> {
-  transform(value: string): number {
-    if (!/^[1-9]\d*$/.test(value)) {
-      throw new BadRequestException('Route ID must be a positive integer');
-    }
+	transform(value: string): number {
+		if (!/^[1-9]\d*$/.test(value)) {
+			throw new BadRequestException("Route ID must be a positive integer");
+		}
 
-    const parsed = Number(value);
+		const parsed = Number(value);
 
-    if (!Number.isSafeInteger(parsed)) {
-      throw new BadRequestException('Route ID must be a positive safe integer');
-    }
+		if (!Number.isSafeInteger(parsed)) {
+			throw new BadRequestException("Route ID must be a positive safe integer");
+		}
 
-    return parsed;
-  }
+		return parsed;
+	}
 }
