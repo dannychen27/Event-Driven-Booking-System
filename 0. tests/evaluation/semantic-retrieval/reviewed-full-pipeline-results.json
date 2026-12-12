@@ -1,0 +1,419 @@
+{
+  "version": 1,
+  "source": "0. tests/evaluation/semantic-retrieval/full-pipeline-results.json",
+  "methodology": "Recalculated from saved deployed-API responses using current reviewed relevance annotations. No API or database access.",
+  "originalUpdatedAt": "2026-12-10T20:40:41.442Z",
+  "reviewedAt": "2026-12-10T20:59:09.118Z",
+  "summary": {
+    "recallAt1": 0.8666666666666668,
+    "recallAt3": 1,
+    "recallAt5": 1,
+    "recallAt8": 1,
+    "precisionAt1": 1,
+    "precisionAt3": 0.4666666666666666,
+    "precisionAt5": 0.27999999999999997,
+    "precisionAt8": 0.175,
+    "reciprocalRank": 1,
+    "ndcgAt5": 0.9751958238138873,
+    "ndcgAt8": 0.9751958238138873
+  },
+  "negativeControls": {
+    "correctRejectionRate": 1,
+    "falsePositiveRate": 0,
+    "averageReturnedEventCount": 0,
+    "evaluatedCount": 2
+  },
+  "results": [
+    {
+      "testCase": {
+        "id": "social-tabletop-beginner",
+        "category": "social",
+        "query": "I want a relaxed social activity where I can meet new people through tabletop games. I am a complete beginner and do not own any games.",
+        "relevance": {
+          "6": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        6
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:36:09.808Z"
+    },
+    {
+      "testCase": {
+        "id": "career-networking",
+        "category": "networking",
+        "query": "I would like to meet other students and early-career professionals, make connections, and exchange practical career advice in an informal setting.",
+        "relevance": {
+          "3": 3,
+          "6": 1
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        3
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 0.9173194127129571,
+          "ndcgAt8": 0.9173194127129571
+        }
+      },
+      "completedAt": "2026-12-10T20:36:27.202Z"
+    },
+    {
+      "testCase": {
+        "id": "creative-writing-feedback",
+        "category": "creative",
+        "query": "I would like a low-pressure opportunity to practice expressing myself through words, with some time to write and optionally share my work with others.",
+        "relevance": {
+          "7": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        7
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:38:19.546Z"
+    },
+    {
+      "testCase": {
+        "id": "accessible-ux-design",
+        "category": "technology",
+        "query": "I want to learn how to design more accessible and user-friendly digital interfaces through practical examples and collaborative activities.",
+        "relevance": {
+          "1": 1,
+          "5": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        5
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 0.9173194127129571,
+          "ndcgAt8": 0.9173194127129571
+        }
+      },
+      "completedAt": "2026-12-10T20:38:32.272Z"
+    },
+    {
+      "testCase": {
+        "id": "ai-ml-community",
+        "category": "technology",
+        "query": "I am interested in meeting local people who build machine learning and generative AI applications, sharing demos, and learning from their experiences.",
+        "relevance": {
+          "1": 1,
+          "2": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        2
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 0.9173194127129571,
+          "ndcgAt8": 0.9173194127129571
+        }
+      },
+      "completedAt": "2026-12-10T20:38:52.480Z"
+    },
+    {
+      "testCase": {
+        "id": "typescript-code-quality",
+        "category": "technology",
+        "query": "I want to improve how I build reliable web applications, especially by learning better ways to catch mistakes and make my code easier to maintain.",
+        "relevance": {
+          "1": 3,
+          "5": 1
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        1,
+        5
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:39:13.597Z"
+    },
+    {
+      "testCase": {
+        "id": "food-community-culture",
+        "category": "community",
+        "query": "I would enjoy discovering local food makers, small creative businesses, and community organizations at a lively neighbourhood gathering.",
+        "relevance": {
+          "8": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        8
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:39:21.274Z"
+    },
+    {
+      "testCase": {
+        "id": "independent-film",
+        "category": "arts",
+        "query": "I am looking for an evening of independent short films followed by a casual discussion with other people who enjoy cinema.",
+        "relevance": {
+          "4": 3
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        4
+      ],
+      "ranking": {
+        "relevantCount": 1,
+        "metrics": {
+          "recallAt1": 1,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 0.3333333333333333,
+          "precisionAt5": 0.2,
+          "precisionAt8": 0.125,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:39:32.130Z"
+    },
+    {
+      "testCase": {
+        "id": "technology-for-developers",
+        "category": "multi-match",
+        "query": "I want to connect with people in technology and improve my software development skills, including practical programming techniques and modern AI tools.",
+        "relevance": {
+          "1": 3,
+          "2": 3,
+          "5": 2
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        1,
+        2,
+        5,
+        3
+      ],
+      "ranking": {
+        "relevantCount": 3,
+        "metrics": {
+          "recallAt1": 0.3333333333333333,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 1,
+          "precisionAt5": 0.6,
+          "precisionAt8": 0.375,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:40:01.961Z"
+    },
+    {
+      "testCase": {
+        "id": "creative-culture-activities",
+        "category": "multi-match",
+        "query": "I am looking for an engaging creative or cultural activity where I can explore ideas, enjoy something artistic, or connect with my local community.",
+        "relevance": {
+          "4": 2,
+          "7": 3,
+          "8": 2
+        }
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [
+        7,
+        8,
+        4,
+        5,
+        6,
+        3
+      ],
+      "ranking": {
+        "relevantCount": 3,
+        "metrics": {
+          "recallAt1": 0.3333333333333333,
+          "recallAt3": 1,
+          "recallAt5": 1,
+          "recallAt8": 1,
+          "precisionAt1": 1,
+          "precisionAt3": 1,
+          "precisionAt5": 0.6,
+          "precisionAt8": 0.375,
+          "reciprocalRank": 1,
+          "ndcgAt5": 1,
+          "ndcgAt8": 1
+        }
+      },
+      "completedAt": "2026-12-10T20:40:11.350Z"
+    },
+    {
+      "testCase": {
+        "id": "negative-rock-climbing",
+        "category": "negative-control",
+        "query": "I am looking for an outdoor rock climbing competition with professional climbers and advanced routes.",
+        "relevance": {}
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [],
+      "ranking": {
+        "relevantCount": 0,
+        "metrics": {
+          "recallAt1": null,
+          "recallAt3": null,
+          "recallAt5": null,
+          "recallAt8": null,
+          "precisionAt1": 0,
+          "precisionAt3": 0,
+          "precisionAt5": 0,
+          "precisionAt8": 0,
+          "reciprocalRank": null,
+          "ndcgAt5": null,
+          "ndcgAt8": null
+        }
+      },
+      "negativeControl": {
+        "correctRejection": true,
+        "falsePositive": false,
+        "returnedEventCount": 0
+      },
+      "completedAt": "2026-12-10T20:40:27.296Z"
+    },
+    {
+      "testCase": {
+        "id": "negative-cooking-certification",
+        "category": "negative-control",
+        "query": "I need a professional cooking certification course with formal culinary instruction and an accredited qualification.",
+        "relevance": {}
+      },
+      "responseStatus": "success",
+      "returnedEventIds": [],
+      "ranking": {
+        "relevantCount": 0,
+        "metrics": {
+          "recallAt1": null,
+          "recallAt3": null,
+          "recallAt5": null,
+          "recallAt8": null,
+          "precisionAt1": 0,
+          "precisionAt3": 0,
+          "precisionAt5": 0,
+          "precisionAt8": 0,
+          "reciprocalRank": null,
+          "ndcgAt5": null,
+          "ndcgAt8": null
+        }
+      },
+      "negativeControl": {
+        "correctRejection": true,
+        "falsePositive": false,
+        "returnedEventCount": 0
+      },
+      "completedAt": "2026-12-10T20:40:41.441Z"
+    }
+  ]
+}

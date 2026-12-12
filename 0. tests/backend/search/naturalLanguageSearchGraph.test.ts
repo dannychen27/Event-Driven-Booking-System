@@ -1,3 +1,4 @@
+import { Logger } from "@nestjs/common";
 import { EventsService } from "../../../4. backend/src/events/events.service";
 import { GeminiEventRanker } from "../../../4. backend/src/events/search/gemini-event-ranker";
 import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
@@ -68,6 +69,7 @@ describe("NaturalLanguageSearchGraph", () => {
 
   afterEach(() => {
     jest.useRealTimers();
+    jest.restoreAllMocks();
   });
 
   it("runs calendar-only searches without invoking the interpreter or ranker", async () => {
@@ -187,6 +189,7 @@ describe("NaturalLanguageSearchGraph", () => {
   });
 
   it("falls back to legacy retrieval when semantic search returns no candidates", async () => {
+    const warnSpy = jest.spyOn(Logger.prototype, "warn").mockImplementation();
     semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
 
     const query = "Find relaxing outdoor activities";
@@ -204,9 +207,14 @@ describe("NaturalLanguageSearchGraph", () => {
       status: "success",
       events: [candidates[1], candidates[0]],
     });
+    expect(warnSpy).toHaveBeenCalledWith({
+      event: "semantic_search.fallback",
+      reason: "empty_candidates",
+    });
   });
 
   it("falls back to legacy retrieval when semantic search throws", async () => {
+    const warnSpy = jest.spyOn(Logger.prototype, "warn").mockImplementation();
     semanticSearchService.searchCandidates.mockRejectedValueOnce(
       new Error("Semantic retrieval unavailable"),
     );
@@ -225,6 +233,12 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(result).toMatchObject({
       status: "success",
       events: [candidates[1], candidates[0]],
+    });
+    expect(warnSpy).toHaveBeenCalledWith({
+      event: "semantic_search.fallback",
+      reason: "retrieval_error",
+      errorName: "Error",
+      errorMessage: "Semantic retrieval unavailable",
     });
   });
 

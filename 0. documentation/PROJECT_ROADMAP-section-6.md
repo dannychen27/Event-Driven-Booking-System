@@ -55,3 +55,12 @@ This section records project-wide implementation decisions that should guide fut
 - Keep calendar selection state and date-range coordination in `CalendarSearchControls`; use `DateCalendar` for calendar rendering and `CompactTimePicker` for time entry.
 - Preserve canonical `HH:mm` values independently of the selected display format.
 - When changing responsive styles, preserve existing search, calendar, accessibility, and filtering behaviour and add focused regression coverage.
+
+### 6.6 Event Pricing and Free-Event Filtering
+
+- Event pricing is not currently represented in the database schema.
+- The backend does not implement structured pricing or free-event filters.
+- Natural-language queries requesting free or paid events cannot currently be filtered reliably.
+- Do not interpret zero results for pricing-constrained queries as evidence of semantic retrieval failure.
+- Defer pricing support until ticket pricing becomes an explicit product requirement.
+- If implemented, introduce the necessary data model, query interpretation, structured filtering, and regression coverage together.

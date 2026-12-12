@@ -76,6 +76,7 @@ describe("NaturalLanguageSearchService", () => {
 
     afterEach(() => {
         jest.useRealTimers();
+        jest.restoreAllMocks();
     });
 
     describe("searchWithKeyword", () => {
