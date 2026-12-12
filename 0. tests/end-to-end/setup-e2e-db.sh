@@ -13,6 +13,12 @@ if [[ "$DB_NAME" != "booking_system_test" ]]; then
   exit 1
 fi
 
+E2E_EVENT_DATE="${E2E_EVENT_DATE:?E2E_EVENT_DATE must be set}"
+if [[ ! "$E2E_EVENT_DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
+  echo "ERROR: Invalid E2E_EVENT_DATE: $E2E_EVENT_DATE" >&2
+  exit 1
+fi
+
 DB_HOST="${DB_HOST:-localhost}"
 DB_PORT="${DB_PORT:-5432}"
 
@@ -51,12 +57,13 @@ psql \
   --set=ON_ERROR_STOP=1 \
   --file="$PROJECT_ROOT/2. data model/indices/indices.sql"
 
-# Seed deterministic E2E data.
+# Seed deterministic E2E data using the shared event date.
 psql \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
   --set=ON_ERROR_STOP=1 \
+  --set="e2e_event_date=$E2E_EVENT_DATE" \
   --file="$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql"
 
 echo "E2E database ready."

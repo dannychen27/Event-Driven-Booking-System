@@ -290,7 +290,7 @@ dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 createdb <--host=localhost> <--port=5432> <booking_system_test>
 psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
 psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
+psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
 EXPECTED
 )"
 
@@ -298,7 +298,7 @@ EXPECTED
 assert_allowed \
   "E2E setup accepts designated test database" \
   "$E2E_EXPECTED" \
-  env DB_NAME=booking_system_test bash "$E2E_SCRIPT"
+  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
 
 # TEST CASE: E2E setup stops when dropdb fails
 assert_log_line_count \
@@ -317,7 +317,7 @@ psql <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 EXPECTED
 )" \
-  env DB_NAME=booking_system_test bash "$E2E_SCRIPT"
+  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
 
 # ============================================================
 # DEVELOPMENT DATABASE SAFETY TESTS

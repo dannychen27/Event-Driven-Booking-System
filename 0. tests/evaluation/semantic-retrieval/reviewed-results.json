@@ -1,0 +1,1010 @@
+{
+  "version": 1,
+  "source": "0. tests/evaluation/semantic-retrieval/results.json",
+  "methodology": "Recalculated from saved vector rankings using current reviewed relevance annotations. No database or API access.",
+  "originalUpdatedAt": "2026-12-10T08:02:18.632Z",
+  "reviewedAt": "2026-12-10T20:59:09.117Z",
+  "summary": {
+    "recallAt1": 0.8666666666666668,
+    "recallAt3": 0.9666666666666666,
+    "recallAt5": 1,
+    "recallAt8": 1,
+    "precisionAt1": 0.8333333333333334,
+    "precisionAt3": 0.3611111111111111,
+    "precisionAt5": 0.2333333333333333,
+    "precisionAt8": 0.14583333333333334,
+    "reciprocalRank": 1,
+    "ndcgAt5": 0.9708777167329853,
+    "ndcgAt8": 0.9755456562713005
+  },
+  "results": [
+    {
+      "testCase": {
+        "id": "social-tabletop-beginner",
+        "category": "social",
+        "query": "I want a relaxed social activity where I can meet new people through tabletop games. I am a complete beginner and do not own any games.",
+        "relevance": {
+          "6": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 6,
+          "combinedDistance": 0.24313815376377712,
+          "eventDistance": 0.24313815376377712,
+          "venueDistance": 0.40551767797274707,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.3676592799703108,
+          "eventDistance": 0.3676592799703108,
+          "venueDistance": 0.4062639670483764,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.3724422337739022,
+          "eventDistance": 0.38503600553641637,
+          "venueDistance": 0.3724422337739022,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.3724422337739022,
+          "eventDistance": 0.3782907394007483,
+          "venueDistance": 0.3724422337739022,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.3822250444375227,
+          "eventDistance": 0.3822250444375227,
+          "venueDistance": 0.41500772223175086,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.3906006524208707,
+          "eventDistance": 0.3906006524208707,
+          "venueDistance": 0.40551767797274707,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.39831415955589167,
+          "eventDistance": 0.39831415955589167,
+          "venueDistance": 0.41500772223175086,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.39889820188531555,
+          "eventDistance": 0.39889820188531555,
+          "venueDistance": 0.4062639670483764,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "career-networking",
+        "category": "networking",
+        "query": "I would like to meet other students and early-career professionals, make connections, and exchange practical career advice in an informal setting.",
+        "relevance": {
+          "3": 3,
+          "6": 1
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 3,
+          "combinedDistance": 0.21426632361797837,
+          "eventDistance": 0.21426632361797837,
+          "venueDistance": 0.42032540532613094,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.3419803977011465,
+          "eventDistance": 0.3419803977011465,
+          "venueDistance": 0.40165411204318946,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.35973230368316755,
+          "eventDistance": 0.35973230368316755,
+          "venueDistance": 0.40165411204318946,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.36419243687613856,
+          "eventDistance": 0.36419243687613856,
+          "venueDistance": 0.4025803796707187,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.3772298165470632,
+          "eventDistance": 0.3772298165470632,
+          "venueDistance": 0.37866310644275336,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.3782381560517849,
+          "eventDistance": 0.3782381560517849,
+          "venueDistance": 0.42032540532613094,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.37866310644275336,
+          "eventDistance": 0.3863863524970631,
+          "venueDistance": 0.37866310644275336,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.4021790617170481,
+          "eventDistance": 0.4021790617170481,
+          "venueDistance": 0.4025803796707187,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 0.9173194127129571,
+        "ndcgAt8": 0.9639988080961093
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "creative-writing-feedback",
+        "category": "creative",
+        "query": "I would like a low-pressure opportunity to practice expressing myself through words, with some time to write and optionally share my work with others.",
+        "relevance": {
+          "7": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 7,
+          "combinedDistance": 0.28942110271985466,
+          "eventDistance": 0.28942110271985466,
+          "venueDistance": 0.3920275983818582,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.3784362714084605,
+          "eventDistance": 0.3784362714084605,
+          "venueDistance": 0.4120436381140601,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.3920275983818582,
+          "eventDistance": 0.4071162408992244,
+          "venueDistance": 0.3920275983818582,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.407804515768703,
+          "eventDistance": 0.407804515768703,
+          "venueDistance": 0.4251192993881324,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.4120436381140601,
+          "eventDistance": 0.4196605163509092,
+          "venueDistance": 0.4120436381140601,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.4120858418081854,
+          "eventDistance": 0.4120858418081854,
+          "venueDistance": 0.4493255062484305,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.413635285740388,
+          "eventDistance": 0.413635285740388,
+          "venueDistance": 0.4493255062484305,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.42009838762537866,
+          "eventDistance": 0.42009838762537866,
+          "venueDistance": 0.4251192993881324,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "accessible-ux-design",
+        "category": "technology",
+        "query": "I want to learn how to design more accessible and user-friendly digital interfaces through practical examples and collaborative activities.",
+        "relevance": {
+          "1": 1,
+          "5": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 5,
+          "combinedDistance": 0.19275629412475737,
+          "eventDistance": 0.19275629412475737,
+          "venueDistance": 0.3935859853255007,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.34066865994574225,
+          "eventDistance": 0.34066865994574225,
+          "venueDistance": 0.4066657620665982,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.39091262085923184,
+          "eventDistance": 0.4048157043480366,
+          "venueDistance": 0.39091262085923184,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.39091262085923184,
+          "eventDistance": 0.4185515967833331,
+          "venueDistance": 0.39091262085923184,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.3935859853255007,
+          "eventDistance": 0.3977834402854059,
+          "venueDistance": 0.3935859853255007,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.4010038856880145,
+          "eventDistance": 0.4010038856880145,
+          "venueDistance": 0.45251164190007265,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.40484366037412534,
+          "eventDistance": 0.40484366037412534,
+          "venueDistance": 0.4066657620665982,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.4097277971209812,
+          "eventDistance": 0.4097277971209812,
+          "venueDistance": 0.45251164190007265,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "ai-ml-community",
+        "category": "technology",
+        "query": "I am interested in meeting local people who build machine learning and generative AI applications, sharing demos, and learning from their experiences.",
+        "relevance": {
+          "1": 1,
+          "2": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 2,
+          "combinedDistance": 0.1973763688661867,
+          "eventDistance": 0.1973763688661867,
+          "venueDistance": 0.40599714767812933,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.3612279991726691,
+          "eventDistance": 0.3612279991726691,
+          "venueDistance": 0.40599714767812933,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.36501082539812446,
+          "eventDistance": 0.38552635476775865,
+          "venueDistance": 0.36501082539812446,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.36501082539812446,
+          "eventDistance": 0.4165999442219127,
+          "venueDistance": 0.36501082539812446,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.39359539556363377,
+          "eventDistance": 0.39359539556363377,
+          "venueDistance": 0.3939467054446385,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.3939467054446385,
+          "eventDistance": 0.39472305617420855,
+          "venueDistance": 0.3939467054446385,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.39404416992385904,
+          "eventDistance": 0.39404416992385904,
+          "venueDistance": 0.42152209960867304,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.3981949259550448,
+          "eventDistance": 0.3981949259550448,
+          "venueDistance": 0.42152209960867304,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "typescript-code-quality",
+        "category": "technology",
+        "query": "I want to improve how I build reliable web applications, especially by learning better ways to catch mistakes and make my code easier to maintain.",
+        "relevance": {
+          "1": 3,
+          "5": 1
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 1,
+          "combinedDistance": 0.31033970775244757,
+          "eventDistance": 0.31033970775244757,
+          "venueDistance": 0.4399302530205511,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.39385831356048584,
+          "eventDistance": 0.39385831356048584,
+          "venueDistance": 0.4444139334908753,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.42295122830603793,
+          "eventDistance": 0.42295122830603793,
+          "venueDistance": 0.4399302530205511,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.4444139334908753,
+          "eventDistance": 0.45980930807479137,
+          "venueDistance": 0.4444139334908753,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.4458290044206491,
+          "eventDistance": 0.4458290044206491,
+          "venueDistance": 0.4535326908948697,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.4535326908948697,
+          "eventDistance": 0.4603212106802158,
+          "venueDistance": 0.4535326908948697,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.4604014754295349,
+          "eventDistance": 0.46896111965179443,
+          "venueDistance": 0.4604014754295349,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.4604014754295349,
+          "eventDistance": 0.4837777018547058,
+          "venueDistance": 0.4604014754295349,
+          "bestSource": "venue"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "food-community-culture",
+        "category": "community",
+        "query": "I would enjoy discovering local food makers, small creative businesses, and community organizations at a lively neighbourhood gathering.",
+        "relevance": {
+          "8": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 8,
+          "combinedDistance": 0.21827601841803346,
+          "eventDistance": 0.21827601841803346,
+          "venueDistance": 0.34667845169349043,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.3105424313120443,
+          "eventDistance": 0.3105424313120443,
+          "venueDistance": 0.34667845169349043,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.32388343526314733,
+          "eventDistance": 0.32388343526314733,
+          "venueDistance": 0.3438776246138181,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.3437780337398778,
+          "eventDistance": 0.3437780337398778,
+          "venueDistance": 0.3438776246138181,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.35916155576694553,
+          "eventDistance": 0.35916155576694553,
+          "venueDistance": 0.41347007510596023,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.3650197651899739,
+          "eventDistance": 0.3650197651899739,
+          "venueDistance": 0.36898397124385074,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.36898397124385074,
+          "eventDistance": 0.3803083955322242,
+          "venueDistance": 0.36898397124385074,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.39807632015312155,
+          "eventDistance": 0.39807632015312155,
+          "venueDistance": 0.41347007510596023,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "independent-film",
+        "category": "arts",
+        "query": "I am looking for an evening of independent short films followed by a casual discussion with other people who enjoy cinema.",
+        "relevance": {
+          "4": 3
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 4,
+          "combinedDistance": 0.1960934155154247,
+          "eventDistance": 0.1960934155154247,
+          "venueDistance": 0.41610725214014055,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.36239225971352484,
+          "eventDistance": 0.36239225971352484,
+          "venueDistance": 0.40831718147363494,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.37047631876813847,
+          "eventDistance": 0.37047631876813847,
+          "venueDistance": 0.40831718147363494,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.3788653693554367,
+          "eventDistance": 0.3788653693554367,
+          "venueDistance": 0.41610725214014055,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.3789210545373316,
+          "eventDistance": 0.3789210545373316,
+          "venueDistance": 0.4169438978366564,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.39094705149986386,
+          "eventDistance": 0.39094705149986386,
+          "venueDistance": 0.4491893795697023,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.40634693020824386,
+          "eventDistance": 0.40634693020824386,
+          "venueDistance": 0.4169438978366564,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.4066865221706639,
+          "eventDistance": 0.4066865221706639,
+          "venueDistance": 0.4491893795697023,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 1,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.3333333333333333,
+        "precisionAt5": 0.2,
+        "precisionAt8": 0.125,
+        "reciprocalRank": 1,
+        "ndcgAt5": 1,
+        "ndcgAt8": 1
+      },
+      "relevantCount": 1
+    },
+    {
+      "testCase": {
+        "id": "technology-for-developers",
+        "category": "multi-match",
+        "query": "I want to connect with people in technology and improve my software development skills, including practical programming techniques and modern AI tools.",
+        "relevance": {
+          "1": 3,
+          "2": 3,
+          "5": 2
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 2,
+          "combinedDistance": 0.3065161291667494,
+          "eventDistance": 0.3065161291667494,
+          "venueDistance": 0.42587620903533496,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.32094735128625873,
+          "eventDistance": 0.32094735128625873,
+          "venueDistance": 0.42587620903533496,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.3525358245531629,
+          "eventDistance": 0.3525358245531629,
+          "venueDistance": 0.44117345003752306,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.37208154867133536,
+          "eventDistance": 0.37208154867133536,
+          "venueDistance": 0.3943824784807828,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.3943824784807828,
+          "eventDistance": 0.42379268749021326,
+          "venueDistance": 0.3943824784807828,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.40239099249888266,
+          "eventDistance": 0.40239099249888266,
+          "venueDistance": 0.44117345003752306,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.41407909057637204,
+          "eventDistance": 0.41407909057637204,
+          "venueDistance": 0.42875565796954007,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.42875565796954007,
+          "eventDistance": 0.4431145922864297,
+          "venueDistance": 0.42875565796954007,
+          "bestSource": "venue"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 0.3333333333333333,
+        "recallAt3": 0.6666666666666666,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 0.6666666666666666,
+        "precisionAt5": 0.6,
+        "precisionAt8": 0.375,
+        "reciprocalRank": 1,
+        "ndcgAt5": 0.9838988741111756,
+        "ndcgAt8": 0.9838988741111756
+      },
+      "relevantCount": 3
+    },
+    {
+      "testCase": {
+        "id": "creative-culture-activities",
+        "category": "multi-match",
+        "query": "I am looking for an engaging creative or cultural activity where I can explore ideas, enjoy something artistic, or connect with my local community.",
+        "relevance": {
+          "4": 2,
+          "7": 3,
+          "8": 2
+        }
+      },
+      "rankedEvents": [
+        {
+          "eventId": 8,
+          "combinedDistance": 0.28524527373853104,
+          "eventDistance": 0.28524527373853104,
+          "venueDistance": 0.3450293952261634,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.2856104714406048,
+          "eventDistance": 0.2856104714406048,
+          "venueDistance": 0.3450293952261634,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.30225932598112026,
+          "eventDistance": 0.30225932598112026,
+          "venueDistance": 0.3601076817576593,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.3324683703387875,
+          "eventDistance": 0.3324683703387875,
+          "venueDistance": 0.36358466475636075,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.3420470168646548,
+          "eventDistance": 0.3420470168646548,
+          "venueDistance": 0.3601076817576593,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.36358466475636075,
+          "eventDistance": 0.36653237834336405,
+          "venueDistance": 0.36358466475636075,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.36805829861211303,
+          "eventDistance": 0.36805829861211303,
+          "venueDistance": 0.4173496764539901,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.38807202364301996,
+          "eventDistance": 0.38807202364301996,
+          "venueDistance": 0.4173496764539901,
+          "bestSource": "event"
+        }
+      ],
+      "metrics": {
+        "recallAt1": 0.3333333333333333,
+        "recallAt3": 1,
+        "recallAt5": 1,
+        "recallAt8": 1,
+        "precisionAt1": 1,
+        "precisionAt3": 1,
+        "precisionAt5": 0.6,
+        "precisionAt8": 0.375,
+        "reciprocalRank": 1,
+        "ndcgAt5": 0.8075588805057204,
+        "ndcgAt8": 0.8075588805057204
+      },
+      "relevantCount": 3
+    },
+    {
+      "testCase": {
+        "id": "negative-rock-climbing",
+        "category": "negative-control",
+        "query": "I am looking for an outdoor rock climbing competition with professional climbers and advanced routes.",
+        "relevance": {}
+      },
+      "rankedEvents": [
+        {
+          "eventId": 3,
+          "combinedDistance": 0.4344088007684993,
+          "eventDistance": 0.4344088007684993,
+          "venueDistance": 0.45537517218275847,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.4473130499160316,
+          "eventDistance": 0.460224518722376,
+          "venueDistance": 0.4473130499160316,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.4473130499160316,
+          "eventDistance": 0.47550117969503625,
+          "venueDistance": 0.4473130499160316,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 5,
+          "combinedDistance": 0.45409925433422405,
+          "eventDistance": 0.47034923125824024,
+          "venueDistance": 0.45409925433422405,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.45409925433422405,
+          "eventDistance": 0.46952388962105696,
+          "venueDistance": 0.45409925433422405,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.45537517218275847,
+          "eventDistance": 0.4634467406931815,
+          "venueDistance": 0.45537517218275847,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.4554898573488181,
+          "eventDistance": 0.4554898573488181,
+          "venueDistance": 0.4554964138577894,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.4554964138577894,
+          "eventDistance": 0.4710045245276083,
+          "venueDistance": 0.4554964138577894,
+          "bestSource": "venue"
+        }
+      ],
+      "metrics": {
+        "recallAt1": null,
+        "recallAt3": null,
+        "recallAt5": null,
+        "recallAt8": null,
+        "precisionAt1": 0,
+        "precisionAt3": 0,
+        "precisionAt5": 0,
+        "precisionAt8": 0,
+        "reciprocalRank": null,
+        "ndcgAt5": null,
+        "ndcgAt8": null
+      },
+      "relevantCount": 0
+    },
+    {
+      "testCase": {
+        "id": "negative-cooking-certification",
+        "category": "negative-control",
+        "query": "I need a professional cooking certification course with formal culinary instruction and an accredited qualification.",
+        "relevance": {}
+      },
+      "rankedEvents": [
+        {
+          "eventId": 5,
+          "combinedDistance": 0.46147475103354785,
+          "eventDistance": 0.46147475103354785,
+          "venueDistance": 0.46277309177549697,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 1,
+          "combinedDistance": 0.46257212798111036,
+          "eventDistance": 0.46939552317113775,
+          "venueDistance": 0.46257212798111036,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 2,
+          "combinedDistance": 0.46257212798111036,
+          "eventDistance": 0.5233173055359364,
+          "venueDistance": 0.46257212798111036,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 7,
+          "combinedDistance": 0.46277309177549697,
+          "eventDistance": 0.4907702640846383,
+          "venueDistance": 0.46277309177549697,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 3,
+          "combinedDistance": 0.46708829425541454,
+          "eventDistance": 0.46708829425541454,
+          "venueDistance": 0.4671828983827867,
+          "bestSource": "event"
+        },
+        {
+          "eventId": 6,
+          "combinedDistance": 0.4671828983827867,
+          "eventDistance": 0.4990128423330953,
+          "venueDistance": 0.4671828983827867,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 4,
+          "combinedDistance": 0.4732756393992936,
+          "eventDistance": 0.4743689080870014,
+          "venueDistance": 0.4732756393992936,
+          "bestSource": "venue"
+        },
+        {
+          "eventId": 8,
+          "combinedDistance": 0.4732756393992936,
+          "eventDistance": 0.48264871072285687,
+          "venueDistance": 0.4732756393992936,
+          "bestSource": "venue"
+        }
+      ],
+      "metrics": {
+        "recallAt1": null,
+        "recallAt3": null,
+        "recallAt5": null,
+        "recallAt8": null,
+        "precisionAt1": 0,
+        "precisionAt3": 0,
+        "precisionAt5": 0,
+        "precisionAt8": 0,
+        "reciprocalRank": null,
+        "ndcgAt5": null,
+        "ndcgAt8": null
+      },
+      "relevantCount": 0
+    }
+  ]
+}

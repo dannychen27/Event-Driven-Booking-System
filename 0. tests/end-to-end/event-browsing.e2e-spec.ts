@@ -3,6 +3,8 @@ import { Test, TestingModule } from "@nestjs/testing";
 import request from "supertest";
 import { AppModule } from "../../4. backend/src/app.module";
 import {
+    E2E_CALENDAR_RANGE,
+    E2E_EVENT_DATE,
     E2E_FULL_EVENT_FIXTURE,
     E2E_TEST_EVENT_FIXTURE,
 } from "./fixtures/events/eventFixtures";
@@ -119,8 +121,8 @@ describe("Event browsing (E2E)", () => {
                     date: {
                         state: "selected",
                         value: {
-                            startDate: "2026-09-10",
-                            endDate: "2026-09-10",
+                            startDate: E2E_EVENT_DATE,
+                            endDate: E2E_EVENT_DATE,
                         },
                     },
                 },
@@ -152,8 +154,8 @@ describe("Event browsing (E2E)", () => {
         );
 
         expect(response.body.appliedFilters).toMatchObject({
-            startAfter: "2026-09-10T04:00:00.000Z",
-            startBefore: "2026-09-11T04:00:00.000Z",
+            startAfter: E2E_CALENDAR_RANGE.startAfter,
+            startBefore: E2E_CALENDAR_RANGE.startBefore,
         });
     });
 });

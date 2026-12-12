@@ -3,6 +3,7 @@ import { GeminiEventRanker } from '../../../4. backend/src/events/search/gemini-
 import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
 import { NaturalLanguageSearchService } from '../../../4. backend/src/search/natural-language-search.service';
 
+import type { SemanticSearchService } from '../../../4. backend/src/search/semantic-search.service';
 import {
     SEARCH_START_BOUNDARY,
     SEARCH_LATER_BOUNDARY,
@@ -15,6 +16,7 @@ describe("NaturalLanguageSearchService", () => {
     let eventsService: {
         searchEvents: jest.Mock;
         searchEventCandidates: jest.Mock;
+        getEventsByIds: jest.Mock;
     };
 
     let interpreter: {
@@ -25,12 +27,16 @@ describe("NaturalLanguageSearchService", () => {
         rank: jest.Mock;
     };
 
+    let semanticSearchService: {
+        searchCandidates: jest.Mock;
+    };
+
     const candidates = NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE;
 
     const expectedUnrestrictedTimeFilters = {
         startAfter: undefined,
         startBefore: undefined,
-        includePastEvents: undefined,
+        includePastEvents: false,
         includeFutureEvents: undefined,
         timeIntervals: undefined,
     };
@@ -39,6 +45,7 @@ describe("NaturalLanguageSearchService", () => {
         eventsService = {
             searchEvents: jest.fn().mockResolvedValue([]),
             searchEventCandidates: jest.fn().mockResolvedValue(candidates),
+            getEventsByIds: jest.fn().mockResolvedValue(candidates),
         };
 
         interpreter = {
@@ -53,15 +60,23 @@ describe("NaturalLanguageSearchService", () => {
             rank: jest.fn().mockResolvedValue([2, 1]),
         };
 
+        semanticSearchService = {
+            searchCandidates: jest.fn().mockResolvedValue(
+                candidates.map((candidate) => candidate.id),
+            ),
+        };
+
         service = new NaturalLanguageSearchService(
             eventsService as unknown as EventsService,
             interpreter as unknown as GeminiEventSearchInterpreter,
             ranker as unknown as GeminiEventRanker,
+            semanticSearchService as unknown as SemanticSearchService,
         );
     });
 
     afterEach(() => {
         jest.useRealTimers();
+        jest.restoreAllMocks();
     });
 
     describe("searchWithKeyword", () => {
@@ -145,10 +160,12 @@ describe("NaturalLanguageSearchService", () => {
 
         expect(interpreter.interpret).toHaveBeenCalledWith(query);
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             startAfter: SEARCH_START_BOUNDARY,
             startBefore: SEARCH_LATER_BOUNDARY,
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -165,7 +182,7 @@ describe("NaturalLanguageSearchService", () => {
             appliedFilters: {
                 startAfter: SEARCH_START_BOUNDARY,
                 startBefore: SEARCH_LATER_BOUNDARY,
-                includePastEvents: undefined,
+                includePastEvents: false,
                 includeFutureEvents: undefined,
                 timeIntervals: undefined,
             },
@@ -186,7 +203,7 @@ describe("NaturalLanguageSearchService", () => {
         expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
             startAfter: SEARCH_START_BOUNDARY,
             startBefore: undefined,
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -197,7 +214,7 @@ describe("NaturalLanguageSearchService", () => {
             appliedFilters: {
                 startAfter: SEARCH_START_BOUNDARY,
                 startBefore: undefined,
-                includePastEvents: undefined,
+                includePastEvents: false,
                 includeFutureEvents: undefined,
                 timeIntervals: undefined,
             },
@@ -206,11 +223,22 @@ describe("NaturalLanguageSearchService", () => {
         expect(ranker.rank).not.toHaveBeenCalled();
     });
 
-    it('does not call the ranker when there are no candidates', async () => {
+    it('falls back to legacy retrieval and skips ranking when no candidates are found', async () => {
+        semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
         eventsService.searchEventCandidates.mockResolvedValueOnce([]);
 
         const result = await service.searchNaturalLanguage({
             query: 'Find relaxing outdoor activities',
+        });
+
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
+        expect(eventsService.getEventsByIds).not.toHaveBeenCalled();
+        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+            startAfter: SEARCH_START_BOUNDARY,
+            startBefore: SEARCH_LATER_BOUNDARY,
+            includePastEvents: false,
+            includeFutureEvents: undefined,
+            timeIntervals: undefined,
         });
 
         expect(result).toMatchObject({
@@ -260,10 +288,12 @@ describe("NaturalLanguageSearchService", () => {
             query: 'Find events today',
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             startAfter: '2026-11-08T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -282,10 +312,12 @@ describe("NaturalLanguageSearchService", () => {
             query: 'Find events this weekend',
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             startAfter: '2026-11-07T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -304,10 +336,12 @@ describe("NaturalLanguageSearchService", () => {
             query: 'Find outdoor events next week',
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             startAfter: '2026-11-15T05:00:00.000Z',
             startBefore: '2026-11-22T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -345,10 +379,12 @@ describe("NaturalLanguageSearchService", () => {
             },
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             startAfter: '2026-11-16T05:00:00.000Z',
             startBefore: '2026-11-19T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -409,7 +445,9 @@ describe("NaturalLanguageSearchService", () => {
             query: 'Find future and past events',
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith(
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+
             expectedUnrestrictedTimeFilters,
         );
     });
@@ -425,7 +463,9 @@ describe("NaturalLanguageSearchService", () => {
             query: 'Find all events',
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             ...expectedUnrestrictedTimeFilters,
             includePastEvents: true,
             includeFutureEvents: true,
@@ -446,7 +486,9 @@ describe("NaturalLanguageSearchService", () => {
 
         const result = await service.searchNaturalLanguage({ query });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             ...expectedUnrestrictedTimeFilters,
             timeIntervals: [
                 { startMinute: 1080, endMinute: 1200 },
@@ -479,7 +521,9 @@ describe("NaturalLanguageSearchService", () => {
 
         const result = await service.searchNaturalLanguage({ query });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
+            expect.any(String),
+{
             ...expectedUnrestrictedTimeFilters,
             timeIntervals: [
                 { startMinute: 480, endMinute: 720 },
@@ -528,7 +572,7 @@ describe("NaturalLanguageSearchService", () => {
         expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
             startAfter: '2026-11-08T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: [
                 { startMinute: 1020, endMinute: 1260 },
@@ -573,7 +617,7 @@ describe("NaturalLanguageSearchService", () => {
             },
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
     });
 
     it('returns a date conflict without querying candidates or ranking', async () => {
@@ -750,7 +794,7 @@ describe("NaturalLanguageSearchService", () => {
             },
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
         expect(ranker.rank).toHaveBeenCalledTimes(1);
     });
 
@@ -818,7 +862,7 @@ describe("NaturalLanguageSearchService", () => {
             },
         });
 
-        expect(eventsService.searchEventCandidates).toHaveBeenCalledTimes(1);
+        expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
     });
 
     it('preserves compatible time constraints when resolving a date conflict', async () => {

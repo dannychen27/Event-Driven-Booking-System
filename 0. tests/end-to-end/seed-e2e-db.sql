@@ -20,8 +20,8 @@ VALUES (1, 'E2E Test Venue', '1 Test Street');
 INSERT INTO events (id, name, venue_id, start_time, end_time, capacity)
 VALUES (
     1, 'E2E Test Event', 1,
-    '2026-09-10T10:00:00Z',
-    '2026-09-10T11:00:00Z',
+    (:'e2e_event_date'::date + TIME '10:00:00') AT TIME ZONE 'UTC',
+    (:'e2e_event_date'::date + TIME '11:00:00') AT TIME ZONE 'UTC',
     10
 );
 
@@ -30,8 +30,8 @@ VALUES (
 INSERT INTO events (id, name, venue_id, start_time, end_time, capacity)
 VALUES (
     2,'E2E Conflicting Event',1,
-    '2026-09-10T10:30:00Z',
-    '2026-09-10T11:30:00Z',
+    (:'e2e_event_date'::date + TIME '10:30:00') AT TIME ZONE 'UTC',
+    (:'e2e_event_date'::date + TIME '11:30:00') AT TIME ZONE 'UTC',
     10
 );
 
@@ -40,8 +40,8 @@ VALUES (
 INSERT INTO events (id, name, venue_id, start_time, end_time, capacity)
 VALUES (
    3,'E2E Full Event',1,
-    '2026-09-10T12:00:00Z',
-    '2026-09-10T13:00:00Z',
+    (:'e2e_event_date'::date + TIME '12:00:00') AT TIME ZONE 'UTC',
+    (:'e2e_event_date'::date + TIME '13:00:00') AT TIME ZONE 'UTC',
     1
 );
 
