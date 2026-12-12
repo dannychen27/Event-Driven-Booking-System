@@ -25,7 +25,7 @@ jobs:
           ref: ${{ github.event.repository.default_branch }}
 
       - name: Download coverage artifact
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: coverage-reports-${{ github.event.workflow_run.id }}-${{ github.event.workflow_run.run_attempt }}
           repository: ${{ github.repository }}
