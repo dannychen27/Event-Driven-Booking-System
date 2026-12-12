@@ -36,7 +36,7 @@ describe("NaturalLanguageSearchService", () => {
     const expectedUnrestrictedTimeFilters = {
         startAfter: undefined,
         startBefore: undefined,
-        includePastEvents: undefined,
+        includePastEvents: false,
         includeFutureEvents: undefined,
         timeIntervals: undefined,
     };
@@ -165,7 +165,7 @@ describe("NaturalLanguageSearchService", () => {
 {
             startAfter: SEARCH_START_BOUNDARY,
             startBefore: SEARCH_LATER_BOUNDARY,
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -182,7 +182,7 @@ describe("NaturalLanguageSearchService", () => {
             appliedFilters: {
                 startAfter: SEARCH_START_BOUNDARY,
                 startBefore: SEARCH_LATER_BOUNDARY,
-                includePastEvents: undefined,
+                includePastEvents: false,
                 includeFutureEvents: undefined,
                 timeIntervals: undefined,
             },
@@ -203,7 +203,7 @@ describe("NaturalLanguageSearchService", () => {
         expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
             startAfter: SEARCH_START_BOUNDARY,
             startBefore: undefined,
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -214,7 +214,7 @@ describe("NaturalLanguageSearchService", () => {
             appliedFilters: {
                 startAfter: SEARCH_START_BOUNDARY,
                 startBefore: undefined,
-                includePastEvents: undefined,
+                includePastEvents: false,
                 includeFutureEvents: undefined,
                 timeIntervals: undefined,
             },
@@ -236,7 +236,7 @@ describe("NaturalLanguageSearchService", () => {
         expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
             startAfter: SEARCH_START_BOUNDARY,
             startBefore: SEARCH_LATER_BOUNDARY,
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -293,7 +293,7 @@ describe("NaturalLanguageSearchService", () => {
 {
             startAfter: '2026-11-08T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -317,7 +317,7 @@ describe("NaturalLanguageSearchService", () => {
 {
             startAfter: '2026-11-07T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -341,7 +341,7 @@ describe("NaturalLanguageSearchService", () => {
 {
             startAfter: '2026-11-15T05:00:00.000Z',
             startBefore: '2026-11-22T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -384,7 +384,7 @@ describe("NaturalLanguageSearchService", () => {
 {
             startAfter: '2026-11-16T05:00:00.000Z',
             startBefore: '2026-11-19T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: undefined,
         });
@@ -572,7 +572,7 @@ describe("NaturalLanguageSearchService", () => {
         expect(eventsService.searchEventCandidates).toHaveBeenCalledWith({
             startAfter: '2026-11-08T05:00:00.000Z',
             startBefore: '2026-11-09T05:00:00.000Z',
-            includePastEvents: undefined,
+            includePastEvents: false,
             includeFutureEvents: undefined,
             timeIntervals: [
                 { startMinute: 1020, endMinute: 1260 },
