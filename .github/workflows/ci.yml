@@ -159,7 +159,7 @@ jobs:
 
       - name: Upload GitHub Pages site
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: pages-site-${{ github.run_id }}-${{ github.run_attempt }}
           path: site/
@@ -168,7 +168,7 @@ jobs:
 
       - name: Upload coverage reports
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-reports-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
@@ -180,7 +180,7 @@ jobs:
 
       - name: Upload frontend build
         if: success()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: frontend-build-${{ github.run_id }}-${{ github.run_attempt }}
           path: 3. frontend/dist/
