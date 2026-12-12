@@ -41,7 +41,7 @@ if [[ -s "$backend_files" ]]; then
   echo "========== Staged backend files =========="
   (
     cd "$ROOT/4. backend"
-    xargs -0 ./node_modules/.bin/eslint --no-fix < "$backend_files"
+    xargs -0 ./node_modules/.bin/eslint --no-fix --config "$ROOT/4. backend/eslint.config.mjs" < "$backend_files"
   )
 else
   echo "No staged backend files requiring ESLint."
