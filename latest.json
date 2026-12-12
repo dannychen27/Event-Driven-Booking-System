@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "runId": "49006614907",
+  "runId": "49039255841",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-12T17:54:23.000Z",
-  "generatedAt": "2026-12-12T17:57:57.887Z",
-  "generatedAtDisplay": "December 12, 2026 at 12:57:57 p.m.",
-  "commit": "5a7e54aa7f9fb2cd0bdcbb2dd608f98be37140e6",
-  "commitShort": "5a7e54a",
-  "branch": "feature/ai-search-rag",
+  "runStartedAt": "2026-12-12T23:17:28.000Z",
+  "generatedAt": "2026-12-12T23:20:46.211Z",
+  "generatedAtDisplay": "December 12, 2026 at 06:20:46 p.m.",
+  "commit": "77f0080977bc146da2b7cb0effe282aaf375f11b",
+  "commitShort": "77f0080",
+  "branch": "feature/ai-search-rag-pr",
   "backendStatements": 93.89,
-  "backendBranches": 88.89,
+  "backendBranches": 88.91,
   "backendFunctions": 95.33,
   "backendLines": 93.87,
   "frontendStatements": 92.91,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "49006614907",
+  "sourceRunId": "49039255841",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-12T17:54:23.000Z"
+  "sourceRunStartedAt": "2026-12-12T23:17:28.000Z"
 }
