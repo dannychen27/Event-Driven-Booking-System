@@ -1,12 +1,12 @@
-import { createHash } from 'node:crypto';
-import { Injectable } from '@nestjs/common';
-import type { PoolClient } from 'pg';
-import { DatabaseService } from '../database/database.service';
-import { GEMINI_EMBEDDING_MODEL } from './gemini/constants/gemini-embedding.constants';
-import { GeminiEmbeddingService } from './gemini/gemini-embedding.service';
+import { createHash } from "node:crypto";
+import { Injectable } from "@nestjs/common";
+import type { PoolClient } from "pg";
+import { DatabaseService } from "../database/database.service";
+import { GEMINI_EMBEDDING_MODEL } from "./gemini/constants/gemini-embedding.constants";
+import { GeminiEmbeddingService } from "./gemini/gemini-embedding.service";
 
 // Dedicated application-level PostgreSQL advisory lock for embedding backfills.
-const DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY = '72419023847651001';
+const DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY = "72419023847651001";
 
 type EventDocumentRow = Record<string, unknown> & {
 	id: number;
@@ -29,7 +29,7 @@ type ExistingEmbeddingRow = Record<string, unknown> & {
 	embedding_model: string;
 };
 
-type DocumentSource = 'event' | 'venue';
+type DocumentSource = "event" | "venue";
 
 type DocumentFailure = {
 	source: DocumentSource;
@@ -58,14 +58,12 @@ export type DocumentEmbeddingDryRunResult = {
 export class DocumentEmbeddingService {
 	constructor(
 		private readonly db: DatabaseService,
-		private readonly embeddingService: GeminiEmbeddingService,
+		private readonly embeddingService: GeminiEmbeddingService
 	) {}
 
 	async backfill(): Promise<DocumentEmbeddingBackfillResult> {
-		return this.db.withAdvisoryLock(
-			DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY,
-			async (client) => {
-				const eventsResult = await client.query<EventDocumentRow>(`
+		return this.db.withAdvisoryLock(DOCUMENT_EMBEDDING_BACKFILL_LOCK_KEY, async (client) => {
+			const eventsResult = await client.query<EventDocumentRow>(`
           SELECT
             e.id,
             e.name,
@@ -77,7 +75,7 @@ export class DocumentEmbeddingService {
           ORDER BY e.id ASC;
         `);
 
-				const venuesResult = await client.query<VenueDocumentRow>(`
+			const venuesResult = await client.query<VenueDocumentRow>(`
           SELECT
             id,
             name,
@@ -88,39 +86,38 @@ export class DocumentEmbeddingService {
           ORDER BY id ASC;
         `);
 
-				const result: DocumentEmbeddingBackfillResult = {
-					total: eventsResult.rows.length + venuesResult.rows.length,
-					embedded: 0,
-					skipped: 0,
-					failed: 0,
-					failures: [],
-				};
+			const result: DocumentEmbeddingBackfillResult = {
+				total: eventsResult.rows.length + venuesResult.rows.length,
+				embedded: 0,
+				skipped: 0,
+				failed: 0,
+				failures: []
+			};
 
-				for (const event of eventsResult.rows) {
-					await this.processDocument(
-						'event',
-						event.id,
-						event.name,
-						this.buildEventContent(event),
-						result,
-						client,
-					);
-				}
+			for (const event of eventsResult.rows) {
+				await this.processDocument(
+					"event",
+					event.id,
+					event.name,
+					this.buildEventContent(event),
+					result,
+					client
+				);
+			}
 
-				for (const venue of venuesResult.rows) {
-					await this.processDocument(
-						'venue',
-						venue.id,
-						venue.name,
-						this.buildVenueContent(venue),
-						result,
-						client,
-					);
-				}
+			for (const venue of venuesResult.rows) {
+				await this.processDocument(
+					"venue",
+					venue.id,
+					venue.name,
+					this.buildVenueContent(venue),
+					result,
+					client
+				);
+			}
 
-				return result;
-			},
-		);
+			return result;
+		});
 	}
 
 	async dryRun(): Promise<DocumentEmbeddingDryRunResult> {
@@ -154,35 +151,29 @@ export class DocumentEmbeddingService {
 				wouldUpdate: 0,
 				skipped: 0,
 				failed: 0,
-				failures: [],
+				failures: []
 			};
 
 			const inspectDocument = async (
 				source: DocumentSource,
 				sourceId: number,
 				title: string,
-				content: string,
+				content: string
 			): Promise<void> => {
 				try {
-					const contentHash = createHash('sha256')
+					const contentHash = createHash("sha256")
 						.update(JSON.stringify([title.trim(), content]))
-						.digest('hex');
+						.digest("hex");
 
 					let savepointCreated = false;
 
 					try {
-						await client.query('SAVEPOINT document_embedding_dry_run_item');
+						await client.query("SAVEPOINT document_embedding_dry_run_item");
 						savepointCreated = true;
 
-						const existing = await this.findExistingEmbedding(
-							source,
-							sourceId,
-							client,
-						);
+						const existing = await this.findExistingEmbedding(source, sourceId, client);
 
-						await client.query(
-							'RELEASE SAVEPOINT document_embedding_dry_run_item',
-						);
+						await client.query("RELEASE SAVEPOINT document_embedding_dry_run_item");
 						savepointCreated = false;
 
 						if (!existing) {
@@ -197,12 +188,8 @@ export class DocumentEmbeddingService {
 						}
 					} catch (error) {
 						if (savepointCreated) {
-							await client.query(
-								'ROLLBACK TO SAVEPOINT document_embedding_dry_run_item',
-							);
-							await client.query(
-								'RELEASE SAVEPOINT document_embedding_dry_run_item',
-							);
+							await client.query("ROLLBACK TO SAVEPOINT document_embedding_dry_run_item");
+							await client.query("RELEASE SAVEPOINT document_embedding_dry_run_item");
 						}
 
 						throw error;
@@ -212,30 +199,17 @@ export class DocumentEmbeddingService {
 					result.failures.push({
 						source,
 						sourceId,
-						message:
-							error instanceof Error
-								? error.message
-								: 'Unknown inspection error',
+						message: error instanceof Error ? error.message : "Unknown inspection error"
 					});
 				}
 			};
 
 			for (const event of eventsResult.rows) {
-				await inspectDocument(
-					'event',
-					event.id,
-					event.name,
-					this.buildEventContent(event),
-				);
+				await inspectDocument("event", event.id, event.name, this.buildEventContent(event));
 			}
 
 			for (const venue of venuesResult.rows) {
-				await inspectDocument(
-					'venue',
-					venue.id,
-					venue.name,
-					this.buildVenueContent(venue),
-				);
+				await inspectDocument("venue", venue.id, venue.name, this.buildVenueContent(venue));
 			}
 
 			return result;
@@ -244,28 +218,22 @@ export class DocumentEmbeddingService {
 
 	private buildEventContent(event: EventDocumentRow): string {
 		return [
-			event.description?.trim()
-				? `Description: ${event.description.trim()}`
-				: undefined,
+			event.description?.trim() ? `Description: ${event.description.trim()}` : undefined,
 			`Venue: ${event.venue_name.trim()}`,
-			`Venue address: ${event.venue_address.trim()}`,
+			`Venue address: ${event.venue_address.trim()}`
 		]
 			.filter((value): value is string => Boolean(value))
-			.join('\n');
+			.join("\n");
 	}
 
 	private buildVenueContent(venue: VenueDocumentRow): string {
 		return [
 			`Address: ${venue.address.trim()}`,
-			venue.venue_type?.trim()
-				? `Venue type: ${venue.venue_type.trim()}`
-				: undefined,
-			venue.description?.trim()
-				? `Description: ${venue.description.trim()}`
-				: undefined,
+			venue.venue_type?.trim() ? `Venue type: ${venue.venue_type.trim()}` : undefined,
+			venue.description?.trim() ? `Description: ${venue.description.trim()}` : undefined
 		]
 			.filter((value): value is string => Boolean(value))
-			.join('\n');
+			.join("\n");
 	}
 
 	private async processDocument(
@@ -274,18 +242,14 @@ export class DocumentEmbeddingService {
 		title: string,
 		content: string,
 		result: DocumentEmbeddingBackfillResult,
-		client: PoolClient,
+		client: PoolClient
 	): Promise<void> {
 		try {
-			const contentHash = createHash('sha256')
+			const contentHash = createHash("sha256")
 				.update(JSON.stringify([title.trim(), content]))
-				.digest('hex');
+				.digest("hex");
 
-			const existing = await this.findExistingEmbedding(
-				source,
-				sourceId,
-				client,
-			);
+			const existing = await this.findExistingEmbedding(source, sourceId, client);
 
 			if (
 				existing?.content_hash === contentHash &&
@@ -295,14 +259,11 @@ export class DocumentEmbeddingService {
 				return;
 			}
 
-			const embedding = await this.embeddingService.embedDocument(
-				title,
-				content,
-			);
+			const embedding = await this.embeddingService.embedDocument(title, content);
 
-			const vector = `[${embedding.join(',')}]`;
+			const vector = `[${embedding.join(",")}]`;
 
-			if (source === 'event') {
+			if (source === "event") {
 				await client.query(
 					`
             INSERT INTO document_embeddings (
@@ -323,7 +284,7 @@ export class DocumentEmbeddingService {
               embedding_model = EXCLUDED.embedding_model,
               updated_at = CURRENT_TIMESTAMP;
           `,
-					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL],
+					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL]
 				);
 			} else {
 				await client.query(
@@ -346,7 +307,7 @@ export class DocumentEmbeddingService {
               embedding_model = EXCLUDED.embedding_model,
               updated_at = CURRENT_TIMESTAMP;
           `,
-					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL],
+					[sourceId, content, contentHash, vector, GEMINI_EMBEDDING_MODEL]
 				);
 			}
 
@@ -356,8 +317,7 @@ export class DocumentEmbeddingService {
 			result.failures.push({
 				source,
 				sourceId,
-				message:
-					error instanceof Error ? error.message : 'Unknown embedding error',
+				message: error instanceof Error ? error.message : "Unknown embedding error"
 			});
 		}
 	}
@@ -365,10 +325,10 @@ export class DocumentEmbeddingService {
 	private async findExistingEmbedding(
 		source: DocumentSource,
 		sourceId: number,
-		client?: PoolClient,
+		client?: PoolClient
 	): Promise<ExistingEmbeddingRow | undefined> {
 		const query =
-			source === 'event'
+			source === "event"
 				? `
             SELECT content_hash, embedding_model
             FROM document_embeddings

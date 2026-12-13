@@ -1,9 +1,6 @@
-export type {
-  TimeOfDay,
-  TimeInterval,
-} from '../../../../5. shared/src/time-of-day';
+export type { TimeOfDay, TimeInterval } from "../../../../5. shared/src/time-of-day";
 
 export type TimeRange = {
-  startTime?: string;
-  endTime?: string;
+	startTime?: string;
+	endTime?: string;
 };

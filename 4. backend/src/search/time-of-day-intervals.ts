@@ -1,28 +1,26 @@
 import {
-  getTimeOfDayIntervals,
-  type TimeOfDay,
-  type TimeInterval,
-} from '../../../5. shared/src/time-of-day';
+	getTimeOfDayIntervals,
+	type TimeOfDay,
+	type TimeInterval
+} from "../../../5. shared/src/time-of-day";
 
 function normalizeIntervals(intervals: TimeInterval[]): TimeInterval[] {
-  const sortedIntervals = [...intervals].sort(
-    (a, b) => a.startMinute - b.startMinute,
-  );
+	const sortedIntervals = [...intervals].sort((a, b) => a.startMinute - b.startMinute);
 
-  const normalized: TimeInterval[] = [];
+	const normalized: TimeInterval[] = [];
 
-  for (const interval of sortedIntervals) {
-    const previous = normalized[normalized.length - 1];
+	for (const interval of sortedIntervals) {
+		const previous = normalized[normalized.length - 1];
 
-    if (!previous || interval.startMinute > previous.endMinute) {
-      normalized.push({ ...interval });
-      continue;
-    }
+		if (!previous || interval.startMinute > previous.endMinute) {
+			normalized.push({ ...interval });
+			continue;
+		}
 
-    previous.endMinute = Math.max(previous.endMinute, interval.endMinute);
-  }
+		previous.endMinute = Math.max(previous.endMinute, interval.endMinute);
+	}
 
-  return normalized;
+	return normalized;
 }
 
 /**
@@ -34,16 +32,12 @@ function normalizeIntervals(intervals: TimeInterval[]): TimeInterval[] {
  * Returns undefined when no time-of-day filter was supplied.
  * Returns an empty array when an empty selection was supplied.
  */
-export function buildTimeOfDayIntervals(
-  timeOfDay?: TimeOfDay[],
-): TimeInterval[] | undefined {
-  if (timeOfDay === undefined) {
-    return undefined;
-  }
+export function buildTimeOfDayIntervals(timeOfDay?: TimeOfDay[]): TimeInterval[] | undefined {
+	if (timeOfDay === undefined) {
+		return undefined;
+	}
 
-  const intervals = timeOfDay.flatMap((period) =>
-    getTimeOfDayIntervals(period),
-  );
+	const intervals = timeOfDay.flatMap((period) => getTimeOfDayIntervals(period));
 
-  return normalizeIntervals(intervals);
+	return normalizeIntervals(intervals);
 }

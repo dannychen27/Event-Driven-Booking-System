@@ -1,4 +1,4 @@
-import { ApiError } from '@google/genai';
+import { ApiError } from "@google/genai";
 
 /**
  * Identifies transient Gemini API failures that should be exposed as
