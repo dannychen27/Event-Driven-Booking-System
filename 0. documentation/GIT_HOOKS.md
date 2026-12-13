@@ -16,12 +16,14 @@ independently.
 
 ## Pre-commit
 
-The `pre-commit` hook runs ESLint against staged backend and frontend
-source files only.
+The `pre-commit` hook runs `lint-staged` against staged files.
 
-- It does not autofix or modify files.
-- It skips linting when no relevant source files are staged.
-- A lint failure blocks the commit.
+- Backend and frontend source files receive ESLint autofixes followed by Prettier formatting.
+- Tests, shared code, developer tools, scripts, and site code receive root-configured ESLint autofixes followed by Prettier formatting.
+- JSON, Markdown, CSS, HTML, and YAML files receive Prettier formatting only.
+- Shell scripts and SQL files are not currently checked; language-specific tooling is deferred.
+- Only staged files are processed; formatting changes are automatically restaged.
+- A lint or formatting failure blocks the commit.
 
 The hook does not run builds, unit tests, coverage, E2E tests, or
 integration tests.

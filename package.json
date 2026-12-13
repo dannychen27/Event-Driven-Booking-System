@@ -10,6 +10,7 @@
 		"eslint-plugin-react-hooks": "^7.1.1",
 		"eslint-plugin-react-refresh": "^0.5.8",
 		"globals": "^17.15.0",
+		"lint-staged": "^17.7.0",
 		"prettier": "^3.10.2",
 		"typescript-eslint": "^8.75.0"
 	},
@@ -50,5 +51,34 @@
 		"evaluate:semantic-retrieval": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-retrieval.ts\"",
 		"evaluate:full-pipeline": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-full-pipeline.ts\"",
 		"test:evaluate:full-pipeline": "TS_NODE_PROJECT=\"4. backend/tsconfig.json\" TS_NODE_COMPILER_OPTIONS='{\"module\":\"CommonJS\",\"moduleResolution\":\"node\"}' node -r \"./4. backend/node_modules/ts-node/register\" \"0. tests/evaluation/semantic-retrieval/evaluate-full-pipeline.self-test.ts\""
+	},
+	"lint-staged": {
+		"4. backend/**/*.{js,cjs,mjs,ts,tsx}": [
+			"./node_modules/.bin/eslint --fix --config \"4. backend/eslint.config.mjs\"",
+			"./node_modules/.bin/prettier --write"
+		],
+		"3. frontend/**/*.{js,jsx,cjs,mjs,ts,tsx}": [
+			"./node_modules/.bin/eslint --fix --config \"3. frontend/eslint.config.js\"",
+			"./node_modules/.bin/prettier --write"
+		],
+		"0. tests/**/*.{js,jsx,cjs,mjs,ts,tsx}": [
+			"./node_modules/.bin/eslint --fix --config eslint.config.mjs",
+			"./node_modules/.bin/prettier --write"
+		],
+		"5. shared/**/*.{js,jsx,cjs,mjs,ts,tsx}": [
+			"./node_modules/.bin/eslint --fix --config eslint.config.mjs",
+			"./node_modules/.bin/prettier --write"
+		],
+		"{dev-tools,scripts,site}/**/*.{js,jsx,cjs,mjs,ts,tsx}": [
+			"./node_modules/.bin/eslint --fix --config eslint.config.mjs",
+			"./node_modules/.bin/prettier --write"
+		],
+		"**/*.{json,jsonc,md,mdx,css,scss,html,yml,yaml}": [
+			"./node_modules/.bin/prettier --write"
+		],
+		"eslint.config.mjs": [
+			"./node_modules/.bin/eslint --fix --config eslint.config.mjs",
+			"./node_modules/.bin/prettier --write"
+		]
 	}
 }
