@@ -1,4 +1,4 @@
 export interface BookingFormProps {
-    onCancel: () => void;
-    onBookingCreated: () => void | Promise<void>;
+	onCancel: () => void;
+	onBookingCreated: () => void | Promise<void>;
 }

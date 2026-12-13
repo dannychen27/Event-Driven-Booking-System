@@ -5,64 +5,51 @@ import { useTimeFormat } from "../../../contexts/TimeFormat.ts";
 import { CardMetadataLabel } from "./CardMetadataLabel.tsx";
 
 function getDateRange(
-    startDateTime: string | null | undefined,
-    endDateTime: string | null | undefined,
-    is12HourFormat: boolean
+	startDateTime: string | null | undefined,
+	endDateTime: string | null | undefined,
+	is12HourFormat: boolean
 ) {
-    if (!startDateTime && !endDateTime) {
-        return "Date to be announced";
-    }
+	if (!startDateTime && !endDateTime) {
+		return "Date to be announced";
+	}
 
-    let formattedStartDate: string;
-    let formattedEndDate: string;
-    if (startDateTime) {
-        formattedStartDate = formatDate(startDateTime, {
-            ...EVENT_DATE_FORMAT,
-            is12HourFormat
-        });
-    } else {
-        formattedStartDate = "Not set";
-    }
+	let formattedStartDate: string;
+	let formattedEndDate: string;
+	if (startDateTime) {
+		formattedStartDate = formatDate(startDateTime, {
+			...EVENT_DATE_FORMAT,
+			is12HourFormat
+		});
+	} else {
+		formattedStartDate = "Not set";
+	}
 
-    if (endDateTime) {
-        formattedEndDate = formatDate(endDateTime, {
-            ...EVENT_DATE_FORMAT,
-            is12HourFormat
-        });
-    } else {
-        formattedEndDate = "Not set";
-    }
+	if (endDateTime) {
+		formattedEndDate = formatDate(endDateTime, {
+			...EVENT_DATE_FORMAT,
+			is12HourFormat
+		});
+	} else {
+		formattedEndDate = "Not set";
+	}
 
-    return `${formattedStartDate} – ${formattedEndDate}`;
+	return `${formattedStartDate} – ${formattedEndDate}`;
 }
 
-export function DateLabel({
-    label,
-    dateTime,
-    startDateTime,
-    endDateTime
-}: DateLabelProps) {
-    const { timeFormat } = useTimeFormat();
-    const isDateRange =
-        startDateTime !== undefined || endDateTime !== undefined;
+export function DateLabel({ label, dateTime, startDateTime, endDateTime }: DateLabelProps) {
+	const { timeFormat } = useTimeFormat();
+	const isDateRange = startDateTime !== undefined || endDateTime !== undefined;
 
-    if (!isDateRange) {
-        return (
-            <CardMetadataLabel
-                label={label}
-                value={dateTime ? formatBookingDate(dateTime) : "Not set"}
-            />
-        );
-    }
+	if (!isDateRange) {
+		return (
+			<CardMetadataLabel label={label} value={dateTime ? formatBookingDate(dateTime) : "Not set"} />
+		);
+	}
 
-    return (
-        <CardMetadataLabel
-            label={label}
-            value={getDateRange(
-                startDateTime,
-                endDateTime,
-                timeFormat === "12h"
-            )}
-        />
-    );
+	return (
+		<CardMetadataLabel
+			label={label}
+			value={getDateRange(startDateTime, endDateTime, timeFormat === "12h")}
+		/>
+	);
 }

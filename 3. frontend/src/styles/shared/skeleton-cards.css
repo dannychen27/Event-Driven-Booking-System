@@ -1,460 +1,460 @@
 /* Event card skeleton */
 
 .event-card-skeleton__image {
-  aspect-ratio: 16 / 9;
-  margin-bottom: 0;
+	aspect-ratio: 16 / 9;
+	margin-bottom: 0;
 }
 
 .event-card-skeleton .event-card-header {
-  min-width: 0;
-  margin-bottom: 0.5rem;
+	min-width: 0;
+	margin-bottom: 0.5rem;
 }
 
 .event-card-skeleton__title {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  margin: 0 0 0.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.25rem;
+	margin: 0 0 0.5rem;
 }
 
 .event-card-skeleton__title .skeleton {
-  max-width: 100%;
+	max-width: 100%;
 }
 
 .event-card-skeleton__description {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  container-type: inline-size;
-  margin: 0.5rem 0 1rem !important;
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	container-type: inline-size;
+	margin: 0.5rem 0 1rem !important;
 }
 
 @container (max-width: 279px) {
-  .event-card-skeleton__description .skeleton:nth-child(n + 10) {
-    display: none;
-  }
+	.event-card-skeleton__description .skeleton:nth-child(n + 10) {
+		display: none;
+	}
 }
 
 @container (min-width: 280px) and (max-width: 329px) {
-  .event-card-skeleton__description .skeleton:nth-child(n + 9) {
-    display: none;
-  }
+	.event-card-skeleton__description .skeleton:nth-child(n + 9) {
+		display: none;
+	}
 }
 
 @container (min-width: 330px) {
-  .event-card-skeleton__description .skeleton:nth-child(n + 8) {
-    display: none;
-  }
+	.event-card-skeleton__description .skeleton:nth-child(n + 8) {
+		display: none;
+	}
 }
 
 .event-card-skeleton .event-card-details {
-  display: grid;
-  gap: 0.35rem;
-  margin: 0.75rem 0;
+	display: grid;
+	gap: 0.35rem;
+	margin: 0.75rem 0;
 }
 
 .event-card-skeleton .card-metadata-label {
-  display: flex;
-  align-items: baseline;
-  gap: 0.35rem;
-  min-width: 0;
-  margin: 0.25rem 0;
+	display: flex;
+	align-items: baseline;
+	gap: 0.35rem;
+	min-width: 0;
+	margin: 0.25rem 0;
 }
 
 .event-card-skeleton .card-metadata-label__label {
-  flex-shrink: 0;
+	flex-shrink: 0;
 }
 
 .event-card-skeleton .card-metadata-label__value {
-  display: block;
-  flex: 1;
-  min-width: 0;
+	display: block;
+	flex: 1;
+	min-width: 0;
 }
 
 .event-card-skeleton .card-metadata-label__value .skeleton {
-  max-width: 100%;
+	max-width: 100%;
 }
 
 .event-card-skeleton__action {
-  margin-top: 1rem;
+	margin-top: 1rem;
 }
 
 @media (max-width: 480px) {
-  .event-card-skeleton .event-card-details {
-    gap: 0.65rem;
-  }
+	.event-card-skeleton .event-card-details {
+		gap: 0.65rem;
+	}
 
-  .event-card-skeleton .card-metadata-label {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.1rem;
-  }
+	.event-card-skeleton .card-metadata-label {
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.1rem;
+	}
 
-  .event-card-skeleton .card-metadata-label__label {
-    width: 100%;
-  }
+	.event-card-skeleton .card-metadata-label__label {
+		width: 100%;
+	}
 
-  .event-card-skeleton .card-metadata-label__value {
-    width: 100%;
-  }
+	.event-card-skeleton .card-metadata-label__value {
+		width: 100%;
+	}
 }
 
 /* Venue card skeleton: mirrors the primary card hierarchy */
 
 .venue-card-skeleton {
-    display: block;
+	display: block;
 }
 
 .venue-card-skeleton__address {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
 }
 
 .venue-card-skeleton__address .skeleton {
-    margin: 0.1rem 0;
+	margin: 0.1rem 0;
 }
 
 /* Booking card skeleton */
 
 .booking-card-skeleton__metadata {
-    display: flex;
-    flex-direction: column;
-    gap: 0;
-    min-width: 0;
-    margin-top: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+	min-width: 0;
+	margin-top: 1rem;
 }
 
 .booking-card-skeleton__row {
-    display: grid;
-    grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
-    align-items: center;
-    gap: 0.5rem;
-    min-width: 0;
-    margin: 0.25rem 0;
+	display: grid;
+	grid-template-columns: minmax(0, 5rem) minmax(0, 1fr);
+	align-items: center;
+	gap: 0.5rem;
+	min-width: 0;
+	margin: 0.25rem 0;
 }
 
 .booking-card-skeleton__row .skeleton {
-    max-width: 100%;
+	max-width: 100%;
 }
 
 .booking-card-skeleton__image {
-    width: 100%;
-    aspect-ratio: 16 / 9;
+	width: 100%;
+	aspect-ratio: 16 / 9;
 }
 
 /* Event search form skeletons */
 
 .event-search-skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-width: 0;
-    margin-bottom: 1.5rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.5rem;
+	min-width: 0;
+	margin-bottom: 1.5rem;
 }
 
 .event-search-skeleton__controls {
-    display: flex;
-    align-items: stretch;
-    gap: 0.5rem;
-    min-width: 0;
+	display: flex;
+	align-items: stretch;
+	gap: 0.5rem;
+	min-width: 0;
 }
 
 .event-search-skeleton__input {
-    flex: 1 1 0;
-    min-width: 0;
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 .event-search-skeleton__button {
-    flex: 0 0 5rem;
+	flex: 0 0 5rem;
 }
 
 .event-search-skeleton__clear {
-    flex: 0 0 7rem;
+	flex: 0 0 7rem;
 }
 
 .event-ai-search-skeleton {
-    box-sizing: border-box;
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    min-width: 0;
-    margin-bottom: 1.5rem;
-    padding: 1.25rem;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    background: var(--surface);
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	min-width: 0;
+	margin-bottom: 1.5rem;
+	padding: 1.25rem;
+	border: 1px solid var(--border);
+	border-radius: 12px;
+	background: var(--surface);
 }
 
 .event-ai-search-skeleton__examples {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 0.25rem;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.5rem;
+	margin-bottom: 0.25rem;
 }
 
 .event-ai-search-skeleton__examples-label {
-    flex-basis: 100%;
+	flex-basis: 100%;
 }
 
 .event-ai-search-skeleton__example {
-    flex: 0 0 auto;
+	flex: 0 0 auto;
 }
 
 .event-ai-search-skeleton__controls {
-    display: flex;
-    gap: 0.65rem;
-    min-width: 0;
+	display: flex;
+	gap: 0.65rem;
+	min-width: 0;
 }
 
 .event-ai-search-skeleton__input {
-    flex: 1 1 0;
-    min-width: 0;
+	flex: 1 1 0;
+	min-width: 0;
 }
 
 .event-ai-search-skeleton__button {
-    flex: 0 0 5rem;
+	flex: 0 0 5rem;
 }
 
 .event-ai-search-skeleton__clear {
-    flex: 0 0 7rem;
+	flex: 0 0 7rem;
 }
 
 /* Calendar filter skeleton */
 
 .event-calendar-skeleton {
-    display: grid;
-    gap: 1rem;
-    min-width: 0;
-    margin: 1.25rem 0;
-    padding: 1rem;
-    border: 1px solid var(--border);
-    border-radius: 8px;
+	display: grid;
+	gap: 1rem;
+	min-width: 0;
+	margin: 1.25rem 0;
+	padding: 1rem;
+	border: 1px solid var(--border);
+	border-radius: 8px;
 }
 
 .event-calendar-skeleton__section {
-    display: grid;
-    gap: 0.75rem;
-    min-width: 0;
+	display: grid;
+	gap: 0.75rem;
+	min-width: 0;
 }
 
 .event-calendar-skeleton__section-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
 }
 
 .event-calendar-skeleton__fields {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    min-width: 0;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	min-width: 0;
 }
 
 .event-calendar-skeleton__field {
-    display: grid;
-    flex: 1 1 150px;
-    gap: 0.35rem;
-    min-width: 0;
+	display: grid;
+	flex: 1 1 150px;
+	gap: 0.35rem;
+	min-width: 0;
 }
 
 .event-calendar-skeleton__field > .skeleton:last-child {
-    height: 42px;
-    border-radius: 6px;
+	height: 42px;
+	border-radius: 6px;
 }
 
 .event-calendar-skeleton__heading-actions {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	gap: 0.5rem;
 }
 
 .event-calendar-skeleton__toggle {
-    display: flex;
-    gap: 2px;
+	display: flex;
+	gap: 2px;
 }
 
 .event-calendar-skeleton__toggle .skeleton {
-    width: 2.5rem;
-    height: 2rem;
-    border-radius: 5px;
+	width: 2.5rem;
+	height: 2rem;
+	border-radius: 5px;
 }
 
 .event-calendar-skeleton__options {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.55rem;
 }
 
 .event-calendar-skeleton__option {
-    flex: 0 0 5rem;
-    height: 40px;
-    border-radius: 999px;
+	flex: 0 0 5rem;
+	height: 40px;
+	border-radius: 999px;
 }
 
 .event-calendar-skeleton__time-range {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.75rem;
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
 }
 
 .event-calendar-skeleton__time-picker {
-    display: grid;
-    gap: 0.4rem;
-    min-width: 0;
+	display: grid;
+	gap: 0.4rem;
+	min-width: 0;
 }
 
 .event-calendar-skeleton__time-heading {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 0.5rem;
 }
 
 .event-calendar-skeleton__time-clear {
-    flex: 0 0 3.5rem;
-    height: 1.5rem;
-    border-radius: 4px;
+	flex: 0 0 3.5rem;
+	height: 1.5rem;
+	border-radius: 4px;
 }
 
 .event-calendar-skeleton__time-fields {
-    display: flex;
-    align-items: center;
-    gap: 0.35rem;
-    min-width: 0;
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	min-width: 0;
 }
 
 .event-calendar-skeleton__time-input {
-    flex: 0 0 44px;
-    width: 44px;
-    height: 38px;
-    border-radius: 6px;
+	flex: 0 0 44px;
+	width: 44px;
+	height: 38px;
+	border-radius: 6px;
 }
 
 .event-calendar-skeleton__time-input .skeleton {
-    width: 100%;
-    height: 100%;
-    border-radius: 6px;
+	width: 100%;
+	height: 100%;
+	border-radius: 6px;
 }
 
 .event-calendar-skeleton__time-clear .skeleton {
-    width: 100%;
-    height: 100%;
+	width: 100%;
+	height: 100%;
 }
 
 .event-calendar-skeleton__time-separator {
-    flex: 0 0 auto;
-    width: 0.35rem;
-    height: 1rem;
+	flex: 0 0 auto;
+	width: 0.35rem;
+	height: 1rem;
 }
 
 .event-calendar-skeleton__period {
-    display: flex;
-    flex: 0 0 58px;
-    align-self: center;
-    width: 58px;
-    min-width: 58px;
-    gap: 2px;
+	display: flex;
+	flex: 0 0 58px;
+	align-self: center;
+	width: 58px;
+	min-width: 58px;
+	gap: 2px;
 }
 
 .event-calendar-skeleton__period .skeleton {
-    flex: 1 1 0;
-    min-width: 0;
-    height: 38px;
-    border-radius: 5px;
+	flex: 1 1 0;
+	min-width: 0;
+	height: 38px;
+	border-radius: 5px;
 }
 
 /* Match the compact picker's narrower side-by-side layout. */
 @media (min-width: 385px) and (max-width: 480px) {
-    .event-calendar-skeleton__time-range {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 0.65rem;
-    }
+	.event-calendar-skeleton__time-range {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.65rem;
+	}
 
-    .event-calendar-skeleton__time-fields {
-        gap: 0.2rem;
-    }
+	.event-calendar-skeleton__time-fields {
+		gap: 0.2rem;
+	}
 
-    .event-calendar-skeleton__time-input {
-        flex-basis: 38px;
-        width: 38px;
-        height: 36px;
-    }
+	.event-calendar-skeleton__time-input {
+		flex-basis: 38px;
+		width: 38px;
+		height: 36px;
+	}
 
-    .event-calendar-skeleton__period {
-        flex-basis: 52px;
-        width: 52px;
-        min-width: 52px;
-    }
+	.event-calendar-skeleton__period {
+		flex-basis: 52px;
+		width: 52px;
+		min-width: 52px;
+	}
 
-    .event-calendar-skeleton__period .skeleton {
-        height: 36px;
-    }
+	.event-calendar-skeleton__period .skeleton {
+		height: 36px;
+	}
 }
 
 /* Stack the time bounds on the narrowest phones. */
 @media (max-width: 384px) {
-    .event-calendar-skeleton__time-range {
-        grid-template-columns: minmax(0, 1fr);
-    }
+	.event-calendar-skeleton__time-range {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 @media (max-width: 360px) {
-    .event-calendar-skeleton__time-fields {
-        flex-wrap: wrap;
-    }
+	.event-calendar-skeleton__time-fields {
+		flex-wrap: wrap;
+	}
 }
 
 .event-calendar-skeleton__actions {
-    display: flex;
-    justify-content: flex-start;
+	display: flex;
+	justify-content: flex-start;
 }
 
 .event-calendar-skeleton__apply {
-    width: 8rem;
-    height: 42px;
+	width: 8rem;
+	height: 42px;
 }
 
 @media (max-width: 520px) {
-    .event-ai-search-skeleton {
-        padding: 0.75rem;
-    }
+	.event-ai-search-skeleton {
+		padding: 0.75rem;
+	}
 
-    .event-ai-search-skeleton__controls {
-        flex-direction: column;
-    }
+	.event-ai-search-skeleton__controls {
+		flex-direction: column;
+	}
 
-    .event-ai-search-skeleton__button,
-    .event-ai-search-skeleton__clear {
-        flex-basis: 2.75rem;
-        width: 100%;
-    }
+	.event-ai-search-skeleton__button,
+	.event-ai-search-skeleton__clear {
+		flex-basis: 2.75rem;
+		width: 100%;
+	}
 }
 
 @media (max-width: 480px) {
-    .event-calendar-skeleton__time-range {
-        grid-template-columns: minmax(0, 1fr);
-    }
+	.event-calendar-skeleton__time-range {
+		grid-template-columns: minmax(0, 1fr);
+	}
 }
 
 @media (max-width: 360px) {
-    .event-calendar-skeleton__time-fields {
-        flex-wrap: wrap;
-    }
+	.event-calendar-skeleton__time-fields {
+		flex-wrap: wrap;
+	}
 }
 
 .venue-card-skeleton__image .skeleton {
-    width: 100%;
-    height: 100%;
+	width: 100%;
+	height: 100%;
 }
 
 .venue-card-skeleton__content {
-    display: flex;
-    flex-direction: column;
-    gap: 0.75rem;
-    padding-top: 1rem;
+	display: flex;
+	flex-direction: column;
+	gap: 0.75rem;
+	padding-top: 1rem;
 }

@@ -1,4 +1,4 @@
 export interface NavigationBarProps {
-    darkMode: boolean;
-    onToggleDarkMode: () => void;
+	darkMode: boolean;
+	onToggleDarkMode: () => void;
 }
