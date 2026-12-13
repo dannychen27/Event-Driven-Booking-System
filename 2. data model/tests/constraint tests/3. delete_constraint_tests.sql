@@ -36,4 +36,3 @@ ROLLBACK;
 -- should FAIL: events.venue_id references this venue
 DELETE FROM venues
 WHERE id = 2;
-

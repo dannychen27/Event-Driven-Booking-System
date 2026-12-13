@@ -6,7 +6,7 @@ ROOT="$(git rev-parse --show-toplevel)"
 
 cd "$ROOT"
 
-echo "Running ESLint and Prettier on staged files..."
+echo "Running staged-file linting and formatting..."
 
 ./node_modules/.bin/lint-staged
 

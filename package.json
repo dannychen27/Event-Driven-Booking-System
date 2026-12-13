@@ -79,6 +79,14 @@
 		"eslint.config.mjs": [
 			"./node_modules/.bin/eslint --fix --config eslint.config.mjs",
 			"./node_modules/.bin/prettier --write"
+		],
+		"**/*.sh": [
+			"shfmt -w -i 0",
+			"shellcheck"
+		],
+		"**/*.sql": [
+			"scripts/sqlfluff.sh format",
+			"scripts/sqlfluff.sh lint --disable-progress-bar"
 		]
 	}
 }
