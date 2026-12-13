@@ -1,0 +1,19 @@
+# Dependencies and generated build output
+node_modules/
+**/dist/
+generated/prisma/
+
+# Test and coverage artifacts
+**/coverage/
+**/test-results/
+**/playwright-report/
+test-logs/
+coverage-test-results/
+
+# Generated benchmark results
+0. tests/evaluation/gemini-search/*results*.json
+
+# Package-manager generated lockfiles
+**/package-lock.json
+site/coverage-info.json
+0. tests/evaluation/semantic-retrieval/*results*.json
