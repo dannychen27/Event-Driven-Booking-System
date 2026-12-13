@@ -66,7 +66,7 @@ Follow-up work from this audit is tracked in Section 3:
 
 Further observability, prompt-injection testing, and expanded provider-error handling remain tracked as optional follow-up work in Section 3.
 
-### Local development data-loading verification (2026-11-29)
+### 7.2 Local development data-loading verification (2026-11-29)
 
 - [x] Applied migration 005 (`cancelled_at` column) to the local `booking_system_showcase` database.
 - [x] Applied migration 006 (synthetic timestamps for historical cancelled bookings) to the local `booking_system_showcase` database.
@@ -83,3 +83,30 @@ Notes:
 - Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
 - No application source-code changes were required to resolve this issue.
 - Migrations 005 and 006 were already committed in `e45db21` (`feature: Persist booking cancellation timestamps`).
+
+### 7.3 Initial ESLint Baseline (December 12, 2026)
+
+**Related commit:** `style: standardize Prettier and ESLint formatting rules`
+
+**Scope:** Initial repository-wide ESLint run after restoring consistent double-quote and trailing-comma rules across the root, frontend, and backend configurations.
+
+#### Baseline Results
+
+| Metric                                             | Result |
+|----------------------------------------------------|-------:|
+| Total ESLint errors                                | 12,409 |
+| Total ESLint warnings                              |      0 |
+| Potentially auto-fixable errors                    | 12,224 |
+| Errors not identified as potentially auto-fixable  |    185 |
+
+#### Notable Findings
+
+- The initial run reported 12,409 errors and zero warnings.
+- 12,224 errors were identified by ESLint as potentially fixable using `--fix`.
+- One reported finding was an unexpected trailing comma in `site/coverage.js` at line 21, column 36.
+- These results establish the pre-cleanup lint baseline following restoration of the formatting rules.
+
+**Notes:**
+- These figures represent the initial lint run, not the final state of the repository.
+- Potentially auto-fixable findings have not been independently verified as safe to fix.
+- Subsequent lint cleanup and verification should be measured against this baseline.
