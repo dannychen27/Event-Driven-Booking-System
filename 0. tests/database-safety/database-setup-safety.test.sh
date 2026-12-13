@@ -285,7 +285,7 @@ assert_rejected \
   env DB_NAME=booking_system bash "$E2E_SCRIPT"
 
 E2E_EXPECTED="$(cat <<EXPECTED
-psql <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 createdb <--host=localhost> <--port=5432> <booking_system_test>
 psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>

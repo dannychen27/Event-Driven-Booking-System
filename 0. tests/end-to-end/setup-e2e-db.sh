@@ -24,6 +24,8 @@ DB_PORT="${DB_PORT:-5432}"
 
 # Terminate existing connections before resetting the test database.
 psql \
+  --quiet \
+  --output=/dev/null \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="postgres" \
@@ -43,6 +45,7 @@ createdb \
 
 # Apply schema.
 psql \
+  --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
@@ -51,6 +54,7 @@ psql \
 
 # Apply indexes.
 psql \
+  --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
@@ -59,6 +63,7 @@ psql \
 
 # Seed deterministic E2E data using the shared event date.
 psql \
+  --quiet \
   --host="$DB_HOST" \
   --port="$DB_PORT" \
   --dbname="$DB_NAME" \
