@@ -1,6 +1,12 @@
 {
-  "singleQuote": true,
-  "trailingComma": "all",
-  "useTabs": true,
-  "tabWidth": 2
+	"singleQuote": false,
+	"trailingComma": "none",
+	"useTabs": true,
+	"tabWidth": 2,
+	"semi": true,
+	"printWidth": 100,
+	"bracketSpacing": true,
+	"arrowParens": "always",
+	"endOfLine": "lf",
+	"singleAttributePerLine": false
 }
