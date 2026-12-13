@@ -51,14 +51,14 @@ The application is deployed and available to try below.
 
 The public application uses the following production architecture:
 
-| Component | Hosting | Configuration |
-| --- | --- | --- |
-| React frontend | Render Static Site | `VITE_API_BASE_URL` |
-| NestJS backend | Render Web Service | `DATABASE_URL`, `FRONTEND_ORIGIN`, optional `GEMINI_API_KEY` |
-| PostgreSQL database | Neon | Backend-only database connection |
-| CI and automated tests | GitHub Actions | `.github/workflows/ci.yml` |
-| Deployment verification | GitHub Actions and Render | `.github/workflows/register-render-deployment.yml` |
-| Coverage publication | GitHub Releases | `.github/workflows/coverage-history.yml` |
+| Component               | Hosting                   | Configuration                                                |
+| ----------------------- | ------------------------- | ------------------------------------------------------------ |
+| React frontend          | Render Static Site        | `VITE_API_BASE_URL`                                          |
+| NestJS backend          | Render Web Service        | `DATABASE_URL`, `FRONTEND_ORIGIN`, optional `GEMINI_API_KEY` |
+| PostgreSQL database     | Neon                      | Backend-only database connection                             |
+| CI and automated tests  | GitHub Actions            | `.github/workflows/ci.yml`                                   |
+| Deployment verification | GitHub Actions and Render | `.github/workflows/register-render-deployment.yml`           |
+| Coverage publication    | GitHub Releases           | `.github/workflows/coverage-history.yml`                     |
 
 ### Production URLs
 
@@ -317,7 +317,6 @@ for browsing events and venues, creating bookings, checking event availability,
 and viewing booking history.
 It also communicates with the backend through REST API requests.
 
-
 ### Backend
 
 The NestJS backend is organized into feature-based modules:
@@ -329,7 +328,6 @@ The NestJS backend is organized into feature-based modules:
 
 The backend exposes the REST API, validates requests, applies business rules,
 and coordinates database operations.
-
 
 ### Database
 
@@ -407,7 +405,6 @@ flowchart TD
 - The service applies business rules and coordinates database operations, such as reading from and writing to the database.
 - The controller then returns the backend response to the frontend.
 
-
 ### Booking Lifecycle and Reliability
 
 #### Booking Creation
@@ -444,7 +441,6 @@ flowchart TD
 - Booking changes and their corresponding idempotency records are committed atomically.
 - Database transactions roll back on failure, and database connections are released after transaction completion.
 
-
 ### Why Event-Driven Architecture?
 
 The planned event-driven architecture aims to decouple booking operations from
@@ -462,23 +458,23 @@ core booking workflow less tightly coupled.
 
 ### Current
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, TypeScript, Vite |
-| Backend | NestJS, TypeScript |
-| Database | PostgreSQL |
-| Database Tooling | node-postgres (`pg`), SQL |
-| Testing | Vitest, Jest, Supertest, Testing Library |
+| Layer            | Technologies                             |
+| ---------------- | ---------------------------------------- |
+| Frontend         | React, TypeScript, Vite                  |
+| Backend          | NestJS, TypeScript                       |
+| Database         | PostgreSQL                               |
+| Database Tooling | node-postgres (`pg`), SQL                |
+| Testing          | Vitest, Jest, Supertest, Testing Library |
 
 ### Planned
 
-| Layer | Technologies |
-| --- | --- |
+| Layer                  | Technologies        |
+| ---------------------- | ------------------- |
 | Frontend (alternative) | Angular, TypeScript |
-| Event streaming | Apache Kafka |
-| Systems language | C++ |
-| Containerization | Docker |
-| Orchestration | Kubernetes |
+| Event streaming        | Apache Kafka        |
+| Systems language       | C++                 |
+| Containerization       | Docker              |
+| Orchestration          | Kubernetes          |
 
 ## API Endpoints
 
@@ -486,18 +482,18 @@ The application exposes its functionality through a REST API implemented with Ne
 
 ### User Endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/users/:id/bookings` | Retrieve a user's booking history |
+| Method | Endpoint              | Description                       |
+| ------ | --------------------- | --------------------------------- |
+| `GET`  | `/users/:id/bookings` | Retrieve a user's booking history |
 
 ### Event Endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/events` | Retrieve all events |
-| `GET` | `/events/:id` | Retrieve a specific event |
-| `GET` | `/events/:id/availability` | Retrieve event availability |
-| `POST` | `/events/:id/book` | Create a booking for an event |
+| Method | Endpoint                          | Description                                                                             |
+| ------ | --------------------------------- | --------------------------------------------------------------------------------------- |
+| `GET`  | `/events`                         | Retrieve all events                                                                     |
+| `GET`  | `/events/:id`                     | Retrieve a specific event                                                               |
+| `GET`  | `/events/:id/availability`        | Retrieve event availability                                                             |
+| `POST` | `/events/:id/book`                | Create a booking for an event                                                           |
 | `POST` | `/events/natural-language-search` | Search for events using a natural-language query (requires a configured Gemini API key) |
 
 **How AI search works:** Describe what kind of event you're looking for in natural language.
@@ -513,11 +509,12 @@ Example request body:
 
 ```json
 {
-  "query": "Find networking events before November 1"
+	"query": "Find networking events before November 1"
 }
 ```
 
 The endpoint returns a `400 Bad Request` if:
+
 - `query` is missing,
 - `query` is empty,
 - `query` is not a string, or
@@ -525,18 +522,18 @@ The endpoint returns a `400 Bad Request` if:
 
 ### Venue Endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/venues` | Retrieve all venues |
-| `GET` | `/venues/:id` | Retrieve a specific venue |
+| Method | Endpoint      | Description               |
+| ------ | ------------- | ------------------------- |
+| `GET`  | `/venues`     | Retrieve all venues       |
+| `GET`  | `/venues/:id` | Retrieve a specific venue |
 
 ### Booking Endpoints
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `POST` | `/booking-holds/:id/confirm` | Confirm an active booking hold and create a booking |
-| `DELETE` | `/booking-holds/:id` | Cancel an active booking hold |
-| `DELETE` | `/bookings/:id` | Cancel a booking |
+| Method   | Endpoint                     | Description                                         |
+| -------- | ---------------------------- | --------------------------------------------------- |
+| `POST`   | `/booking-holds/:id/confirm` | Confirm an active booking hold and create a booking |
+| `DELETE` | `/booking-holds/:id`         | Cancel an active booking hold                       |
+| `DELETE` | `/bookings/:id`              | Cancel a booking                                    |
 
 **Booking hold limitations:** The API supports confirming and cancelling existing holds, but does not expose an endpoint to acquire a new hold. The frontend currently uses the direct booking workflow and does not expose hold management.
 
@@ -559,12 +556,12 @@ npm test
 
 ### Run Specific Test Suites
 
-| Test suite | Command |
-| --- | --- |
-| Backend | `npm run test:backend` |
-| Frontend | `npm run test:frontend` |
+| Test suite  | Command                    |
+| ----------- | -------------------------- |
+| Backend     | `npm run test:backend`     |
+| Frontend    | `npm run test:frontend`    |
 | Integration | `npm run test:integration` |
-| End-to-end | `npm run test:e2e` |
+| End-to-end  | `npm run test:e2e`         |
 
 The integration and end-to-end test commands automatically recreate the
 `booking_system_test` database, load the schema, and seed test data before
@@ -652,13 +649,13 @@ DB_PASSWORD=<your-postgresql-password>
 
 The environment variables control the following database connection settings:
 
-| Variable | Description | Default |
-| --- | --- | --- |
-| `DB_HOST` | PostgreSQL server host | `localhost` |
-| `DB_PORT` | PostgreSQL server port | `5432` |
-| `DB_NAME` | Application database name | `booking_system` |
-| `DB_USER` | PostgreSQL username | — |
-| `DB_PASSWORD` | PostgreSQL password | — |
+| Variable      | Description               | Default          |
+| ------------- | ------------------------- | ---------------- |
+| `DB_HOST`     | PostgreSQL server host    | `localhost`      |
+| `DB_PORT`     | PostgreSQL server port    | `5432`           |
+| `DB_NAME`     | Application database name | `booking_system` |
+| `DB_USER`     | PostgreSQL username       | —                |
+| `DB_PASSWORD` | PostgreSQL password       | —                |
 
 ### 3. Initialize the Database
 
@@ -732,7 +729,6 @@ psql -X -v ON_ERROR_STOP=1 -d booking_system -f "2. data model/seed data/showcas
 
 `showcase.sql` is safe to rerun. It does not create users, bookings, or booking holds. This option layers showcase data onto the selected database; use the separate showcase database above when you want the portfolio dataset isolated from development fixtures.
 
-
 ### Option 3: Manually through `psql`
 
 Run the following commands from the project root to switch to the database directory before starting `psql`:
@@ -799,11 +795,10 @@ npm run lint
 
 ### Run Specific Linters
 
-| Target | Command |
-| --- | --- |
-| Backend | `npm run lint:backend` |
+| Target   | Command                 |
+| -------- | ----------------------- |
+| Backend  | `npm run lint:backend`  |
 | Frontend | `npm run lint:frontend` |
-
 
 ## Building
 
@@ -815,9 +810,9 @@ npm run build
 
 ### Build Specific Projects
 
-| Target | Command |
-| --- | --- |
-| Backend | `npm run build:backend` |
+| Target   | Command                  |
+| -------- | ------------------------ |
+| Backend  | `npm run build:backend`  |
 | Frontend | `npm run build:frontend` |
 
 ## Project Structure
@@ -934,7 +929,6 @@ Provider error handling and rate limiting remain.
   - [ ] Test a representative natural-language query end to end.
   - [ ] Verify that provider failures produce the expected client-facing error response.
 
-
 ### Planned Frontend Expansion — Angular
 
 **Goal:** Develop an alternative Angular frontend while preserving the existing React implementation.
@@ -947,7 +941,6 @@ Provider error handling and rate limiting remain.
 
 I will maintain the Angular implementation independently from the existing
 React frontend, with both implementations sharing the same backend.
-
 
 ### Phase 2 — Make It Distributed
 
@@ -1013,7 +1006,6 @@ Notifications   C++ Analytics
 - [ ] Add load and failure tests
 - [x] Add an architecture diagram
 - [x] Expand project documentation
-
 
 I intend to stop once these phases are complete rather than continuously
 adding infrastructure and services beyond the project's core goals.

@@ -16,7 +16,7 @@ semantic event discovery.
 - [x] Explore document loading, text splitting, and chunking strategies for retrieval-augmented generation.
 - [x] Compare LangChain's retrieval abstractions with the project's direct Gemini and PostgreSQL/pgvector integration.
 - [x] Evaluate when LangChain components would provide meaningful benefits over the existing implementation without
-  introducing unnecessary dependencies.
+      introducing unnecessary dependencies.
 
 #### LangChain Evaluation
 
@@ -54,21 +54,21 @@ semantic event discovery.
 - [x] Preserve semantic relevance ordering and bounded candidate retrieval.
 - [x] Add embedding, retrieval, and persistence regression tests.
 - [x] Implement and test a read-only document-embedding backfill dry run, including insert/update/skip classification
-  and per-document failure isolation.
+      and per-document failure isolation.
 - [x] Validate migration constraints and retrieval SQL against an isolated database.
 
 **Production verification completed:**
 
 - [x] Verify the production database contains the embedding schema introduced by migration 007 and the pgvector
-  extension.
+      extension.
 - [x] Confirm `GEMINI_API_KEY` is configured in the production backend environment.
 - [x] Verify 12 persisted embeddings: 8 events and 4 venues, all with populated 768-dimensional vectors using
-  `gemini-embedding-2`.
+      `gemini-embedding-2`.
 
 **Remaining operational work:**
 
 - [x] Verify production document embeddings through endpoint inspection and read-only dry run; no write-enabled backfill
-  was necessary (12 unchanged, 0 failures).
+      was necessary (12 unchanged, 0 failures).
 - [x] Add regression coverage for provider failures and preservation of existing search paths.
 - [x] Verify existing search behavior when semantic retrieval returns no candidates.
 - [x] Deploy the AI orchestration implementation.
@@ -131,7 +131,7 @@ Authentication being scheduled third does not mean postponing basic security con
 Keep supporting engineering work independent of the three strategic priorities. Create each branch when its work begins, branching from an appropriate, up-to-date `main`.
 
 | Workstream               | Proposed Branch              | Purpose                                                                 |
-|--------------------------|------------------------------|-------------------------------------------------------------------------|
+| ------------------------ | ---------------------------- | ----------------------------------------------------------------------- |
 | AI Orchestration and RAG | `feat/ai-orchestration`      | LangChain, LangGraph, tool calling, retrieval, and evaluation           |
 | Infrastructure           | `feat/infrastructure`        | Docker, Kubernetes, Terraform, and deployment workflows                 |
 | Authentication           | `feat/authentication`        | Authentication, authorization, and resource ownership                   |

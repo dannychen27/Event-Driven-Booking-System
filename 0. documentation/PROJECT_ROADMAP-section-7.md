@@ -79,6 +79,7 @@ Further observability, prompt-injection testing, and expanded provider-error han
 - [x] Resolved the local data-loading issue caused by the showcase database missing migrations 005 and 006.
 
 Notes:
+
 - These migrations were applied to the local showcase database only. Production Neon was not modified.
 - Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
 - No application source-code changes were required to resolve this issue.
@@ -92,12 +93,12 @@ Notes:
 
 #### Baseline Results
 
-| Metric                                             | Result |
-|----------------------------------------------------|-------:|
-| Total ESLint errors                                | 12,409 |
-| Total ESLint warnings                              |      0 |
-| Potentially auto-fixable errors                    | 12,224 |
-| Errors not identified as potentially auto-fixable  |    185 |
+| Metric                                            | Result |
+| ------------------------------------------------- | -----: |
+| Total ESLint errors                               | 12,409 |
+| Total ESLint warnings                             |      0 |
+| Potentially auto-fixable errors                   | 12,224 |
+| Errors not identified as potentially auto-fixable |    185 |
 
 #### Notable Findings
 
@@ -107,6 +108,7 @@ Notes:
 - These results establish the pre-cleanup lint baseline following restoration of the formatting rules.
 
 **Notes:**
+
 - These figures represent the initial lint run, not the final state of the repository.
 - Potentially auto-fixable findings have not been independently verified as safe to fix.
 - Subsequent lint cleanup and verification should be measured against this baseline.
@@ -127,11 +129,11 @@ Notes:
 
 #### ESLint Verification
 
-| Package | Files Checked | Errors | Warnings |
-|---------|--------------:|-------:|---------:|
-| Backend | 69 | 0 | 0 |
-| Frontend | 91 | 0 | 0 |
-| **Total** | **160** | **0** | **0** |
+| Package   | Files Checked | Errors | Warnings |
+| --------- | ------------: | -----: | -------: |
+| Backend   |            69 |      0 |        0 |
+| Frontend  |            91 |      0 |        0 |
+| **Total** |       **160** |  **0** |    **0** |
 
 - [x] Verified backend ESLint with the repository's backend TypeScript file pattern.
 - [x] Verified frontend ESLint across the frontend package.

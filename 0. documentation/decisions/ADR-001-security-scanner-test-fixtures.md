@@ -12,7 +12,7 @@ Some automated tests intentionally contain fake credentials to verify that sensi
 For example:
 
 ```ts
-'SQL connection failed: postgres URL with embedded credentials'
+"SQL connection failed: postgres URL with embedded credentials";
 ```
 
 These legitimate test fixtures trigger the scanner because their source text resembles an actual exposed credential.
@@ -22,7 +22,7 @@ These legitimate test fixtures trigger the scanner because their source text res
 For now, split credential-like test fixture strings across concatenated string literals:
 
 ```ts
-'SQL connection failed: postgres://admin:' + 'secret@internal-db'
+"SQL connection failed: postgres://admin:" + "secret@internal-db";
 ```
 
 This preserves the exact runtime value while preventing the scanner's contiguous-text pattern from flagging the fixture.

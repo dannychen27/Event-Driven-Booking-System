@@ -58,7 +58,7 @@ These are staged directions, not work to start simultaneously.
 - Keep AI discovery loosely coupled to transactional booking operations.
 
 **Bottom line:** The project already has a solid transactional booking foundation.
-Harden its edge cases first, then build temporary holds on top of the existing 
+Harden its edge cases first, then build temporary holds on top of the existing
 PostgreSQL design.
 
 No Redis, Kafka, or microservice extraction is justified for the immediate milestone.
