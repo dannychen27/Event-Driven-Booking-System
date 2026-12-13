@@ -5,14 +5,22 @@ import { createRequestHash } from "../../../4. backend/src/bookings/bookings.ser
 import { mockInsertedBooking } from "../helpers/bookingTestHelpers";
 import { mockEventExists } from "../helpers/eventsTestHelpers";
 import { mockUserExists } from "../helpers/usersTestHelpers";
-import { mockTransaction } from "../../utils/testHelpers";
+import {
+    asDatabaseService,
+    createMockQuery,
+    mockTransaction,
+} from "../../utils/testHelpers";
+import type {
+    MockTransactionClient,
+    TransactionDatabase,
+} from "../../utils/testHelpers";
 
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
 
 describe("BookingsService.confirmHold", () => {
     let service: BookingsService;
-    let db: any;
-    let client: any;
+    let db: TransactionDatabase;
+    let client: MockTransactionClient;
 
     const userId = 1;
     const holdId = 10;
@@ -35,10 +43,10 @@ describe("BookingsService.confirmHold", () => {
     });
 
     beforeEach(() => {
-        client = { query: jest.fn() };
-        db = {};
+        client = { query: createMockQuery() };
+        db = { transaction: jest.fn() };
         mockTransaction(db, client);
-        service = new BookingsService(db);
+        service = new BookingsService(asDatabaseService(db));
     });
 
     it("should save an idempotency record when confirming a hold", async () => {

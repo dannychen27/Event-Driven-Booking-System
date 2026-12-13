@@ -2,6 +2,7 @@ import { Controller, Get } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import type { Server } from 'node:http';
 import request from 'supertest';
 
 import { RATE_LIMITS } from '../../../4. backend/src/config/rate-limits';
@@ -22,6 +23,11 @@ class RateLimitTestController {
 
 describe('Rate limiting (HTTP)', () => {
   let app: Awaited<ReturnType<typeof createTestApplication>>;
+
+  const getHttpServer = (): Server => {
+    const server: unknown = app.getHttpServer();
+    return server as Server;
+  };
 
   async function createTestApplication() {
     const moduleRef = await Test.createTestingModule({
@@ -44,10 +50,10 @@ describe('Rate limiting (HTTP)', () => {
   });
 
   it('returns HTTP 429 when the endpoint-specific limit is exceeded', async () => {
-    const first = await request(app.getHttpServer()).get(
+    const first = await request(getHttpServer()).get(
       '/rate-limit-test/limited',
     );
-    const second = await request(app.getHttpServer()).get(
+    const second = await request(getHttpServer()).get(
       '/rate-limit-test/limited',
     );
 
@@ -70,7 +76,7 @@ describe('Rate limiting (HTTP)', () => {
   });
 
   it('allows requests to a separate ordinary endpoint', async () => {
-    const response = await request(app.getHttpServer()).get(
+    const response = await request(getHttpServer()).get(
       '/rate-limit-test/ordinary',
     );
 

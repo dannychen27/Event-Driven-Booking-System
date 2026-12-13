@@ -1,20 +1,18 @@
 import { EventsService } from "../../../4. backend/src/events/events.service";
-import { expectNthQuery } from "../../utils/testHelpers";
+import { asDatabaseService, createMockQuery, expectNthQuery } from "../../utils/testHelpers";
+import type { QueryExecutor } from "../../utils/testHelpers";
 import { mockGetAllEvents } from "../helpers/eventsTestHelpers";
-import {DatabaseService} from "../../../4. backend/src/database/database.service";
 import { allEventsFixture } from "../fixtures/events/eventFixtures";
 
 
 describe("EventsService.getAllEvents", () => {
     let service: EventsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
-        db = {
-            query: jest.fn(),
-        };
+        db = { query: createMockQuery() };
 
-        service = new EventsService(db);
+        service = new EventsService(asDatabaseService(db));
     });
 
     it("should return all events", async () => {
@@ -48,15 +46,11 @@ describe("EventsService.getAllEvents", () => {
     });
 
     it("returns an empty array when there are no events", async () => {
-        const db = {
-            query: jest
-                .fn()
-                .mockResolvedValueOnce({
-                    rows: [],
-                }),
-        } as unknown as DatabaseService;
+        const db: QueryExecutor = {
+            query: createMockQuery().mockResolvedValueOnce({ rows: [] }),
+        };
 
-        const service = new EventsService(db);
+        const service = new EventsService(asDatabaseService(db));
 
         const result = await service.getAllEvents();
 

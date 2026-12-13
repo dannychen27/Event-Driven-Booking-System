@@ -1,4 +1,5 @@
 import { INestApplication } from '@nestjs/common';
+import type { Server } from 'node:http';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 
@@ -110,12 +111,16 @@ describe('API input validation (HTTP)', () => {
     },
   ];
 
+  function getHttpServer(): Server {
+    return app.getHttpServer() as Server;
+  }
+
   async function send(
     method: HttpMethod,
     path: string,
     body?: unknown,
   ) {
-    const server = app.getHttpServer();
+    const server = getHttpServer();
 
     if (method === 'get') {
       const req = request(server).get(path);
@@ -149,7 +154,7 @@ describe('API input validation (HTTP)', () => {
       ],
     }).compile();
 
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<INestApplication>();
     app.useGlobalPipes(createAppValidationPipe());
     await app.init();
   });
@@ -197,7 +202,7 @@ describe('API input validation (HTTP)', () => {
 
   describe('event search query parameter validation', () => {
     it('rejects repeated keyword query parameters', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await request(getHttpServer())
         .get('/events/search?keyword=coffee&keyword=careers');
 
       expect(response.status).toBe(400);
@@ -206,7 +211,7 @@ describe('API input validation (HTTP)', () => {
     });
 
     it('rejects repeated filters query parameters', async () => {
-      const response = await request(app.getHttpServer())
+      const response = await request(getHttpServer())
         .get('/events/search?filters=%7B%7D&filters=%7B%7D');
 
       expect(response.status).toBe(400);
@@ -243,7 +248,7 @@ describe('API input validation (HTTP)', () => {
     it.each(bookingRoutes)(
       'rejects invalid bodies for $name',
       async ({ method, path, service }) => {
-        for (const [description, body] of invalidBodies) {
+        for (const [, body] of invalidBodies) {
           const response = await send(method, path, body);
 
           expect(response.status)

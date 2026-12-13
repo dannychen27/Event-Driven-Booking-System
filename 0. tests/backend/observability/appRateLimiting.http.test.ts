@@ -1,5 +1,6 @@
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import type { Server } from 'node:http';
 import request from 'supertest';
 
 import { AppModule } from '../../../4. backend/src/app.module';
@@ -10,6 +11,11 @@ import { NaturalLanguageSearchService } from '../../../4. backend/src/search/nat
 
 describe('Application rate limiting (HTTP)', () => {
   let app: INestApplication;
+
+  const getHttpServer = (): Server => {
+    const server: unknown = app.getHttpServer();
+    return server as Server;
+  };
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({
@@ -45,14 +51,14 @@ describe('Application rate limiting (HTTP)', () => {
 
   it('enforces the configured natural-language search limit of 5 requests per minute', async () => {
     for (let i = 0; i < 5; i += 1) {
-      const response = await request(app.getHttpServer())
+      const response = await request(getHttpServer())
         .post('/events/natural-language-search')
         .send({ query: 'coffee events' });
 
       expect(response.status).toBe(201);
     }
 
-    const blocked = await request(app.getHttpServer())
+    const blocked = await request(getHttpServer())
       .post('/events/natural-language-search')
       .send({ query: 'coffee events' });
 
@@ -68,14 +74,14 @@ describe('Application rate limiting (HTTP)', () => {
     'enforces the configured booking-write limit of 10 requests per minute for %s',
     async (_label, method, path, expectedStatus) => {
       for (let i = 0; i < 10; i += 1) {
-        const response = await request(app.getHttpServer())
+        const response = await request(getHttpServer())
           [method](path)
           .send({ user_id: 1 });
 
         expect(response.status).toBe(expectedStatus);
       }
 
-      const blocked = await request(app.getHttpServer())
+      const blocked = await request(getHttpServer())
         [method](path)
         .send({ user_id: 1 });
 

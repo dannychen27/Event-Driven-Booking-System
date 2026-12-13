@@ -1,4 +1,6 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
+import type { PoolClient } from 'pg';
+import { createMockQuery, type MockQuery } from '../../utils/testHelpers';
 
 import { MAX_HASH_KEY_LENGTH } from "../constants/booking.constants";
 import type { Booking } from '../../../4. backend/src/types/bookings/bookings.types';
@@ -11,7 +13,8 @@ import {
 } from '../../../4. backend/src/bookings/bookings.service.helpers';
 
 describe('Idempotency helpers', () => {
-    let client: any;
+    let client: PoolClient;
+    let query: MockQuery;
 
     const booking: Booking = {
         id: 123,
@@ -27,9 +30,8 @@ describe('Idempotency helpers', () => {
     const requestHash = 'a'.repeat(64);
 
     beforeEach(() => {
-        client = {
-            query: jest.fn(),
-        };
+        query = createMockQuery();
+        client = { query } as unknown as PoolClient;
     });
 
     describe('createRequestHash', () => {
@@ -93,7 +95,7 @@ describe('Idempotency helpers', () => {
         });
 
         it('should return null when no record exists', async () => {
-            client.query.mockResolvedValueOnce({ rows: [] });
+            query.mockResolvedValueOnce({ rows: [] });
 
             const result = await findIdempotencyRecord(getParams());
 
@@ -101,7 +103,7 @@ describe('Idempotency helpers', () => {
         });
 
         it('should return the stored response when the request hash matches', async () => {
-            client.query.mockResolvedValueOnce({
+            query.mockResolvedValueOnce({
                 rows: [{
                     request_hash: requestHash,
                     response_body: booking,
@@ -114,7 +116,7 @@ describe('Idempotency helpers', () => {
         });
 
         it('should reject reuse of a key with a different request hash', async () => {
-            client.query.mockResolvedValueOnce({
+            query.mockResolvedValueOnce({
                 rows: [{
                     request_hash: 'b'.repeat(64),
                     response_body: booking,
@@ -129,7 +131,7 @@ describe('Idempotency helpers', () => {
 
     describe('saveIdempotencyRecord', () => {
         it('should persist the successful response', async () => {
-            client.query.mockResolvedValueOnce({ rows: [] });
+            query.mockResolvedValueOnce({ rows: [] });
 
             await saveIdempotencyRecord({
                 client,
@@ -140,7 +142,7 @@ describe('Idempotency helpers', () => {
                 response_body: booking,
             });
 
-            expect(client.query).toHaveBeenCalledWith(
+            expect(query).toHaveBeenCalledWith(
                 expect.stringContaining('INSERT INTO idempotency_requests'),
                 [
                     1,

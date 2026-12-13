@@ -1,8 +1,8 @@
 import type { PoolClient } from "pg";
 import type { DatabaseService } from "../../4. backend/src/database/database.service";
 
-type QueryExecutor = {
-    query: jest.Mock;
+export type QueryExecutor = {
+    query: MockQuery;
 };
 
 type MutableTransactionDatabase = {
@@ -73,12 +73,13 @@ export const expectNthQuery = (
 
 export const mockTransaction = (
     db: MutableTransactionDatabase,
-    client: PoolClient,
+    client: MockTransactionClient,
 ) => {
-    db.transaction = jest.fn(
-        async <T>(callback: (client: PoolClient) => Promise<T>): Promise<T> => {
-            return callback(client);
-        },
-    );
+    db.transaction = jest.fn<
+        Promise<unknown>,
+        [callback: TransactionCallback]
+    >(async (callback) => {
+        return callback(client as unknown as PoolClient);
+    });
 };
 

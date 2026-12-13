@@ -26,8 +26,8 @@ describe("BookingsController", () => {
     });
 
     describe("createBooking", () => {
-        it("should forward the idempotency key to the service", () => {
-            controller.createBooking(42, { user_id: 7 }, "booking-key-123");
+        it("should forward the idempotency key to the service", async () => {
+            await controller.createBooking(42, { user_id: 7 }, "booking-key-123");
 
             expect(bookingsService.createBooking).toHaveBeenCalledWith(
                 7,
@@ -36,8 +36,8 @@ describe("BookingsController", () => {
             );
         });
 
-        it("should support requests without an idempotency key", () => {
-            controller.createBooking(42, { user_id: 7 });
+        it("should support requests without an idempotency key", async () => {
+            await controller.createBooking(42, { user_id: 7 });
 
             expect(bookingsService.createBooking).toHaveBeenCalledWith(
                 7,
@@ -48,8 +48,8 @@ describe("BookingsController", () => {
     });
 
     describe("confirmHold", () => {
-        it("should forward the idempotency key to the service", () => {
-            controller.confirmHold(10, { user_id: 7 }, "hold-key-123");
+        it("should forward the idempotency key to the service", async () => {
+            await controller.confirmHold(10, { user_id: 7 }, "hold-key-123");
 
             expect(bookingsService.confirmHold).toHaveBeenCalledWith(
                 7,
@@ -58,8 +58,8 @@ describe("BookingsController", () => {
             );
         });
 
-        it("should support requests without an idempotency key", () => {
-            controller.confirmHold(10, { user_id: 7 });
+        it("should support requests without an idempotency key", async () => {
+            await controller.confirmHold(10, { user_id: 7 });
 
             expect(bookingsService.confirmHold).toHaveBeenCalledWith(
                 7,

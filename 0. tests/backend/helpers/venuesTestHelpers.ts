@@ -1,4 +1,6 @@
-export const mockVenueDoesNotExist = (db: any) => {
+import type { QueryExecutor } from "../../utils/testHelpers";
+
+export const mockVenueDoesNotExist = (db: QueryExecutor) => {
     db.query.mockResolvedValueOnce({
         rows: [],
     });
@@ -6,8 +8,8 @@ export const mockVenueDoesNotExist = (db: any) => {
 
 
 export const mockGetAllVenues = (
-    db: any,
-    venues: any[],
+    db: QueryExecutor,
+    venues: unknown[],
 ) => {
     db.query.mockResolvedValueOnce({
         rows: venues,
@@ -16,8 +18,8 @@ export const mockGetAllVenues = (
 
 
 export const mockGetVenue = (
-    db: any,
-    venue: any,
+    db: QueryExecutor,
+    venue: unknown,
 ) => {
     db.query.mockResolvedValueOnce({
         rows: [venue],

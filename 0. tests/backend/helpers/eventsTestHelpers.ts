@@ -1,8 +1,9 @@
 import { mossParkEspressoFixture } from "../fixtures/venues/venueFixtures";
+import type { QueryExecutor } from "../../utils/testHelpers";
 
 
 export const mockEventExists = (
-    client: any,
+    client: QueryExecutor,
     eventId: number,
     capacity = 10,
     startTime = "2026-09-10T10:00:00Z",
@@ -21,7 +22,7 @@ export const mockEventExists = (
 };
 
 
-export const mockEventDoesNotExist = (client: any) => {
+export const mockEventDoesNotExist = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
         rows: [],
     });
@@ -29,8 +30,8 @@ export const mockEventDoesNotExist = (client: any) => {
 
 
 export const mockGetAllEvents = (
-    client: any,
-    events: any[],
+    client: QueryExecutor,
+    events: unknown[],
 ) => {
     client.query.mockResolvedValueOnce({
         rows: events,
@@ -39,7 +40,7 @@ export const mockGetAllEvents = (
 
 
 export const mockGetEvent = (
-    db: any,
+    db: QueryExecutor,
     eventId: number,
     capacity = 10,
     startTime = "2026-09-10T10:00:00Z",
@@ -60,7 +61,7 @@ export const mockGetEvent = (
 
 
 export const mockAvailability = (
-    db: any,
+    db: QueryExecutor,
     capacity: number,
     booked: number,
     available: number,

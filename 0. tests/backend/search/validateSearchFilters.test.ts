@@ -53,6 +53,6 @@ describe("validateSearchFilters", () => {
         expect(() => validateSearchFilters({
             keyword: "coffee",
             sql: "DROP TABLE events",
-        } as Record<string, unknown>)).toThrow();
+        })).toThrow();
     });
 });

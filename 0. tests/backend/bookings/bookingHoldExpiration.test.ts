@@ -1,20 +1,21 @@
 import { Logger } from "@nestjs/common";
 import { BookingHoldExpirationService } from "../../../4. backend/src/bookings/booking-hold-expiration.service";
 import { BOOKING_HOLD_EXPIRATION_BATCH_SIZE } from "../../../4. backend/src/constants/bookings.constants";
+import { asDatabaseService, createMockQuery, type QueryExecutor } from "../../utils/testHelpers";
 
 
 describe("BookingHoldExpirationService", () => {
     let service: BookingHoldExpirationService;
-    let db: any;
+    let db: QueryExecutor;
     let logSpy: jest.SpyInstance;
     let errorSpy: jest.SpyInstance;
 
     beforeEach(() => {
         db = {
-            query: jest.fn().mockResolvedValue({ rows: [] }),
+            query: createMockQuery().mockResolvedValue({ rows: [] }),
         };
 
-        service = new BookingHoldExpirationService(db);
+        service = new BookingHoldExpirationService(asDatabaseService(db));
 
         logSpy = jest.spyOn(Logger.prototype, "log")
             .mockImplementation(() => undefined);
@@ -41,7 +42,7 @@ describe("BookingHoldExpirationService", () => {
             [BOOKING_HOLD_EXPIRATION_BATCH_SIZE],
         );
 
-        const query = db.query.mock.calls[0][0] as string;
+        const query = db.query.mock.calls[0][0];
 
         expect(query).toMatch(/WHERE status = 'active'\s+AND expires_at <= clock_timestamp\(\)/i);
         expect(query).toMatch(/ORDER BY expires_at ASC, id ASC/i);

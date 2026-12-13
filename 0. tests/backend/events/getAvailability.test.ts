@@ -4,19 +4,18 @@ import {
     mockEventExists, mockEventDoesNotExist,
     mockAvailability
 } from "../helpers/eventsTestHelpers"
-import { expectNthQuery } from "../../utils/testHelpers";
+import { asDatabaseService, createMockQuery, expectNthQuery } from "../../utils/testHelpers";
+import type { QueryExecutor } from "../../utils/testHelpers";
 
 
 describe("EventsService.getAvailability", () => {
     let service: EventsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
-        db = {
-            query: jest.fn(),
-        };
+        db = { query: createMockQuery() };
 
-        service = new EventsService(db);
+        service = new EventsService(asDatabaseService(db));
     });
 
     it("should return availability for an event", async () => {
@@ -36,7 +35,7 @@ describe("EventsService.getAvailability", () => {
         expectNthQuery(db, 1, "FROM events", [1]);
         expectNthQuery(db, 2, "FROM bookings", [1]);
 
-        const availabilityQuery = db.query.mock.calls[1][0] as string;
+        const availabilityQuery = db.query.mock.calls[1][0];
 
         // Bookings and holds must be aggregated independently.
         expect(availabilityQuery).toMatch(

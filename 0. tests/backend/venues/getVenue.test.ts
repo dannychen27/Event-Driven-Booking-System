@@ -1,5 +1,6 @@
 import { VenuesService } from "../../../4. backend/src/venues/venues.service";
-import { expectNthQuery } from "../../utils/testHelpers";
+import { asDatabaseService, createMockQuery, expectNthQuery } from "../../utils/testHelpers";
+import type { QueryExecutor } from "../../utils/testHelpers";
 import { mockGetVenue, mockVenueDoesNotExist } from "../helpers/venuesTestHelpers";
 import { VENUE_NOT_FOUND_MESSAGE } from "../fixtures/shared/errorMessageFixtures";
 import { BAHEN_CENTRE_VENUE_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
@@ -7,14 +8,12 @@ import { BAHEN_CENTRE_VENUE_FIXTURE } from "../fixtures/shared/sharedTestFixture
 
 describe("VenuesService.getVenue", () => {
     let service: VenuesService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
-        db = {
-            query: jest.fn(),
-        };
+        db = { query: createMockQuery() };
 
-        service = new VenuesService(db);
+        service = new VenuesService(asDatabaseService(db));
     });
 
     it("should return the requested venue", async () => {

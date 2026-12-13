@@ -4,9 +4,6 @@ import {
     CalendarTimeSelection,
     ExplicitSelection,
 } from '../../../4. backend/src/types/search/natural-language-search-request.types';
-import {
-    NormalizedTimeInterval,
-} from '../../../4. backend/src/search/natural-language-search-time-reconciler';
 
 
 function makeSelection(

@@ -4,20 +4,19 @@ import {
     mockEventDoesNotExist,
     mockGetEvent
 } from "../helpers/eventsTestHelpers";
-import { expectNthQuery } from "../../utils/testHelpers";
+import { asDatabaseService, createMockQuery, expectNthQuery } from "../../utils/testHelpers";
+import type { QueryExecutor } from "../../utils/testHelpers";
 import { MOSS_PARK_ESPRESSO_EVENT_FIXTURE } from "../fixtures/events/eventFixtures";
 
 
 describe("EventsService.getEvent", () => {
     let service: EventsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
-        db = {
-            query: jest.fn(),
-        };
+        db = { query: createMockQuery() };
 
-        service = new EventsService(db);
+        service = new EventsService(asDatabaseService(db));
     });
 
     it("should return the requested event", async () => {

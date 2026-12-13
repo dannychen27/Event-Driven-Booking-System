@@ -13,22 +13,29 @@ import {
 } from "../helpers/bookingTestHelpers";
 import { mockUserExists, mockUserDoesNotExist } from "../helpers/usersTestHelpers";
 import { mockEventExists, mockEventDoesNotExist } from "../helpers/eventsTestHelpers"
-import { expectNthQuery, mockTransaction } from "../../utils/testHelpers";
+import {
+    asDatabaseService,
+    createMockQuery,
+    expectNthQuery,
+    mockTransaction,
+} from "../../utils/testHelpers";
+import type {
+    MockTransactionClient,
+    TransactionDatabase,
+} from "../../utils/testHelpers";
 import { createRequestHash } from "../../../4. backend/src/bookings/bookings.service.helpers";
 
 describe("BookingsService.createBooking", () => {
     let service: BookingsService;
-    let db: any;
-    let client: any;
+    let db: TransactionDatabase;
+    let client: MockTransactionClient;
 
     beforeEach(() => {
-        client = {
-            query: jest.fn(),
-        };
+        client = { query: createMockQuery() };
 
-        db = {};
+        db = { transaction: jest.fn() };
         mockTransaction(db, client);
-        service = new BookingsService(db);
+        service = new BookingsService(asDatabaseService(db));
     });
 
     it("should successfully create a booking", async () => {

@@ -449,7 +449,7 @@ describe("hold creation and capacity", () => {
         const replacementHold = await injectExpiredHoldAfterStaleHoldCleanup({
             db,
             holdId: originalHold.id,
-            callback: _client => service.createHold(userId, eventId),
+            callback: () => service.createHold(userId, eventId),
         });
 
         expect(replacementHold.id).not.toBe(originalHold.id);

@@ -1,4 +1,5 @@
 import { EventsService } from "../../../../4. backend/src/events/events.service";
+import type { MockQuery, QueryExecutor } from "../../../utils/testHelpers";
 import { expectNthQuery } from "../../../utils/testHelpers";
 import {
     SEARCH_START_BOUNDARY,
@@ -11,14 +12,16 @@ import {
 
 describe("EventsService.searchEvents", () => {
     let service: EventsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
         db = {
-            query: jest.fn().mockResolvedValue({ rows: [] }),
+            query: jest.fn().mockResolvedValue({ rows: [] }) as MockQuery,
         };
 
-        service = new EventsService(db);
+        service = new EventsService(
+            db as unknown as ConstructorParameters<typeof EventsService>[0],
+        );
     });
 
     it("should search event and venue names by keyword", async () => {
@@ -108,7 +111,7 @@ describe("EventsService.searchEvents", () => {
             [SEARCH_START_BOUNDARY, SEARCH_LATER_BOUNDARY],
         );
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
         expect(sql).not.toContain('ILIKE');
         for (const column of [
             "e.id",
@@ -134,7 +137,7 @@ describe("EventsService.searchEvents", () => {
         expect(result).toEqual(NO_FILTER_EVENTS_FIXTURE);
         expect(db.query).toHaveBeenCalledTimes(1);
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
         expect(sql).toMatch(/FROM bookings\s+WHERE status = 'confirmed'/i);
         expect(sql).not.toContain('ILIKE');
     });
@@ -151,7 +154,7 @@ describe("EventsService.searchEvents", () => {
             [SEARCH_START_BOUNDARY],
         );
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
         expect(sql).not.toContain('e.start_time <');
         expect(sql).not.toContain('ILIKE');
     });
@@ -204,7 +207,7 @@ describe("EventsService.searchEvents", () => {
             includeFutureEvents: true,
         });
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
         expect(sql).not.toContain("statement_timestamp()");
         expect(sql).toMatch(/FROM bookings\s+WHERE status = 'confirmed'/i);
     });
@@ -277,14 +280,16 @@ describe("EventsService.searchEvents", () => {
 
 describe("EventsService.searchEventCandidates", () => {
     let service: EventsService;
-    let db: any;
+    let db: QueryExecutor;
 
     beforeEach(() => {
         db = {
-            query: jest.fn().mockResolvedValue({ rows: [] }),
+            query: jest.fn().mockResolvedValue({ rows: [] }) as MockQuery,
         };
 
-        service = new EventsService(db);
+        service = new EventsService(
+            db as unknown as ConstructorParameters<typeof EventsService>[0],
+        );
     });
 
     it("should hydrate events while preserving semantic relevance order", async () => {
@@ -294,7 +299,7 @@ describe("EventsService.searchEventCandidates", () => {
             { id: 24, name: "Event 24" },
         ];
 
-        (db.query as jest.Mock).mockResolvedValueOnce({
+        db.query.mockResolvedValueOnce({
             rows: hydratedEvents,
         });
 
@@ -369,7 +374,7 @@ describe("EventsService.searchEventCandidates", () => {
             timeRange: { startTime: "22:00", endTime: "02:00" },
         });
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
 
         expect(sql).toContain("$1::time");
         expect(sql).toContain("$2::time");
@@ -393,7 +398,7 @@ describe("EventsService.searchEventCandidates", () => {
             ],
         });
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
 
         expect(sql).toContain("$1::time");
         expect(sql).toContain("$2::time");
@@ -408,7 +413,7 @@ describe("EventsService.searchEventCandidates", () => {
             timeIntervals: [],
         });
 
-        const sql = db.query.mock.calls[0][0] as string;
+        const sql = db.query.mock.calls[0][0];
 
         expect(sql).toContain("FALSE");
         expect(sql).not.toContain("TIME '08:00'");
