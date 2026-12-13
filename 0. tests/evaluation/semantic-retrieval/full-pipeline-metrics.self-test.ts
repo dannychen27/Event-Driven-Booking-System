@@ -1,30 +1,30 @@
 import assert from "node:assert/strict";
 
 import {
-  evaluateFullPipelineRanking,
-  evaluateNegativeControl,
-  summarizeFullPipelineRanking,
-  summarizeNegativeControls
+	evaluateFullPipelineRanking,
+	evaluateNegativeControl,
+	summarizeFullPipelineRanking,
+	summarizeNegativeControls
 } from "./full-pipeline-metrics";
 import { evaluateRanking } from "./ranking-metrics";
 import { evaluateRetrieval, summarizeRetrieval } from "./retrieval-metrics";
 import type { RankedEvent, RetrievalCase } from "./retrieval-types";
 
 const positiveCase: RetrievalCase = {
-  id: "full-pipeline-metric-test",
-  category: "self-test",
-  query: "test query",
-  relevance: { 1: 3, 2: 2, 3: 1 }
+	id: "full-pipeline-metric-test",
+	category: "self-test",
+	query: "test query",
+	relevance: { 1: 3, 2: 2, 3: 1 }
 };
 
 const rankedIds = [3, 2, 1, 4];
 
 const rankedEvents: RankedEvent[] = rankedIds.map((eventId, index) => ({
-  eventId,
-  combinedDistance: index / 10,
-  eventDistance: index / 10,
-  venueDistance: null,
-  bestSource: "event"
+	eventId,
+	combinedDistance: index / 10,
+	eventDistance: index / 10,
+	venueDistance: null,
+	bestSource: "event"
 }));
 
 const idResult = evaluateRanking(positiveCase, rankedIds);
@@ -44,10 +44,10 @@ assert.equal(idealResult.metrics.reciprocalRank, 1);
 assert.equal(idealResult.metrics.ndcgAt5, 1);
 
 const negativeCase: RetrievalCase = {
-  id: "negative-control",
-  category: "negative-control",
-  query: "unrelated query",
-  relevance: {}
+	id: "negative-control",
+	category: "negative-control",
+	query: "unrelated query",
+	relevance: {}
 };
 
 const negativeRanking = evaluateFullPipelineRanking(negativeCase, [1, 2]);
@@ -71,15 +71,9 @@ assert.equal(negativeSummary.falsePositiveRate, 0.5);
 assert.equal(negativeSummary.averageReturnedEventCount, 1);
 assert.equal(negativeSummary.evaluatedCount, 2);
 
-assert.equal(
-  summarizeNegativeControls([]).correctRejectionRate,
-  null
-);
+assert.equal(summarizeNegativeControls([]).correctRejectionRate, null);
 
-assert.deepEqual(
-  summarizeFullPipelineRanking([idResult]),
-  summarizeRetrieval([retrievalResult])
-);
+assert.deepEqual(summarizeFullPipelineRanking([idResult]), summarizeRetrieval([retrievalResult]));
 
 console.log("PASS shared ID-based ranking metrics");
 console.log("PASS full-pipeline and vector evaluator metric parity");

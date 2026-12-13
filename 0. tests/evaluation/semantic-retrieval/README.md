@@ -14,6 +14,7 @@ The evaluation measures two stages:
    downstream processing.
 
 The benchmark contains 12 cases:
+
 - 10 positive cases representing supported event-search intents.
 - 2 negative controls representing queries that should not match the
   available event catalogue.
@@ -23,7 +24,7 @@ The benchmark uses an eight-event catalogue.
 ## 2. Evaluation artifacts
 
 | File                                  | Purpose                                                                |
-|---------------------------------------|------------------------------------------------------------------------|
+| ------------------------------------- | ---------------------------------------------------------------------- |
 | `retrieval-cases.ts`                  | Benchmark queries and human-assigned relevance grades.                 |
 | `ranking-metrics.ts`                  | Shared ranking metric calculations.                                    |
 | `retrieval-metrics.ts`                | Vector retrieval metric integration.                                   |
@@ -42,7 +43,7 @@ Reviewed reports are generated separately and do not overwrite them.
 Each query assigns a relevance grade to individual events:
 
 | Grade | Interpretation      |
-|-------|---------------------|
+| ----- | ------------------- |
 | 0     | Not relevant        |
 | 1     | Marginally relevant |
 | 2     | Relevant            |
@@ -89,7 +90,7 @@ The following results use the reviewed relevance judgments.
 ### 5.1 Vector retrieval
 
 | Metric      |   Score |
-|-------------|--------:|
+| ----------- | ------: |
 | Recall@1    |  86.67% |
 | Recall@3    |  96.67% |
 | Recall@5    | 100.00% |
@@ -105,7 +106,7 @@ The following results use the reviewed relevance judgments.
 ### 5.2 Full pipeline
 
 | Metric      |   Score |
-|-------------|--------:|
+| ----------- | ------: |
 | Recall@1    |  86.67% |
 | Recall@3    | 100.00% |
 | Recall@5    | 100.00% |
@@ -121,7 +122,7 @@ The following results use the reviewed relevance judgments.
 ### 5.3 Negative controls
 
 | Metric                       |   Score |
-|------------------------------|--------:|
+| ---------------------------- | ------: |
 | Correct rejection rate       | 100.00% |
 | False-positive rate          |   0.00% |
 | Average returned event count |       0 |
