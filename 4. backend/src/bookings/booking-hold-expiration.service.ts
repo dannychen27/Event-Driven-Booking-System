@@ -5,18 +5,18 @@ import { DatabaseService } from '../database/database.service';
 
 @Injectable()
 export class BookingHoldExpirationService {
-  private readonly logger = new Logger(BookingHoldExpirationService.name);
+	private readonly logger = new Logger(BookingHoldExpirationService.name);
 
-  constructor(private readonly db: DatabaseService) {}
+	constructor(private readonly db: DatabaseService) {}
 
-  @Cron(CronExpression.EVERY_MINUTE, {
-    name: 'booking-hold-expiration',
-    waitForCompletion: true,
-  })
-  async expireExpiredHolds(): Promise<void> {
-    try {
-      const result = await this.db.query<{ id: number }>(
-        `
+	@Cron(CronExpression.EVERY_MINUTE, {
+		name: 'booking-hold-expiration',
+		waitForCompletion: true,
+	})
+	async expireExpiredHolds(): Promise<void> {
+		try {
+			const result = await this.db.query<{ id: number }>(
+				`
           WITH expired_holds AS (
             SELECT id
             FROM booking_holds
@@ -32,17 +32,17 @@ export class BookingHoldExpirationService {
           WHERE bh.id = expired_holds.id
           RETURNING bh.id;
         `,
-        [BOOKING_HOLD_EXPIRATION_BATCH_SIZE],
-      );
+				[BOOKING_HOLD_EXPIRATION_BATCH_SIZE],
+			);
 
-      if (result.rows.length > 0) {
-        this.logger.log(`Expired ${result.rows.length} booking hold(s).`);
-      }
-    } catch (error) {
-      this.logger.error(
-        'Failed to expire booking holds',
-        error instanceof Error ? error.stack : String(error),
-      );
-    }
-  }
+			if (result.rows.length > 0 && process.env.NODE_ENV !== 'test') {
+				this.logger.log(`Expired ${result.rows.length} booking hold(s).`);
+			}
+		} catch (error) {
+			this.logger.error(
+				'Failed to expire booking holds',
+				error instanceof Error ? error.stack : String(error),
+			);
+		}
+	}
 }

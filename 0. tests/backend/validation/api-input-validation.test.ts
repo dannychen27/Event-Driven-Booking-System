@@ -155,6 +155,7 @@ describe('API input validation (HTTP)', () => {
     }).compile();
 
     app = moduleRef.createNestApplication<INestApplication>();
+    app.useLogger(false);
     app.useGlobalPipes(createAppValidationPipe());
     await app.init();
   });

@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { EventsService } from '../../../4. backend/src/events/events.service';
 import { GeminiEventRanker } from '../../../4. backend/src/events/search/gemini-event-ranker';
 import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
@@ -247,6 +248,7 @@ describe("NaturalLanguageSearchService", () => {
     });
 
     it('falls back to legacy retrieval and skips ranking when no candidates are found', async () => {
+        const warnSpy = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
         semanticSearchService.searchCandidates.mockResolvedValueOnce([]);
         eventsService.searchEventCandidates.mockResolvedValueOnce([]);
 
@@ -270,6 +272,10 @@ describe("NaturalLanguageSearchService", () => {
         });
 
         expect(ranker.rank).not.toHaveBeenCalled();
+        expect(warnSpy).toHaveBeenCalledWith({
+            event: 'semantic_search.fallback',
+            reason: 'empty_candidates',
+        });
     });
 
     it('returns only the events whose IDs Gemini ranked', async () => {

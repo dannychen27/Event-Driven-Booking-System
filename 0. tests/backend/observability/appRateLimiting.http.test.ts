@@ -42,6 +42,7 @@ describe('Application rate limiting (HTTP)', () => {
       .compile();
 
     app = moduleRef.createNestApplication();
+    app.useLogger(false);
     await app.init();
   });
 

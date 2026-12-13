@@ -48,8 +48,10 @@ describe('RequestIdMiddleware', () => {
         Parameters<Response['setHeader']>
     >;
     let next: jest.MockedFunction<NextFunction>;
+    let originalNodeEnv: string | undefined;
 
     beforeEach(() => {
+        originalNodeEnv = process.env.NODE_ENV;
         requestContext = new RequestContextService();
 
         loggerLogMock = jest.fn<void, [message: RequestCompletionLog]>();
@@ -80,6 +82,14 @@ describe('RequestIdMiddleware', () => {
         response.setHeader = setHeaderMock;
 
         next = jest.fn();
+    });
+
+    afterEach(() => {
+        if (originalNodeEnv === undefined) {
+            delete process.env.NODE_ENV;
+        } else {
+            process.env.NODE_ENV = originalNodeEnv;
+        }
     });
 
     it('should preserve a valid incoming request ID', () => {
@@ -130,6 +140,7 @@ describe('RequestIdMiddleware', () => {
     });
 
     it('should log request completion with the response status and duration', () => {
+        process.env.NODE_ENV = 'production';
         requestGetMock.mockReturnValue('request-completion-123');
 
         middleware.use(request, response, next);
@@ -150,5 +161,14 @@ describe('RequestIdMiddleware', () => {
         });
 
         expect(completionLog?.durationMs).toEqual(expect.any(Number));
+    });
+
+    it('should suppress request completion logs in test mode', () => {
+        process.env.NODE_ENV = 'test';
+
+        middleware.use(request, response, next);
+        response.emit('finish');
+
+        expect(loggerLogMock).not.toHaveBeenCalled();
     });
 });

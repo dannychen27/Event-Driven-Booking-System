@@ -18,6 +18,7 @@ describe("Venue browsing (E2E)", () => {
             }).compile();
 
         app = moduleFixture.createNestApplication();
+        app.useLogger(false);
 
         await app.init();
     });

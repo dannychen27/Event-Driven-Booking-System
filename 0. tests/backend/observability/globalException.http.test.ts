@@ -61,6 +61,7 @@ describe('GlobalExceptionFilter (HTTP)', () => {
     }).compile();
 
     const application = moduleRef.createNestApplication();
+    application.useLogger(false);
 
     loggerErrorMock = jest.fn<
       ReturnType<StructuredLogger['error']>,
