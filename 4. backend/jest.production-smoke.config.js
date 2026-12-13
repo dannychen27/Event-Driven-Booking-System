@@ -1,7 +1,7 @@
 module.exports = {
-  ...require("./jest.config.js"),
+	...require("./jest.config.js"),
 
-  testRegex: "0\\. tests/production-smoke/.*\\.smoke\\.test\\.ts$",
+	testRegex: "0\\. tests/production-smoke/.*\\.smoke\\.test\\.ts$",
 
-  collectCoverage: false,
+	collectCoverage: false
 };
