@@ -1,48 +1,43 @@
 import { EventsService } from "../../../4. backend/src/events/events.service";
 import { EVENT_NOT_FOUND_MESSAGE } from "../fixtures/shared/errorMessageFixtures";
-import {
-    mockEventDoesNotExist,
-    mockGetEvent
-} from "../helpers/eventsTestHelpers";
+import { mockEventDoesNotExist, mockGetEvent } from "../helpers/eventsTestHelpers";
 import { asDatabaseService, createMockQuery, expectNthQuery } from "../../utils/testHelpers";
 import type { QueryExecutor } from "../../utils/testHelpers";
 import { MOSS_PARK_ESPRESSO_EVENT_FIXTURE } from "../fixtures/events/eventFixtures";
 
-
 describe("EventsService.getEvent", () => {
-    let service: EventsService;
-    let db: QueryExecutor;
+	let service: EventsService;
+	let db: QueryExecutor;
 
-    beforeEach(() => {
-        db = { query: createMockQuery() };
+	beforeEach(() => {
+		db = { query: createMockQuery() };
 
-        service = new EventsService(asDatabaseService(db));
-    });
+		service = new EventsService(asDatabaseService(db));
+	});
 
-    it("should return the requested event", async () => {
-        mockGetEvent(db, 1);
+	it("should return the requested event", async () => {
+		mockGetEvent(db, 1);
 
-        const result = await service.getEvent(1);
+		const result = await service.getEvent(1);
 
-        const { attendee_count, ...expectedEvent } =
-            MOSS_PARK_ESPRESSO_EVENT_FIXTURE;
+		const expectedEvent = Object.fromEntries(
+			Object.entries(MOSS_PARK_ESPRESSO_EVENT_FIXTURE).filter(([key]) => key !== "attendee_count")
+		);
 
-        expect(result).toEqual(expectedEvent);
+		expect(result).toEqual(expectedEvent);
 
-        expect(db.query).toHaveBeenCalledTimes(1);
-        expectNthQuery(db, 1, "JOIN venues", [1]);
-        expectNthQuery(db, 1, "v.name AS venue_name", [1]);
-        expectNthQuery(db, 1, "v.address AS venue_address", [1]);
-    });
+		expect(db.query).toHaveBeenCalledTimes(1);
+		expectNthQuery(db, 1, "JOIN venues", [1]);
+		expectNthQuery(db, 1, "v.name AS venue_name", [1]);
+		expectNthQuery(db, 1, "v.address AS venue_address", [1]);
+	});
 
-    it("should reject the request when the event does not exist", async () => {
-        mockEventDoesNotExist(db);
+	it("should reject the request when the event does not exist", async () => {
+		mockEventDoesNotExist(db);
 
-        await expect(service.getEvent(999))
-            .rejects.toThrow(EVENT_NOT_FOUND_MESSAGE);
+		await expect(service.getEvent(999)).rejects.toThrow(EVENT_NOT_FOUND_MESSAGE);
 
-        expect(db.query).toHaveBeenCalledTimes(1);
-        expectNthQuery(db, 1, "FROM events", [999]);
-    });
+		expect(db.query).toHaveBeenCalledTimes(1);
+		expectNthQuery(db, 1, "FROM events", [999]);
+	});
 });
-
