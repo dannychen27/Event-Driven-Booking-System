@@ -2,7 +2,7 @@ export function getCurrentMonth() {
     const parts = new Intl.DateTimeFormat("en-CA", {
         timeZone: "America/Toronto",
         year: "numeric",
-        month: "2-digit",
+        month: "2-digit"
     }).formatToParts(new Date());
 
     const year = parts.find((part) => part.type === "year")?.value;
@@ -21,7 +21,7 @@ export function shiftMonth(month: string, amount: number) {
 
     return [
         shifted.getUTCFullYear(),
-        String(shifted.getUTCMonth() + 1).padStart(2, "0"),
+        String(shifted.getUTCMonth() + 1).padStart(2, "0")
     ].join("-");
 }
 

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type {
     EventCardProps,
-    EventBookingStatus,
+    EventBookingStatus
 } from "../../types/events/EventCard.types.ts";
 import { createBooking } from "../../api/bookings.ts";
 import "../../styles/shared/card.css";
@@ -25,7 +25,7 @@ export default function EventCard({
     event,
     isBooked,
     bookingHistoryStatus,
-    onBookingCreated,
+    onBookingCreated
 }: EventCardProps) {
     const [bookingStatus, setBookingStatus] = useState<EventBookingStatus>("idle");
     const [bookingMessage, setBookingMessage] = useState("");
@@ -77,7 +77,7 @@ export default function EventCard({
             return true;
         } catch (error) {
             setBookingMessage(
-                getErrorMessage(error, "Failed to create booking."),
+                getErrorMessage(error, "Failed to create booking.")
             );
             setBookingStatus("error");
 

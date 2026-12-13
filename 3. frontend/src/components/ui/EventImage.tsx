@@ -10,7 +10,7 @@ interface EventImageProps {
 export function EventImage({
     imageUrl,
     alt,
-    onImageClick,
+    onImageClick
 }: EventImageProps) {
     const [imageFailed, setImageFailed] = useState(false);
 

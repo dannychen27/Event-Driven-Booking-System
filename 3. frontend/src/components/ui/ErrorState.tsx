@@ -41,7 +41,7 @@ export default function ErrorState({
     onRetry,
     retryLabel = "Try again",
     variant = "playful",
-    className = "",
+    className = ""
 }: ErrorStateProps) {
     const titleId = useId();
     const descriptionId = useId();
@@ -49,7 +49,7 @@ export default function ErrorState({
     const classes = [
         "error-state",
         `error-state--${variant}`,
-        className,
+        className
     ]
         .filter(Boolean)
         .join(" ");

@@ -8,7 +8,7 @@ interface TimeFormatToggleProps {
 
 export default function TimeFormatToggle({
     disabled = false,
-    className = "",
+    className = ""
 }: TimeFormatToggleProps) {
     const { timeFormat, setTimeFormat } = useTimeFormat();
 

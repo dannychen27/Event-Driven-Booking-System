@@ -12,13 +12,13 @@ export function getVenueTypes(venues: Venue[]): string[] {
     return [...new Set(
         venues
             .map((venue) => venue.venue_type?.trim())
-            .filter((type): type is string => Boolean(type)),
+            .filter((type): type is string => Boolean(type))
     )].sort((a, b) => a.localeCompare(b));
 }
 
 export function filterVenues(
     venues: Venue[],
-    filters: VenueFilterCriteria,
+    filters: VenueFilterCriteria
 ): Venue[] {
     const keyword = filters.keyword.trim().toLocaleLowerCase();
     const location = filters.location.trim().toLocaleLowerCase();
@@ -28,7 +28,7 @@ export function filterVenues(
             venue.name,
             venue.description ?? "",
             venue.address,
-            venue.venue_type ?? "",
+            venue.venue_type ?? ""
         ].some((value) => value.toLocaleLowerCase().includes(keyword));
 
         const matchesType = !filters.venueType

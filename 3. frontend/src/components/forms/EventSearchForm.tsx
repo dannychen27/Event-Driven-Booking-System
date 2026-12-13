@@ -8,7 +8,7 @@ export default function EventSearchForm({
     searching,
     onKeywordChange,
     onSearch,
-    onClearQuery,
+    onClearQuery
 }: EventSearchFormProps) {
     return (
         <form className="search-form" onSubmit={onSearch}>

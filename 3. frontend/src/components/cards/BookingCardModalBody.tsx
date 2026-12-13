@@ -2,7 +2,7 @@ import type { BookingCardModalBodyProps } from "../../types/bookings/BookingCard
 
 
 export function BookingCardModalBody({
-    cancellationError,
+    cancellationError
 }: BookingCardModalBodyProps) {
     return (
         <>

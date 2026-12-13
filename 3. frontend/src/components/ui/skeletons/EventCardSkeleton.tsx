@@ -10,7 +10,7 @@ function MetadataRow({
   labelWidth,
   valueWidth,
   valueWidths,
-  valueHeight = "1rem",
+  valueHeight = "1rem"
 }: {
   className?: string;
   labelWidth: string;

@@ -5,7 +5,7 @@ interface CardMetadataLabelProps {
 
 export function CardMetadataLabel({
     label,
-    value,
+    value
 }: CardMetadataLabelProps) {
     return (
         <p className="card-metadata-label">

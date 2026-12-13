@@ -5,6 +5,6 @@ import { apiRequest } from "./apiRequest.ts";
 export async function getVenues(): Promise<Venue[]> {
     return apiRequest<Venue[]>(
         `${API_BASE_URL}/venues`,
-        "Failed to fetch venues",
+        "Failed to fetch venues"
     );
 }

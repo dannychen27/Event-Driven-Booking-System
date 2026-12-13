@@ -21,7 +21,7 @@ import { useTimeFormat } from "../../contexts/TimeFormat.ts";
 
 export default function BookingCard({
     booking,
-    onBookingCancelled,
+    onBookingCancelled
 }: BookingCardProps) {
     const [showCancelModal, setShowCancelModal] = useState(false);
     const [cancellationError, setCancellationError] = useState("");
@@ -109,7 +109,7 @@ export default function BookingCard({
                                 label="Cancelled at"
                                 value={formatBookingDate(
                                     booking.cancelled_at,
-                                    timeFormat === "12h",
+                                    timeFormat === "12h"
                                 )}
                             />
                         )}
@@ -138,7 +138,7 @@ export default function BookingCard({
                     actions={getCancelModalButtons({
                         isCancelling,
                         onKeepBooking: () => setShowCancelModal(false),
-                        onCancelBooking: handleCancellation,
+                        onCancelBooking: handleCancellation
                     })}
                 />
             )}

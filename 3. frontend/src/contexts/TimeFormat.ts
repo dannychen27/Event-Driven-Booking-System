@@ -9,7 +9,7 @@ interface TimeFormatContextValue {
 
 export const TimeFormatContext = createContext<TimeFormatContextValue>({
     timeFormat: "12h",
-    setTimeFormat: () => {},
+    setTimeFormat: () => {}
 });
 
 export function useTimeFormat() {

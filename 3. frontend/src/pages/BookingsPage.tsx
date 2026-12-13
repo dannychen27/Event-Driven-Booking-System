@@ -13,7 +13,7 @@ import {
     displayAllBookings,
     displayNoBookings,
     filterBookings,
-    type BookingFilter,
+    type BookingFilter
 } from "../helpers/bookings/BookingsPageHelpers.tsx";
 
 export default function BookingsPage() {
@@ -88,7 +88,7 @@ export default function BookingsPage() {
     function updateBookingStatus(
         id: number,
         status: BookingStatus,
-        cancelled_at: string | null,
+        cancelled_at: string | null
     ) {
         setBookings((currentBookings) =>
             currentBookings.map((booking) =>

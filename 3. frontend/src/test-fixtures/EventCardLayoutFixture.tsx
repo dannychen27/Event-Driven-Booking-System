@@ -21,7 +21,7 @@ const layoutEvent = {
   start_time: "2026-12-19T22:00:00Z",
   end_time: "2026-12-20T01:00:00Z",
   capacity: 28,
-  attendee_count: 12,
+  attendee_count: 12
 } as Event;
 
 export function renderEventCardLayoutFixture(theme: "light" | "dark") {
@@ -51,10 +51,10 @@ export function renderEventCardLayoutFixture(theme: "light" | "dark") {
               />
             ) : (
               <EventCardSkeleton key={`skeleton-${index}`} />
-            ),
+            )
           )}
         </div>
-      </TimeFormatProvider>,
+      </TimeFormatProvider>
     );
   });
 }

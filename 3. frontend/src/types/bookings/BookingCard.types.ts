@@ -1,6 +1,6 @@
 import type {
     Booking,
-    BookingCancellationResult,
+    BookingCancellationResult
 } from "./Booking.ts";
 
 export interface BookingCardProps {

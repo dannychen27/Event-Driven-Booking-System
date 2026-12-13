@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react";
 import { TimeFormatContext, type TimeFormat } from "./TimeFormat.ts";
 
 export function TimeFormatProvider({
-    children,
+    children
 }: {
     children: ReactNode;
 }) {

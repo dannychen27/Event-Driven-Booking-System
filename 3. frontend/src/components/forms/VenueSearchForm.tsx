@@ -7,7 +7,7 @@ export default function VenueSearchForm({
     keyword,
     onKeywordChange,
     onSearch,
-    onClearQuery,
+    onClearQuery
 }: VenueSearchFormProps) {
     return (
         <form className="search-form" onSubmit={onSearch}>

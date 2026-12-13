@@ -6,7 +6,7 @@ export default function VenueFilters({
     venueTypes,
     onVenueTypeChange,
     onLocationChange,
-    onApplyLocation,
+    onApplyLocation
 }: VenueFiltersProps) {
     return (
         <div className="venue-filters">

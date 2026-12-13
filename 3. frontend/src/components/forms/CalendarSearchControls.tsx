@@ -4,7 +4,7 @@ import type {
     CalendarDateRange,
     CalendarTimeSelection,
     ExplicitSelection,
-    TimeOfDay,
+    TimeOfDay
 } from "../../types/search/NaturalLanguageSearch.types.ts";
 import "../../styles/search/calendar-search-controls.css";
 import TimeFormatToggle from "../ui/TimeFormatToggle.tsx";
@@ -13,7 +13,7 @@ import DateCalendar from "./DateCalendar.tsx";
 import {
     getCurrentMonth,
     getMonthForDate,
-    shiftMonth,
+    shiftMonth
 } from "./DateCalendar.helpers.ts";
 
 interface CalendarSearchControlsProps {
@@ -37,7 +37,7 @@ export default function CalendarSearchControls({
     hasPendingChanges = false,
     onDateSelectionChange,
     onTimeSelectionChange,
-    onApplyFilters,
+    onApplyFilters
 }: CalendarSearchControlsProps) {
     const { timeFormat } = useTimeFormat();
     const selectedDate =
@@ -51,13 +51,13 @@ export default function CalendarSearchControls({
             : undefined;
 
     const hasDateFilter = Boolean(
-        selectedDate?.startDate || selectedDate?.endDate,
+        selectedDate?.startDate || selectedDate?.endDate
     );
 
     const hasTimeFilter = Boolean(
         selectedTime?.timeOfDay?.length ||
         selectedTime?.timeRange?.startTime ||
-        selectedTime?.timeRange?.endTime,
+        selectedTime?.timeRange?.endTime
     );
 
     function updateDateRange(startDate: string, endDate: string) {
@@ -74,8 +74,8 @@ export default function CalendarSearchControls({
                 state: "selected",
                 value: {
                     startDate: effectiveStart,
-                    endDate: effectiveStart,
-                },
+                    endDate: effectiveStart
+                }
             });
             return;
         }
@@ -84,17 +84,17 @@ export default function CalendarSearchControls({
             state: "selected",
             value: {
                 startDate: effectiveStart,
-                endDate: effectiveEnd,
-            },
+                endDate: effectiveEnd
+            }
         });
     }
 
     function updateTimeSelection(
-        updates: Partial<CalendarTimeSelection>,
+        updates: Partial<CalendarTimeSelection>
     ) {
         const nextSelection: CalendarTimeSelection = {
             ...selectedTime,
-            ...updates,
+            ...updates
         };
 
         if ("timeRange" in updates) {
@@ -118,27 +118,27 @@ export default function CalendarSearchControls({
 
         onTimeSelectionChange({
             state: "selected",
-            value: nextSelection,
+            value: nextSelection
         });
     }
 
     function updateTimeBound(
         bound: "startTime" | "endTime",
-        value: string | undefined,
+        value: string | undefined
     ) {
         const nextRange = {
             ...selectedTime?.timeRange,
-            [bound]: value,
+            [bound]: value
         };
 
         updateTimeSelection({
-            timeRange: nextRange,
+            timeRange: nextRange
         });
     }
 
     function toggleTimeOfDay(
         timeOfDay: TimeOfDay,
-        checked: boolean,
+        checked: boolean
     ) {
         const current = selectedTime?.timeOfDay ?? [];
 
@@ -147,7 +147,7 @@ export default function CalendarSearchControls({
             : current.filter((value) => value !== timeOfDay);
 
         updateTimeSelection({
-            timeOfDay: next.length > 0 ? next : undefined,
+            timeOfDay: next.length > 0 ? next : undefined
         });
     }
 
@@ -184,7 +184,7 @@ export default function CalendarSearchControls({
                             label="After"
                             initialMonth={getMonthForDate(
                                 selectedDate?.startDate,
-                                getCurrentMonth(),
+                                getCurrentMonth()
                             )}
                             value={selectedDate?.startDate}
                             maxDate={selectedDate?.endDate}
@@ -192,7 +192,7 @@ export default function CalendarSearchControls({
                             onChange={(date) =>
                                 updateDateRange(
                                     date,
-                                    selectedDate?.endDate ?? "",
+                                    selectedDate?.endDate ?? ""
                                 )
                             }
                         />
@@ -201,7 +201,7 @@ export default function CalendarSearchControls({
                             label="Before"
                             initialMonth={getMonthForDate(
                                 selectedDate?.endDate,
-                                shiftMonth(getCurrentMonth(), 1),
+                                shiftMonth(getCurrentMonth(), 1)
                             )}
                             value={selectedDate?.endDate}
                             minDate={selectedDate?.startDate}
@@ -209,7 +209,7 @@ export default function CalendarSearchControls({
                             onChange={(date) =>
                                 updateDateRange(
                                     selectedDate?.startDate ?? "",
-                                    date,
+                                    date
                                 )
                             }
                         />
@@ -227,7 +227,7 @@ export default function CalendarSearchControls({
                                 onChange={(event) =>
                                     updateDateRange(
                                         event.target.value,
-                                        selectedDate?.endDate ?? "",
+                                        selectedDate?.endDate ?? ""
                                     )
                                 }
                             />
@@ -244,7 +244,7 @@ export default function CalendarSearchControls({
                                 onChange={(event) =>
                                     updateDateRange(
                                         selectedDate?.startDate ?? "",
-                                        event.target.value,
+                                        event.target.value
                                     )
                                 }
                             />

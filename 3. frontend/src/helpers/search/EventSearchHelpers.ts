@@ -3,23 +3,23 @@ import type { Event } from "../../types/events/Event.ts";
 import {
     getEvents,
     searchEvents,
-    searchEventsNaturalLanguage,
+    searchEventsNaturalLanguage
 } from "../../api/events.ts";
 import { getErrorMessage } from "../shared/Errors.ts";
 import type {
     ClearSearchDependencies,
     NaturalLanguageSearchHandlerDependencies,
     NaturalLanguageSearchResolutionDependencies,
-    SearchHandlerDependencies,
+    SearchHandlerDependencies
 } from "../../types/search/SearchDependencies.types.ts";
 import type {
     NaturalLanguageSearchFilters,
     NaturalLanguageSearchRequest,
-    SearchFilterConflict,
+    SearchFilterConflict
 } from "../../types/search/NaturalLanguageSearch.types.ts";
 
 function buildCalendarSearchFilters(
-    dependencies: SearchHandlerDependencies,
+    dependencies: SearchHandlerDependencies
 ): NaturalLanguageSearchFilters | undefined {
     const filters = {
         ...(dependencies.dateSelection
@@ -27,7 +27,7 @@ function buildCalendarSearchFilters(
             : {}),
         ...(dependencies.timeSelection
             ? { time: dependencies.timeSelection }
-            : {}),
+            : {})
     };
 
     return Object.keys(filters).length > 0 ? filters : undefined;
@@ -41,7 +41,7 @@ async function executeSearch(
         filters?: NaturalLanguageSearchFilters,
     ) => Promise<Event[]>,
     emptyQueryMessage: string,
-    failureMessage: string,
+    failureMessage: string
 ) {
     event?.preventDefault();
 
@@ -61,7 +61,7 @@ async function executeSearch(
     try {
         const results = await search(
             query,
-            buildCalendarSearchFilters(dependencies),
+            buildCalendarSearchFilters(dependencies)
         );
 
         if (requestId !== dependencies.searchRequestId.current) return;
@@ -73,7 +73,7 @@ async function executeSearch(
             query,
             "keyword",
             dependencies.dateSelection,
-            dependencies.timeSelection,
+            dependencies.timeSelection
         );
     } catch (error) {
         if (requestId !== dependencies.searchRequestId.current) return;
@@ -88,20 +88,20 @@ async function executeSearch(
 
 export function handleSearch(
     event: FormEvent<HTMLFormElement>,
-    dependencies: SearchHandlerDependencies,
+    dependencies: SearchHandlerDependencies
 ) {
     return executeSearch(
         event,
         dependencies,
         searchEvents,
         "Enter a keyword to search.",
-        "Failed to search events",
+        "Failed to search events"
     );
 }
 
 function buildNaturalLanguageSearchRequest(
     dependencies: NaturalLanguageSearchHandlerDependencies,
-    resolutions?: NaturalLanguageSearchResolutionDependencies["resolutions"],
+    resolutions?: NaturalLanguageSearchResolutionDependencies["resolutions"]
 ): NaturalLanguageSearchRequest {
     const query = dependencies.query.trim();
 
@@ -111,19 +111,19 @@ function buildNaturalLanguageSearchRequest(
             : {}),
         ...(dependencies.timeSelection
             ? { time: dependencies.timeSelection }
-            : {}),
+            : {})
     };
 
     return {
         ...(query ? { query } : {}),
         ...(Object.keys(filters).length > 0 ? { filters } : {}),
-        ...(resolutions ? { resolutions } : {}),
+        ...(resolutions ? { resolutions } : {})
     };
 }
 
 async function executeNaturalLanguageSearch(
     dependencies: NaturalLanguageSearchHandlerDependencies,
-    resolutions?: NaturalLanguageSearchResolutionDependencies["resolutions"],
+    resolutions?: NaturalLanguageSearchResolutionDependencies["resolutions"]
 ) {
     const requestId = ++dependencies.searchRequestId.current;
 
@@ -133,7 +133,7 @@ async function executeNaturalLanguageSearch(
 
     try {
         const response = await searchEventsNaturalLanguage(
-            buildNaturalLanguageSearchRequest(dependencies, resolutions),
+            buildNaturalLanguageSearchRequest(dependencies, resolutions)
         );
 
         if (requestId !== dependencies.searchRequestId.current) return;
@@ -151,7 +151,7 @@ async function executeNaturalLanguageSearch(
             dependencies.query.trim(),
             "natural-language",
             dependencies.dateSelection,
-            dependencies.timeSelection,
+            dependencies.timeSelection
         );
     } catch (error) {
         if (requestId !== dependencies.searchRequestId.current) return;
@@ -159,8 +159,8 @@ async function executeNaturalLanguageSearch(
         dependencies.setSearchError(
             getErrorMessage(
                 error,
-                "Failed to search events with natural language",
-            ),
+                "Failed to search events with natural language"
+            )
         );
     } finally {
         if (requestId === dependencies.searchRequestId.current) {
@@ -171,7 +171,7 @@ async function executeNaturalLanguageSearch(
 
 export async function handleNaturalLanguageSearch(
     event: FormEvent<HTMLFormElement>,
-    dependencies: NaturalLanguageSearchHandlerDependencies,
+    dependencies: NaturalLanguageSearchHandlerDependencies
 ) {
     event.preventDefault();
 
@@ -183,7 +183,7 @@ export async function handleNaturalLanguageSearch(
 
     if (!query && !hasSelectedDate && !hasSelectedTime) {
         dependencies.setSearchError(
-            "Enter a description of the events you're looking for.",
+            "Enter a description of the events you're looking for."
         );
         return;
     }
@@ -193,13 +193,13 @@ export async function handleNaturalLanguageSearch(
 }
 
 export async function handleApplyCalendarFilters(
-    dependencies: NaturalLanguageSearchHandlerDependencies,
+    dependencies: NaturalLanguageSearchHandlerDependencies
 ) {
     const hasSelectedDate =
         dependencies.dateSelection?.state === "selected" &&
         Boolean(
             dependencies.dateSelection.value.startDate ||
-            dependencies.dateSelection.value.endDate,
+            dependencies.dateSelection.value.endDate
         );
 
     const hasSelectedTime =
@@ -207,7 +207,7 @@ export async function handleApplyCalendarFilters(
         Boolean(
             dependencies.timeSelection.value.timeOfDay?.length ||
             dependencies.timeSelection.value.timeRange?.startTime ||
-            dependencies.timeSelection.value.timeRange?.endTime,
+            dependencies.timeSelection.value.timeRange?.endTime
         );
 
     const hasPendingClear =
@@ -229,11 +229,11 @@ export async function handleApplyCalendarFilters(
             undefined,
             {
                 ...dependencies,
-                query: dependencies.submittedKeyword,
+                query: dependencies.submittedKeyword
             },
             searchEvents,
             "Enter a keyword to search.",
-            "Failed to search events",
+            "Failed to search events"
         );
         return;
     }
@@ -241,28 +241,28 @@ export async function handleApplyCalendarFilters(
     // Preserve an AI query only when it was part of the last successful search.
     await executeNaturalLanguageSearch({
         ...dependencies,
-        query: dependencies.appliedNaturalLanguageQuery?.trim() ?? "",
+        query: dependencies.appliedNaturalLanguageQuery?.trim() ?? ""
     });
 }
 
 export async function handleResolveNaturalLanguageSearch(
-    dependencies: NaturalLanguageSearchResolutionDependencies,
+    dependencies: NaturalLanguageSearchResolutionDependencies
 ) {
     const hasAllResolutions = dependencies.conflicts.every(
         (conflict: SearchFilterConflict) =>
-            dependencies.resolutions[conflict.category] !== undefined,
+            dependencies.resolutions[conflict.category] !== undefined
     );
 
     if (!hasAllResolutions) return;
 
     await executeNaturalLanguageSearch(
         dependencies,
-        dependencies.resolutions,
+        dependencies.resolutions
     );
 }
 
 export async function handleClearSearch(
-    dependencies: ClearSearchDependencies,
+    dependencies: ClearSearchDependencies
 ) {
     const requestId = ++dependencies.searchRequestId.current;
 
@@ -287,7 +287,7 @@ export async function handleClearSearch(
         if (requestId !== dependencies.searchRequestId.current) return;
 
         dependencies.setSearchError(
-            getErrorMessage(error, "Failed to reload events"),
+            getErrorMessage(error, "Failed to reload events")
         );
     } finally {
         if (requestId === dependencies.searchRequestId.current) {

@@ -9,7 +9,7 @@ const VENUE_TYPE_COLORS: Record<string, string> = {
     "café": "venue-card__type--palette-3",
     "event venue": "venue-card__type--palette-4",
     "public library": "venue-card__type--palette-2",
-    "university building": "venue-card__type--palette-0",
+    "university building": "venue-card__type--palette-0"
 };
 
 export function getVenueTypeColorClass(venueType: string): string {

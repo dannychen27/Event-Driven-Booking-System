@@ -1,6 +1,6 @@
 import type {
     SearchFilterConflict,
-    SearchFilterResolution,
+    SearchFilterResolution
 } from "../../types/search/NaturalLanguageSearch.types.ts";
 import "../../styles/search/search-filter-clarification.css";
 
@@ -20,10 +20,10 @@ export default function SearchFilterClarification({
     resolutions,
     disabled,
     onResolutionChange,
-    onApply,
+    onApply
 }: SearchFilterClarificationProps) {
     const allResolved = conflicts.every(
-        (conflict) => resolutions[conflict.category] !== undefined,
+        (conflict) => resolutions[conflict.category] !== undefined
     );
 
     return (

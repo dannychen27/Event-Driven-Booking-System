@@ -10,7 +10,7 @@ export type LoadingStateProps = {
 export default function LoadingState({
     message,
     description,
-    className = "",
+    className = ""
 }: LoadingStateProps) {
     const classes = ["loading-state", className]
         .filter(Boolean)

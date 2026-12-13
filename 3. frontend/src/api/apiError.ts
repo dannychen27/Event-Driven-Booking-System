@@ -1,6 +1,6 @@
 export async function getApiErrorMessage(
     response: Response,
-    fallbackMessage: string,
+    fallbackMessage: string
 ): Promise<string> {
     const body: unknown = await response.json().catch(() => null);
 

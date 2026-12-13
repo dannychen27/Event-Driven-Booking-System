@@ -14,33 +14,33 @@ export default defineConfig({
             "react-router-dom": `${frontendRoot}node_modules/react-router-dom`,
             "@testing-library/react": `${frontendRoot}node_modules/@testing-library/react`,
             "@testing-library/user-event": `${frontendRoot}node_modules/@testing-library/user-event`,
-            "@testing-library/jest-dom": `${frontendRoot}node_modules/@testing-library/jest-dom`,
+            "@testing-library/jest-dom": `${frontendRoot}node_modules/@testing-library/jest-dom`
         },
-        dedupe: ["react", "react-dom"],
+        dedupe: ["react", "react-dom"]
     },
 
     test: {
         environment: "jsdom",
         setupFiles: ["./0. tests/frontend/setup.ts"],
         include: [
-            "0. tests/frontend/**/*.{test,spec}.?(c|m)[jt]s?(x)",
+            "0. tests/frontend/**/*.{test,spec}.?(c|m)[jt]s?(x)"
         ],
         exclude: [
-            "0. tests/frontend/e2e/**",
+            "0. tests/frontend/e2e/**"
         ],
 
         testTimeout: 30000,
 
         coverage: {
             reporter: ["text", "lcov", "html", "json-summary"],
-            reportsDirectory: "./3. frontend/coverage",
-        },
+            reportsDirectory: "./3. frontend/coverage"
+        }
     },
 
     server: {
         fs: {
-            allow: [projectRoot],
-        },
-    },
+            allow: [projectRoot]
+        }
+    }
 });
 

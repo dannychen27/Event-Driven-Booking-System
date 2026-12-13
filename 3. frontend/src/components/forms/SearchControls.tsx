@@ -13,7 +13,7 @@ export default function SearchControls({
     searchingLabel = "Searching...",
     onQueryChange,
     onClearQuery,
-    clearButtonClassName = "",
+    clearButtonClassName = ""
 }: SearchControlsProps) {
     const handleInputChange: ChangeEventHandler<HTMLInputElement> = (event) => {
         onQueryChange(event.target.value);

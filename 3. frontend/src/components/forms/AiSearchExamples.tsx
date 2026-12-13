@@ -5,7 +5,7 @@ import Button from "../ui/buttons/Button.tsx";
 export default function AiSearchExamples({
     examples,
     disabled,
-    onSelectExample,
+    onSelectExample
 }: AiSearchExamplesProps) {
     return (
         <div className="ai-search-examples">

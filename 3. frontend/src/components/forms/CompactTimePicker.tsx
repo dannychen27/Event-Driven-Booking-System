@@ -15,7 +15,7 @@ function parseTime(value?: string, format: TimeFormat = "12h") {
         return {
             hour: format === "24h" ? "00" : "12",
             minute: "00",
-            period: "AM" as const,
+            period: "AM" as const
         };
     }
 
@@ -26,7 +26,7 @@ function parseTime(value?: string, format: TimeFormat = "12h") {
             ? String(hours).padStart(2, "0")
             : String(hours % 12 || 12).padStart(2, "0"),
         minute: String(minutes).padStart(2, "0"),
-        period: (hours >= 12 ? "PM" : "AM") as "AM" | "PM",
+        period: (hours >= 12 ? "PM" : "AM") as "AM" | "PM"
     };
 }
 
@@ -48,7 +48,7 @@ function CompactTimePickerFields({
     value,
     format,
     disabled,
-    onChange,
+    onChange
 }: TimePickerProps) {
     const parsed = parseTime(value, format);
 
@@ -62,18 +62,18 @@ function CompactTimePickerFields({
     function commitTime(
         nextHour: string,
         nextMinute: string,
-        nextPeriod: "AM" | "PM",
+        nextPeriod: "AM" | "PM"
     ) {
         const normalizedHour = clamp(
             Number.parseInt(nextHour, 10) || 0,
             minHour,
-            maxHour,
+            maxHour
         );
 
         const normalizedMinute = clamp(
             Number.parseInt(nextMinute, 10) || 0,
             0,
-            59,
+            59
         );
 
         const hour24 = format === "24h"
@@ -91,7 +91,7 @@ function CompactTimePickerFields({
         setMinute(formattedMinute);
 
         onChange(
-            `${String(hour24).padStart(2, "0")}:${formattedMinute}`,
+            `${String(hour24).padStart(2, "0")}:${formattedMinute}`
         );
     }
 

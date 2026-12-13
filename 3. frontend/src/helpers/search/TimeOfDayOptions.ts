@@ -23,28 +23,28 @@ export const TIME_OF_DAY_RANGES: Record<TimeOfDay, TimeOfDayRange> = {
     EARLY_MORNING: {
         name: "Early morning",
         startMinute: 5 * 60,
-        endMinute: 8 * 60,
+        endMinute: 8 * 60
     },
     MORNING: {
         name: "Morning",
         startMinute: 8 * 60,
-        endMinute: 12 * 60,
+        endMinute: 12 * 60
     },
     AFTERNOON: {
         name: "Afternoon",
         startMinute: 12 * 60,
-        endMinute: 17 * 60,
+        endMinute: 17 * 60
     },
     EVENING: {
         name: "Evening",
         startMinute: 17 * 60,
-        endMinute: 21 * 60,
+        endMinute: 21 * 60
     },
     NIGHT: {
         name: "Night",
         startMinute: 21 * 60,
-        endMinute: 5 * 60,
-    },
+        endMinute: 5 * 60
+    }
 };
 
 const TIME_OF_DAY_ORDER: TimeOfDay[] = [
@@ -52,7 +52,7 @@ const TIME_OF_DAY_ORDER: TimeOfDay[] = [
     "MORNING",
     "AFTERNOON",
     "EVENING",
-    "NIGHT",
+    "NIGHT"
 ];
 
 function formatBoundary(minute: number, format: TimeFormat): string {
@@ -80,7 +80,7 @@ function formatBoundary(minute: number, format: TimeFormat): string {
 export function formatTimeOfDayRange(
     startMinute: number,
     endMinute: number,
-    format: TimeFormat,
+    format: TimeFormat
 ): string {
     return `${formatBoundary(startMinute, format)}–${formatBoundary(endMinute, format)}`;
 }
@@ -89,7 +89,7 @@ export function formatTimeOfDayRange(
  * Generates display labels from the canonical time-of-day boundaries.
  */
 export function getTimeOfDayOptions(
-    format: TimeFormat,
+    format: TimeFormat
 ): TimeOfDayOption[] {
     return TIME_OF_DAY_ORDER.map((value) => {
         const range = TIME_OF_DAY_RANGES[value];
@@ -99,8 +99,8 @@ export function getTimeOfDayOptions(
             label: `${range.name} (${formatTimeOfDayRange(
                 range.startMinute,
                 range.endMinute,
-                format,
-            )})`,
+                format
+            )})`
         };
     });
 }

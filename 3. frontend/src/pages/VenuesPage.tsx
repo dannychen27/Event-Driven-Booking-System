@@ -16,7 +16,7 @@ import {
     displayAllVenues,
     displayNoVenues,
     filterVenues,
-    getVenueTypes,
+    getVenueTypes
 } from "../helpers/venues/VenuesPageHelpers.tsx";
 
 export default function VenuesPage() {
@@ -175,7 +175,7 @@ export default function VenuesPage() {
     const filteredVenues = filterVenues(venues, {
         keyword: submittedKeyword,
         venueType,
-        location: submittedLocation,
+        location: submittedLocation
     });
 
     const activeFilters = [
@@ -187,7 +187,7 @@ export default function VenuesPage() {
                 onRemove: () => {
                     setKeyword("");
                     setSubmittedKeyword("");
-                },
+                }
             }]
             : []),
         ...(venueType
@@ -195,7 +195,7 @@ export default function VenuesPage() {
                 id: "venue-type",
                 label: "Venue type",
                 value: venueType,
-                onRemove: () => setVenueType(""),
+                onRemove: () => setVenueType("")
             }]
             : []),
         ...(submittedLocation.trim()
@@ -206,9 +206,9 @@ export default function VenuesPage() {
                 onRemove: () => {
                     setLocation("");
                     setSubmittedLocation("");
-                },
+                }
             }]
-            : []),
+            : [])
     ];
 
     return (

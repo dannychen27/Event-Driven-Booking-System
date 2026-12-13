@@ -22,7 +22,7 @@ export default function ActiveFilterSummary({
     resultNoun,
     hint,
     onClearAll,
-    onRemoveFilter,
+    onRemoveFilter
 }: ActiveFilterSummaryProps) {
     if (filters.length === 0) {
         return null;

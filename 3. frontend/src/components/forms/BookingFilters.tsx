@@ -6,12 +6,12 @@ const BOOKING_FILTERS: { value: BookingFilter; label: string }[] = [
     { value: "upcoming", label: "Upcoming" },
     { value: "happening-now", label: "Happening Now" },
     { value: "past", label: "Past" },
-    { value: "cancelled", label: "Cancelled" },
+    { value: "cancelled", label: "Cancelled" }
 ];
 
 export default function BookingFilters({
     activeFilter,
-    onFilterChange,
+    onFilterChange
 }: BookingFiltersProps) {
     return (
         <div className="booking-filters" role="group" aria-label="Booking filters">

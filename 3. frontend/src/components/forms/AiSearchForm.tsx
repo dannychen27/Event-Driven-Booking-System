@@ -13,10 +13,10 @@ export default function AiSearchForm({
     searching,
     onQueryChange,
     onSearch,
-    onClearQuery,
+    onClearQuery
 }: AiSearchFormProps) {
     const [isMobile, setIsMobile] = useState(
-        () => window.matchMedia?.(MOBILE_BREAKPOINT_QUERY).matches ?? false,
+        () => window.matchMedia?.(MOBILE_BREAKPOINT_QUERY).matches ?? false
     );
 
     useEffect(() => {

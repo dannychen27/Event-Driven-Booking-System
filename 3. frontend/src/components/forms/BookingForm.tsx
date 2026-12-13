@@ -6,7 +6,7 @@ import Button from "../ui/buttons/Button";
 
 export default function BookingForm({
     onCancel,
-    onBookingCreated,
+    onBookingCreated
 }: BookingFormProps) {
     const [isSubmitting, setIsSubmitting] = useState(false);
 

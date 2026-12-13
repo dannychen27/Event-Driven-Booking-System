@@ -19,7 +19,7 @@ export function displayAllEvents(
     events: Event[],
     bookedEventIds: Set<number>,
     bookingHistoryStatus: BookingHistoryStatus,
-    onBookingCreated: (eventId: number) => void,
+    onBookingCreated: (eventId: number) => void
 ) {
     return (
         <div className="events-page__grid">

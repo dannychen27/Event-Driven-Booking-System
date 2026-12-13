@@ -11,17 +11,17 @@ export function formatDate(
     return new Intl.DateTimeFormat("en-US", {
         dateStyle: options.dateStyle ?? "long",
         timeStyle: options.timeStyle ?? "medium",
-        hour12: options.is12HourFormat ?? false,
+        hour12: options.is12HourFormat ?? false
     }).format(date);
 }
 
 // Applies the standard booking-date format.
 export function formatBookingDate(
     isoDate: string,
-    is12HourFormat = false,
+    is12HourFormat = false
 ): string {
     return formatDate(isoDate, {
         ...BOOKING_DATE_FORMAT_OPTIONS,
-        is12HourFormat,
+        is12HourFormat
     });
 }

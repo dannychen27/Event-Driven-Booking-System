@@ -7,7 +7,7 @@ import { CardMetadataLabel } from "./CardMetadataLabel.tsx";
 function getDateRange(
     startDateTime: string | null | undefined,
     endDateTime: string | null | undefined,
-    is12HourFormat: boolean,
+    is12HourFormat: boolean
 ) {
     if (!startDateTime && !endDateTime) {
         return "Date to be announced";
@@ -18,7 +18,7 @@ function getDateRange(
     if (startDateTime) {
         formattedStartDate = formatDate(startDateTime, {
             ...EVENT_DATE_FORMAT,
-            is12HourFormat,
+            is12HourFormat
         });
     } else {
         formattedStartDate = "Not set";
@@ -27,7 +27,7 @@ function getDateRange(
     if (endDateTime) {
         formattedEndDate = formatDate(endDateTime, {
             ...EVENT_DATE_FORMAT,
-            is12HourFormat,
+            is12HourFormat
         });
     } else {
         formattedEndDate = "Not set";
@@ -40,7 +40,7 @@ export function DateLabel({
     label,
     dateTime,
     startDateTime,
-    endDateTime,
+    endDateTime
 }: DateLabelProps) {
     const { timeFormat } = useTimeFormat();
     const isDateRange =
@@ -61,7 +61,7 @@ export function DateLabel({
             value={getDateRange(
                 startDateTime,
                 endDateTime,
-                timeFormat === "12h",
+                timeFormat === "12h"
             )}
         />
     );

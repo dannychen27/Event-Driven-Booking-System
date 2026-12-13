@@ -18,7 +18,7 @@ function formatCalendarDate(date: string) {
         month: "long",
         day: "numeric",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: "UTC"
     }).format(new Date(Date.UTC(year, month - 1, day)));
 }
 
@@ -28,7 +28,7 @@ function formatCalendarMonth(month: string) {
     return new Intl.DateTimeFormat("en-US", {
         month: "long",
         year: "numeric",
-        timeZone: "UTC",
+        timeZone: "UTC"
     }).format(new Date(Date.UTC(year, monthNumber - 1, 1)));
 }
 
@@ -39,16 +39,16 @@ export default function DateCalendar({
     minDate,
     maxDate,
     disabled,
-    onChange,
+    onChange
 }: DateCalendarProps) {
     const [visibleMonth, setVisibleMonth] = useState(initialMonth);
 
     const [year, monthNumber] = visibleMonth.split("-").map(Number);
     const firstWeekday = new Date(
-        Date.UTC(year, monthNumber - 1, 1),
+        Date.UTC(year, monthNumber - 1, 1)
     ).getUTCDay();
     const daysInMonth = new Date(
-        Date.UTC(year, monthNumber, 0),
+        Date.UTC(year, monthNumber, 0)
     ).getUTCDate();
 
     const days: (string | undefined)[] = [
@@ -57,7 +57,7 @@ export default function DateCalendar({
             const day = String(index + 1).padStart(2, "0");
 
             return `${visibleMonth}-${day}`;
-        }),
+        })
     ];
 
     return (
@@ -106,7 +106,7 @@ export default function DateCalendar({
                         >
                             {weekday}
                         </span>
-                    ),
+                    )
                 )}
 
                 {days.map((date, index) => {

@@ -5,7 +5,7 @@
 export async function apiRequest<T>(
     url: string,
     fallbackErrorMessage: string,
-    options?: RequestInit,
+    options?: RequestInit
 ): Promise<T> {
     const response = options
         ? await fetch(url, options)

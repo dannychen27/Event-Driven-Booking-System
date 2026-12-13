@@ -61,7 +61,7 @@ function EmptyStateIllustration({ variant }: { variant: EmptyStateVariant }) {
 export default function EmptyState({
     variant,
     title,
-    description,
+    description
 }: EmptyStateProps) {
     const titleId = useId();
     const descriptionId = useId();

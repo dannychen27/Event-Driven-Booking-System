@@ -13,7 +13,7 @@ export function ImageLightbox({
     imageUrl,
     alt,
     isOpen,
-    onClose,
+    onClose
 }: ImageLightboxProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
 

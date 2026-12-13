@@ -1,6 +1,6 @@
 import type {
     Booking,
-    BookingStatus,
+    BookingStatus
 } from "../../types/bookings/Booking.ts";
 import BookingCard from "../../components/cards/BookingCard.tsx";
 import EmptyState from "../../components/ui/EmptyState.tsx";
@@ -15,7 +15,7 @@ export type BookingFilter =
 export function filterBookings(
     bookings: Booking[],
     filter: BookingFilter,
-    now: Date = new Date(),
+    now: Date = new Date()
 ): Booking[] {
     if (filter === "all") {
         return bookings;
@@ -66,7 +66,7 @@ export function getBookingFilterEmptyMessage(filter: BookingFilter): string {
         upcoming: "You have no upcoming bookings.",
         "happening-now": "You have no bookings happening right now.",
         past: "You have no past bookings.",
-        cancelled: "You have no cancelled bookings.",
+        cancelled: "You have no cancelled bookings."
     };
 
     return messages[filter];
@@ -84,7 +84,7 @@ export function displayNoBookings(filter: BookingFilter = "all") {
 
 export function displayAllBookings(
     bookings: Booking[],
-    onBookingCancelled: (id: number, status: BookingStatus, cancelled_at: string | null) => void,
+    onBookingCancelled: (id: number, status: BookingStatus, cancelled_at: string | null) => void
 ) {
     return (
         <div className="bookings-list" role="region" aria-label="Booking results">

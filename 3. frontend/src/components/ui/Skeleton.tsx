@@ -11,7 +11,7 @@ export default function Skeleton({
     width,
     height,
     variant = "rectangular",
-    className = "",
+    className = ""
 }: SkeletonProps) {
     const classes = ["skeleton", `skeleton--${variant}`, className]
         .filter(Boolean)
@@ -22,7 +22,7 @@ export default function Skeleton({
             className={classes}
             style={{
                 ...(width ? { width } : {}),
-                ...(height ? { height } : {}),
+                ...(height ? { height } : {})
             }}
             aria-hidden="true"
         />

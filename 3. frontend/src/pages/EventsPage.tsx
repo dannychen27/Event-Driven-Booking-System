@@ -7,7 +7,7 @@ import type {
     ExplicitSelection,
     NaturalLanguageSearchResolutions,
     SearchFilterConflict,
-    SearchFilterResolution,
+    SearchFilterResolution
 } from "../types/search/NaturalLanguageSearch.types.ts";
 import type { BookingHistoryStatus } from "../types/events/EventCard.types.ts";
 import "../styles/pages/events-page.css";
@@ -18,7 +18,7 @@ import {
     handleClearSearch,
     handleNaturalLanguageSearch,
     handleResolveNaturalLanguageSearch,
-    handleSearch,
+    handleSearch
 } from "../helpers/search/EventSearchHelpers.ts";
 import { getEvents } from "../api/events";
 import { getVenues } from "../api/venues.ts";
@@ -32,12 +32,12 @@ import EventSearchForm from "../components/forms/EventSearchForm.tsx";
 import AiSearchForm from "../components/forms/AiSearchForm";
 import CalendarSearchControls from "../components/forms/CalendarSearchControls.tsx";
 import ActiveFilterSummary, {
-    type ActiveFilterSummaryItem,
+    type ActiveFilterSummaryItem
 } from "../components/ui/ActiveFilterSummary.tsx";
 import SearchFilterClarification from "../components/forms/SearchFilterClarification.tsx";
 import {
     displayAllEvents,
-    displayNoEvents,
+    displayNoEvents
 } from "../helpers/events/EventsPageHelpers.tsx";
 
 function formatDateFilter(date: CalendarDateRange): string {
@@ -45,7 +45,7 @@ function formatDateFilter(date: CalendarDateRange): string {
         new Date(`${value}T00:00:00`).toLocaleDateString(undefined, {
             month: "short",
             day: "numeric",
-            year: "numeric",
+            year: "numeric"
         });
 
     if (date.startDate === date.endDate) return format(date.startDate);
@@ -58,7 +58,7 @@ function formatTimeFilter(time: CalendarTimeSelection): string {
         MORNING: "Morning",
         AFTERNOON: "Afternoon",
         EVENING: "Evening",
-        NIGHT: "Night",
+        NIGHT: "Night"
     };
 
     const parts = (time.timeOfDay ?? []).map((value) => labels[value]);
@@ -66,7 +66,7 @@ function formatTimeFilter(time: CalendarTimeSelection): string {
 
     if (range?.startTime || range?.endTime) {
         parts.push(
-            `${range.startTime || "Any time"} – ${range.endTime || "Any time"}`,
+            `${range.startTime || "Any time"} – ${range.endTime || "Any time"}`
         );
     }
 
@@ -75,7 +75,7 @@ function formatTimeFilter(time: CalendarTimeSelection): string {
 
 function readSelectedVenueId(): number | null {
     const rawVenueId = new URLSearchParams(window.location.search).get(
-        "venueId",
+        "venueId"
     );
 
     if (!rawVenueId) return null;
@@ -145,7 +145,7 @@ export default function EventsPage() {
         const updateStickyOffset = () => {
             sidebar.style.setProperty(
                 "--events-search-row-height",
-                `${searchRow.getBoundingClientRect().height}px`,
+                `${searchRow.getBoundingClientRect().height}px`
             );
         };
 
@@ -174,16 +174,16 @@ export default function EventsPage() {
         query: string,
         mode: "keyword" | "natural-language",
         appliedDate?: ExplicitSelection<CalendarDateRange>,
-        appliedTime?: ExplicitSelection<CalendarTimeSelection>,
+        appliedTime?: ExplicitSelection<CalendarTimeSelection>
     ) {
         setAppliedNaturalLanguageQuery(
-            mode === "natural-language" ? query : "",
+            mode === "natural-language" ? query : ""
         );
         setAppliedDateSelection(
-            appliedDate?.state === "selected" ? appliedDate.value : undefined,
+            appliedDate?.state === "selected" ? appliedDate.value : undefined
         );
         setAppliedTimeSelection(
-            appliedTime?.state === "selected" ? appliedTime.value : undefined,
+            appliedTime?.state === "selected" ? appliedTime.value : undefined
         );
     }
 
@@ -193,7 +193,7 @@ export default function EventsPage() {
     }
 
     function updateClarificationConflicts(
-        conflicts: SearchFilterConflict[] | null,
+        conflicts: SearchFilterConflict[] | null
     ) {
         setClarificationConflicts(conflicts);
 
@@ -204,11 +204,11 @@ export default function EventsPage() {
 
     function updateClarificationResolution(
         category: SearchFilterConflict["category"],
-        resolution: SearchFilterResolution,
+        resolution: SearchFilterResolution
     ) {
         setClarificationResolutions((current) => ({
             ...current,
-            [category]: resolution,
+            [category]: resolution
         }));
     }
 
@@ -293,8 +293,8 @@ export default function EventsPage() {
                         new Set(
                             bookings
                                 .filter((booking) => booking.status === "confirmed")
-                                .map((booking) => booking.event_id),
-                        ),
+                                .map((booking) => booking.event_id)
+                        )
                     );
                     setBookingHistoryStatus("ready");
                 }
@@ -338,18 +338,18 @@ export default function EventsPage() {
                 if (!isActive) return;
 
                 const selectedVenue = venues.find(
-                    (venue) => venue.id === venueId,
+                    (venue) => venue.id === venueId
                 );
 
                 setSelectedVenueName({
                     venueId,
-                    name: selectedVenue?.name.trim() || null,
+                    name: selectedVenue?.name.trim() || null
                 });
             } catch {
                 if (isActive) {
                     setSelectedVenueName({
                         venueId,
-                        name: null,
+                        name: null
                     });
                 }
             }
@@ -373,8 +373,8 @@ export default function EventsPage() {
             current.map((event) =>
                 event.id === eventId
                     ? { ...event, attendee_count: event.attendee_count + 1 }
-                    : event,
-            ),
+                    : event
+            )
         );
     }
 
@@ -398,7 +398,7 @@ export default function EventsPage() {
         const nextUrl = [
             window.location.pathname,
             remainingQuery ? `?${remainingQuery}` : "",
-            window.location.hash,
+            window.location.hash
         ].join("");
 
         window.history.replaceState({}, "", nextUrl);
@@ -466,7 +466,7 @@ export default function EventsPage() {
                 setClarificationConflicts,
                 setDateSelection,
                 setTimeSelection,
-                setHasPendingCalendarFilterChanges,
+                setHasPendingCalendarFilterChanges
             });
 
             clearClarification();
@@ -494,7 +494,7 @@ export default function EventsPage() {
             hasPendingCalendarFilterChanges: true,
             setHasPendingCalendarFilterChanges,
             appliedNaturalLanguageQuery: nextAiQuery,
-            onSearchSuccess: recordSuccessfulSearch,
+            onSearchSuccess: recordSuccessfulSearch
         });
     }
 
@@ -514,7 +514,7 @@ export default function EventsPage() {
             setClarificationConflicts,
             setDateSelection,
             setTimeSelection,
-            setHasPendingCalendarFilterChanges,
+            setHasPendingCalendarFilterChanges
         }).then(clearClarification);
     }
 
@@ -530,7 +530,7 @@ export default function EventsPage() {
         activeFilterItems.push({
             id: "keyword",
             label: "Keyword",
-            value: submittedKeyword,
+            value: submittedKeyword
         });
     }
 
@@ -538,7 +538,7 @@ export default function EventsPage() {
         activeFilterItems.push({
             id: "ai",
             label: "AI search",
-            value: appliedNaturalLanguageQuery,
+            value: appliedNaturalLanguageQuery
         });
     }
 
@@ -546,7 +546,7 @@ export default function EventsPage() {
         activeFilterItems.push({
             id: "date",
             label: "Date",
-            value: formatDateFilter(appliedDateSelection),
+            value: formatDateFilter(appliedDateSelection)
         });
     }
 
@@ -554,7 +554,7 @@ export default function EventsPage() {
         activeFilterItems.push({
             id: "time",
             label: "Time",
-            value: formatTimeFilter(appliedTimeSelection),
+            value: formatTimeFilter(appliedTimeSelection)
         });
     }
 
@@ -562,7 +562,7 @@ export default function EventsPage() {
         activeFilterItems.push({
             id: "venue",
             label: "Venue",
-            value: displayedVenueName,
+            value: displayedVenueName
         });
     }
 
@@ -705,7 +705,7 @@ export default function EventsPage() {
                             setSearchError,
                             setIsSearchActive,
                             setHasPendingCalendarFilterChanges,
-                            onSearchSuccess: recordSuccessfulSearch,
+                            onSearchSuccess: recordSuccessfulSearch
                         })
                     }
                     onClearQuery={() => {
@@ -739,7 +739,7 @@ export default function EventsPage() {
                             setIsSearchActive,
                             setClarificationConflicts: updateClarificationConflicts,
                             setHasPendingCalendarFilterChanges,
-                            onSearchSuccess: recordSuccessfulSearch,
+                            onSearchSuccess: recordSuccessfulSearch
                         })
                     }
                     onClearQuery={() => {
@@ -792,7 +792,7 @@ export default function EventsPage() {
                             hasPendingCalendarFilterChanges,
                             setHasPendingCalendarFilterChanges,
                             appliedNaturalLanguageQuery,
-                            onSearchSuccess: recordSuccessfulSearch,
+                            onSearchSuccess: recordSuccessfulSearch
                         })
                     }
                 />
@@ -833,7 +833,7 @@ export default function EventsPage() {
                             setIsSearchActive,
                             setClarificationConflicts: updateClarificationConflicts,
                             setHasPendingCalendarFilterChanges,
-                            onSearchSuccess: recordSuccessfulSearch,
+                            onSearchSuccess: recordSuccessfulSearch
                         })
                     }
                 />
@@ -886,7 +886,7 @@ export default function EventsPage() {
                     displayedEvents,
                     bookedEventIds,
                     bookingHistoryStatus,
-                    handleBookingCreated,
+                    handleBookingCreated
                 )}
                 </section>
             </div>

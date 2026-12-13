@@ -4,7 +4,7 @@ import type {
     CalendarTimeSelection,
     ExplicitSelection,
     NaturalLanguageSearchResolutions,
-    SearchFilterConflict,
+    SearchFilterConflict
 } from "./NaturalLanguageSearch.types.ts";
 
 export interface SearchHandlerDependencies {
