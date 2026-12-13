@@ -47,6 +47,7 @@ MOCK
 done
 
 E2E_SCRIPT="$PROJECT_ROOT/0. tests/end-to-end/setup-e2e-db.sh"
+INTEGRATION_SCRIPT="$PROJECT_ROOT/0. tests/end-to-end/setup-integration-db.sh"
 DEV_SCRIPT="$PROJECT_ROOT/2. data model/setup.sh"
 
 # ============================================================
@@ -288,9 +289,9 @@ E2E_EXPECTED="$(cat <<EXPECTED
 psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 createdb <--host=localhost> <--port=5432> <booking_system_test>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
 EXPECTED
 )"
 
@@ -313,11 +314,76 @@ assert_command_failure_stops_setup \
   "E2E setup stops when dropdb fails" \
   dropdb \
   "$(cat <<'EXPECTED'
-psql <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 EXPECTED
 )" \
   env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
+
+# ============================================================
+# INTEGRATION DATABASE SAFETY TESTS
+# ============================================================
+
+echo
+echo "===== INTEGRATION DATABASE SAFETY ====="
+
+# TEST CASE: Integration setup rejects missing DB_NAME
+assert_rejected \
+  "Integration setup rejects missing DB_NAME" \
+  "DB_NAME must be explicitly set" \
+  env -u DB_NAME bash "$INTEGRATION_SCRIPT"
+
+# TEST CASE: Integration setup rejects development database
+assert_rejected \
+  "Integration setup rejects development database" \
+  "Refusing to reset unexpected database" \
+  env DB_NAME=booking_system bash "$INTEGRATION_SCRIPT"
+
+# TEST CASE: Integration setup rejects invalid event date
+assert_rejected \
+  "Integration setup rejects invalid event date" \
+  "Invalid E2E_EVENT_DATE" \
+  env DB_NAME=booking_system_test E2E_EVENT_DATE=invalid bash "$INTEGRATION_SCRIPT"
+
+INTEGRATION_EXPECTED="$(cat <<EXPECTED
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
+createdb <--host=localhost> <--port=5432> <booking_system_test>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
+EXPECTED
+)"
+
+# TEST CASE: Integration setup accepts designated test database
+assert_allowed \
+  "Integration setup accepts designated test database" \
+  "$INTEGRATION_EXPECTED" \
+  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$INTEGRATION_SCRIPT"
+
+assert_output_contains \
+  "Integration setup prints readiness message" \
+  "$STDOUT_LOG" \
+  "Integration database ready."
+
+assert_log_line_count \
+  "Integration setup invokes exactly six database commands" \
+  6
+
+assert_log_command_order \
+  "Integration setup follows reset, schema, indexes, and seed order" \
+  psql dropdb createdb psql psql psql
+
+# TEST CASE: Integration setup stops when dropdb fails
+assert_command_failure_stops_setup \
+  "Integration setup stops when dropdb fails" \
+  dropdb \
+  "$(cat <<'EXPECTED'
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
+EXPECTED
+)" \
+  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$INTEGRATION_SCRIPT"
 
 # ============================================================
 # DEVELOPMENT DATABASE SAFETY TESTS
@@ -471,6 +537,7 @@ root = pathlib.Path(sys.argv[1])
 
 FORBIDDEN_SETUP_SCRIPTS = (
     "setup-e2e-db.sh",
+    "setup-integration-db.sh",
     "setup-showcase.sh",
     "2. data model/setup.sh",
 )

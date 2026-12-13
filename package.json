@@ -22,7 +22,7 @@
     "test:smoke": "\"4. backend/node_modules/.bin/jest\" --config \"4. backend/jest.production-smoke.config.js\"",
     "test:frontend": "npm test --prefix \"3. frontend\"",
     "test:e2e": "export NODE_PATH=\"$(pwd)/4. backend/node_modules\" && export E2E_EVENT_DATE=$(node -e 'const { DateTime } = require(\"luxon\"); process.stdout.write(DateTime.now().setZone(\"America/Toronto\").plus({ years: 1 }).toISODate())') && export DB_NAME=booking_system_test && bash \"0. tests/end-to-end/setup-e2e-db.sh\" && \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.e2e.config.js\"",
-    "test:integration": "export NODE_PATH=\"$(pwd)/4. backend/node_modules\" && export E2E_EVENT_DATE=$(node -e 'const { DateTime } = require(\"luxon\"); process.stdout.write(DateTime.now().setZone(\"America/Toronto\").plus({ years: 1 }).toISODate())') && export DB_NAME=booking_system_test && bash \"0. tests/end-to-end/setup-e2e-db.sh\" && \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.integration.config.js\"",
+    "test:integration": "export NODE_PATH=\"$(pwd)/4. backend/node_modules\" && export E2E_EVENT_DATE=$(node -e 'const { DateTime } = require(\"luxon\"); process.stdout.write(DateTime.now().setZone(\"America/Toronto\").plus({ years: 1 }).toISODate())') && export DB_NAME=booking_system_test && bash \"0. tests/end-to-end/setup-integration-db.sh\" && \"4. backend/node_modules/.bin/jest\" --config \"0. tests/jest.integration.config.js\"",
     "test:database-safety": "bash \"0. tests/database-safety/database-setup-safety.test.sh\"",
     "lint": "npm run lint:backend && npm run lint:frontend",
     "audit:all": "node scripts/audit-dependencies.cjs",
