@@ -6,26 +6,26 @@ describe("getErrorMessage", () => {
         expect(
             getErrorMessage(
                 new Error("Something went wrong"),
-                "Fallback message",
-            ),
+                "Fallback message"
+            )
         ).toBe("Something went wrong");
     });
 
     it("returns the fallback for a string", () => {
         expect(
-            getErrorMessage("Something went wrong", "Fallback message"),
+            getErrorMessage("Something went wrong", "Fallback message")
         ).toBe("Fallback message");
     });
 
     it("returns the fallback for null", () => {
         expect(
-            getErrorMessage(null, "Fallback message"),
+            getErrorMessage(null, "Fallback message")
         ).toBe("Fallback message");
     });
 
     it("returns the fallback for undefined", () => {
         expect(
-            getErrorMessage(undefined, "Fallback message"),
+            getErrorMessage(undefined, "Fallback message")
         ).toBe("Fallback message");
     });
 });

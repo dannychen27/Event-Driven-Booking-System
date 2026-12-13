@@ -1,27 +1,27 @@
-import { Controller, Get } from '@nestjs/common';
-import { APP_GUARD } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
-import { Throttle, ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
-import type { Server } from 'node:http';
-import request from 'supertest';
+import { Controller, Get } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
+import { Test } from "@nestjs/testing";
+import { Throttle, ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import type { Server } from "node:http";
+import request from "supertest";
 
-import { RATE_LIMITS } from '../../../4. backend/src/config/rate-limits';
+import { RATE_LIMITS } from "../../../4. backend/src/config/rate-limits";
 
-@Controller('rate-limit-test')
+@Controller("rate-limit-test")
 class RateLimitTestController {
-  @Get('limited')
+  @Get("limited")
   @Throttle({ default: { limit: 1, ttl: 60_000 } })
   limitedEndpoint() {
     return { ok: true };
   }
 
-  @Get('ordinary')
+  @Get("ordinary")
   ordinaryEndpoint() {
     return { ok: true };
   }
 }
 
-describe('Rate limiting (HTTP)', () => {
+describe("Rate limiting (HTTP)", () => {
   let app: Awaited<ReturnType<typeof createTestApplication>>;
 
   const getHttpServer = (): Server => {
@@ -33,7 +33,7 @@ describe('Rate limiting (HTTP)', () => {
     const moduleRef = await Test.createTestingModule({
       imports: [ThrottlerModule.forRoot([{ ...RATE_LIMITS.global }])],
       controllers: [RateLimitTestController],
-      providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
+      providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }]
     }).compile();
 
     const application = moduleRef.createNestApplication();
@@ -50,12 +50,12 @@ describe('Rate limiting (HTTP)', () => {
     await app.close();
   });
 
-  it('returns HTTP 429 when the endpoint-specific limit is exceeded', async () => {
+  it("returns HTTP 429 when the endpoint-specific limit is exceeded", async () => {
     const first = await request(getHttpServer()).get(
-      '/rate-limit-test/limited',
+      "/rate-limit-test/limited"
     );
     const second = await request(getHttpServer()).get(
-      '/rate-limit-test/limited',
+      "/rate-limit-test/limited"
     );
 
     expect(first.status).toBe(200);
@@ -76,9 +76,9 @@ describe('Rate limiting (HTTP)', () => {
     expect(retryAfterSeconds).toBeLessThanOrEqual(60);
   });
 
-  it('allows requests to a separate ordinary endpoint', async () => {
+  it("allows requests to a separate ordinary endpoint", async () => {
     const response = await request(getHttpServer()).get(
-      '/rate-limit-test/ordinary',
+      "/rate-limit-test/ordinary"
     );
 
     expect(response.status).toBe(200);

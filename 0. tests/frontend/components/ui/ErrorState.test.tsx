@@ -15,7 +15,7 @@ describe("ErrorState", () => {
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Couldn't load events",
+                    name: "Couldn't load events"
                 })
             ).toBeInTheDocument();
 
@@ -104,7 +104,7 @@ describe("ErrorState", () => {
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Try again",
+                    name: "Try again"
                 })
             );
 
@@ -123,7 +123,7 @@ describe("ErrorState", () => {
 
             expect(
                 screen.getByRole("button", {
-                    name: "Retry loading events",
+                    name: "Retry loading events"
                 })
             ).toBeInTheDocument();
         });

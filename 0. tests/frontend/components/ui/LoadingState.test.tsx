@@ -17,23 +17,23 @@ describe("LoadingState", () => {
                 <LoadingState
                     message="Loading events..."
                     description="Please wait while we retrieve the latest events."
-                />,
+                />
             );
 
             expect(
                 screen.getByText(
-                    "Please wait while we retrieve the latest events.",
-                ),
+                    "Please wait while we retrieve the latest events."
+                )
             ).toBeInTheDocument();
         });
 
         it("does not render a description when one is omitted", () => {
             const { container } = render(
-                <LoadingState message="Loading venues..." />,
+                <LoadingState message="Loading venues..." />
             );
 
             expect(
-                container.querySelector(".loading-state__description"),
+                container.querySelector(".loading-state__description")
             ).not.toBeInTheDocument();
         });
     });
@@ -50,11 +50,11 @@ describe("LoadingState", () => {
 
         it("hides the decorative spinner from assistive technology", () => {
             const { container } = render(
-                <LoadingState message="Loading bookings..." />,
+                <LoadingState message="Loading bookings..." />
             );
 
             expect(
-                container.querySelector(".loading-state__spinner"),
+                container.querySelector(".loading-state__spinner")
             ).toHaveAttribute("aria-hidden", "true");
         });
     });
@@ -65,7 +65,7 @@ describe("LoadingState", () => {
                 <LoadingState
                     message="Loading events..."
                     className="loading-state--page"
-                />,
+                />
             );
 
             expect(container.querySelector(".loading-state"))

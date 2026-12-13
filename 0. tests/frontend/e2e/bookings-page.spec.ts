@@ -16,7 +16,7 @@ const bookings = [
     end_time: "2026-12-01T18:00:00.000Z",
     venue_name: "Innovation Hub",
     venue_address: "100 King Street West",
-    image_url: null,
+    image_url: null
   },
   {
     id: 102,
@@ -30,7 +30,7 @@ const bookings = [
     end_time: "2026-11-29T17:30:00.000Z",
     venue_name: "Toronto Convention Centre",
     venue_address: "255 Front Street West",
-    image_url: null,
+    image_url: null
   },
   {
     id: 103,
@@ -44,7 +44,7 @@ const bookings = [
     end_time: "2026-11-28T18:00:00.000Z",
     venue_name: "Design Studio",
     venue_address: "50 Spadina Avenue",
-    image_url: null,
+    image_url: null
   },
   {
     id: 104,
@@ -58,8 +58,8 @@ const bookings = [
     end_time: "2026-12-05T18:00:00.000Z",
     venue_name: "Community Hall",
     venue_address: "20 Bay Street",
-    image_url: null,
-  },
+    image_url: null
+  }
 ];
 
 test.use({ timezoneId: "America/Toronto" });
@@ -71,7 +71,7 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(bookings),
+      body: JSON.stringify(bookings)
     });
   });
 });
@@ -80,24 +80,24 @@ test("renders booking history and booking metadata", async ({ page }) => {
   await page.goto("/bookings");
 
   await expect(
-    page.getByRole("heading", { name: "Booking History" }),
+    page.getByRole("heading", { name: "Booking History" })
   ).toBeVisible();
 
   await expect(page.locator(".booking-card")).toHaveCount(4);
 
   await expect(
-    page.getByRole("heading", { name: "Upcoming Tech Conference" }),
+    page.getByRole("heading", { name: "Upcoming Tech Conference" })
   ).toBeVisible();
 
   await expect(page.getByText("Innovation Hub")).toBeVisible();
   await expect(page.getByText("100 King Street West")).toBeVisible();
 
   await expect(
-    page.locator(".booking-card__status--confirmed"),
+    page.locator(".booking-card__status--confirmed")
   ).toHaveCount(3);
 
   await expect(
-    page.locator(".booking-card__status--cancelled"),
+    page.locator(".booking-card__status--cancelled")
   ).toHaveCount(1);
 
   const cancelledCard = page
@@ -109,7 +109,7 @@ test("renders booking history and booking metadata", async ({ page }) => {
 });
 
 test("switches booking timestamps between 12h and 24h formats", async ({
-  page,
+  page
 }) => {
   await page.goto("/bookings");
 
@@ -131,7 +131,7 @@ test("switches booking timestamps between 12h and 24h formats", async ({
     .locator(".card-metadata-label__value");
 
   await expect(
-    page.getByRole("button", { name: "12h" }),
+    page.getByRole("button", { name: "12h" })
   ).toHaveAttribute("aria-pressed", "true");
 
   await expect(bookedAt).toContainText(/AM|PM/);
@@ -140,7 +140,7 @@ test("switches booking timestamps between 12h and 24h formats", async ({
   await page.getByRole("button", { name: "24h" }).click();
 
   await expect(
-    page.getByRole("button", { name: "24h" }),
+    page.getByRole("button", { name: "24h" })
   ).toHaveAttribute("aria-pressed", "true");
 
   await expect(bookedAt).not.toContainText(/AM|PM/);
@@ -160,26 +160,26 @@ test("filters bookings by status and event time", async ({ page }) => {
     { name: "Upcoming", expected: 1, visible: "Upcoming Tech Conference" },
     { name: "Happening Now", expected: 1, visible: "Happening Now Workshop" },
     { name: "Past", expected: 1, visible: "Past Design Meetup" },
-    { name: "Cancelled", expected: 1, visible: "Cancelled Networking Event" },
+    { name: "Cancelled", expected: 1, visible: "Cancelled Networking Event" }
   ];
 
   for (const filter of filters) {
     await page.getByRole("button", { name: filter.name, exact: true }).click();
 
     await expect(
-      page.getByRole("button", { name: filter.name, exact: true }),
+      page.getByRole("button", { name: filter.name, exact: true })
     ).toHaveAttribute("aria-pressed", "true");
 
     await expect(page.locator(".booking-card")).toHaveCount(filter.expected);
 
     await expect(
-      page.getByRole("heading", { name: filter.visible }),
+      page.getByRole("heading", { name: filter.visible })
     ).toBeVisible();
   }
 });
 
 test("cancels a booking and displays its returned cancellation timestamp", async ({
-  page,
+  page
 }) => {
   let cancellationRequestReceived = false;
 
@@ -192,7 +192,7 @@ test("cancels a booking and displays its returned cancellation timestamp", async
     cancellationRequestReceived = true;
 
     expect(route.request().postDataJSON()).toEqual({
-      user_id: 1,
+      user_id: 1
     });
 
     await route.fulfill({
@@ -201,8 +201,8 @@ test("cancels a booking and displays its returned cancellation timestamp", async
       body: JSON.stringify({
         id: 101,
         status: "cancelled",
-        cancelled_at: CANCELLED_AT,
-      }),
+        cancelled_at: CANCELLED_AT
+      })
     });
   });
 
@@ -215,7 +215,7 @@ test("cancels a booking and displays its returned cancellation timestamp", async
   await bookingCard.getByRole("button", { name: "Cancel Booking" }).click();
 
   await expect(
-    page.getByRole("heading", { name: "Cancel Booking?" }),
+    page.getByRole("heading", { name: "Cancel Booking?" })
   ).toBeVisible();
 
   await page
@@ -238,18 +238,18 @@ test("cancels a booking and displays its returned cancellation timestamp", async
 });
 
 test("keeps booking cards within the viewport at common screen sizes", async ({
-  page,
+  page
 }) => {
   const viewports = [
     { width: 375, height: 812, columns: 1 },
     { width: 768, height: 1024, columns: 2 },
-    { width: 1440, height: 900, columns: 2 },
+    { width: 1440, height: 900, columns: 2 }
   ];
 
   for (const viewport of viewports) {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     await page.goto("/bookings");
@@ -258,7 +258,7 @@ test("keeps booking cards within the viewport at common screen sizes", async ({
 
     const geometry = await page.evaluate(() => {
       const cards = Array.from(
-        document.querySelectorAll(".booking-card"),
+        document.querySelectorAll(".booking-card")
       );
 
       return {
@@ -270,14 +270,14 @@ test("keeps booking cards within the viewport at common screen sizes", async ({
           return {
             left: rect.left,
             right: rect.right,
-            width: rect.width,
+            width: rect.width
           };
-        }),
+        })
       };
     });
 
     const distinctColumns = new Set(
-      geometry.cardRects.map((rect) => Math.round(rect.left)),
+      geometry.cardRects.map((rect) => Math.round(rect.left))
     );
 
     expect(distinctColumns.size).toBe(viewport.columns);
@@ -289,7 +289,7 @@ test("keeps booking cards within the viewport at common screen sizes", async ({
     }
 
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
   }
 });

@@ -27,7 +27,7 @@ describe("EventsService.getAvailability", () => {
         expect(result).toEqual({
             capacity: 10,
             booked: 3,
-            available: 7,
+            available: 7
         });
 
         expect(db.query).toHaveBeenCalledTimes(2);
@@ -39,16 +39,16 @@ describe("EventsService.getAvailability", () => {
 
         // Bookings and holds must be aggregated independently.
         expect(availabilityQuery).toMatch(
-            /SELECT event_id, COUNT\(\*\)::int AS booking_count\s+FROM bookings\s+WHERE status = 'confirmed'\s+GROUP BY event_id/i,
+            /SELECT event_id, COUNT\(\*\)::int AS booking_count\s+FROM bookings\s+WHERE status = 'confirmed'\s+GROUP BY event_id/i
         );
 
         expect(availabilityQuery).toMatch(
-            /SELECT event_id, COUNT\(\*\)::int AS hold_count\s+FROM booking_holds\s+WHERE status = 'active'\s+AND expires_at > statement_timestamp\(\)\s+GROUP BY event_id/i,
+            /SELECT event_id, COUNT\(\*\)::int AS hold_count\s+FROM booking_holds\s+WHERE status = 'active'\s+AND expires_at > statement_timestamp\(\)\s+GROUP BY event_id/i
         );
 
         // Availability subtracts both confirmed bookings and active holds.
         expect(availabilityQuery).toMatch(
-            /e\.capacity\s*-\s*COALESCE\(b\.booking_count,\s*0\)\s*-\s*COALESCE\(h\.hold_count,\s*0\)/i,
+            /e\.capacity\s*-\s*COALESCE\(b\.booking_count,\s*0\)\s*-\s*COALESCE\(h\.hold_count,\s*0\)/i
         );
     });
 
@@ -61,7 +61,7 @@ describe("EventsService.getAvailability", () => {
         expect(result).toEqual({
             capacity: 10,
             booked: 0,
-            available: 10,
+            available: 10
         });
 
         expect(db.query).toHaveBeenCalledTimes(2);

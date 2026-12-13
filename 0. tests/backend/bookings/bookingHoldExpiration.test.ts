@@ -14,7 +14,7 @@ describe("BookingHoldExpirationService", () => {
     beforeEach(() => {
         originalNodeEnv = process.env.NODE_ENV;
         db = {
-            query: createMockQuery().mockResolvedValue({ rows: [] }),
+            query: createMockQuery().mockResolvedValue({ rows: [] })
         };
 
         service = new BookingHoldExpirationService(asDatabaseService(db));
@@ -39,7 +39,7 @@ describe("BookingHoldExpirationService", () => {
     it("should expire eligible holds using a bounded, concurrency-safe query", async () => {
         process.env.NODE_ENV = "production";
         db.query.mockResolvedValueOnce({
-            rows: [{ id: 1 }, { id: 2 }],
+            rows: [{ id: 1 }, { id: 2 }]
         });
 
         await service.expireExpiredHolds();
@@ -48,7 +48,7 @@ describe("BookingHoldExpirationService", () => {
 
         expect(db.query).toHaveBeenCalledWith(
             expect.any(String),
-            [BOOKING_HOLD_EXPIRATION_BATCH_SIZE],
+            [BOOKING_HOLD_EXPIRATION_BATCH_SIZE]
         );
 
         const query = db.query.mock.calls[0][0];
@@ -58,7 +58,7 @@ describe("BookingHoldExpirationService", () => {
         expect(query).toMatch(/LIMIT \$1\s+FOR UPDATE SKIP LOCKED/i);
         expect(query).toMatch(/UPDATE booking_holds AS bh\s+SET status = 'expired'/i);
         expect(query).toMatch(/RETURNING bh\.id/i);
-        expect(logSpy).toHaveBeenCalledWith("Expired 2 booking hold(s).",);
+        expect(logSpy).toHaveBeenCalledWith("Expired 2 booking hold(s).");
     });
 
     it("should suppress successful expiration logs in test mode", async () => {
@@ -67,7 +67,7 @@ describe("BookingHoldExpirationService", () => {
 
         try {
             db.query.mockResolvedValueOnce({
-                rows: [{ id: 1 }, { id: 2 }],
+                rows: [{ id: 1 }, { id: 2 }]
             });
 
             await service.expireExpiredHolds();

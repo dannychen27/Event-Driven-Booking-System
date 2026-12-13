@@ -5,7 +5,7 @@ import { EventsService } from "../../../../4. backend/src/events/events.service"
 import { NaturalLanguageSearchService } from "../../../../4. backend/src/search/natural-language-search.service";
 
 
-import { COFFEE_MEETUP_SEARCH_RESULT_FIXTURE, } from "../../fixtures/events/eventSearchFixtures";
+import { COFFEE_MEETUP_SEARCH_RESULT_FIXTURE } from "../../fixtures/events/eventSearchFixtures";
 import { MAX_EVENT_SEARCH_KEYWORD_LENGTH } from "../../../../4. backend/src/constants/search.constants";
 
 
@@ -29,21 +29,21 @@ describe("EventsController.searchEvents", () => {
             getAllEvents: jest.fn(),
             getEvent: jest.fn(),
             getAvailability: jest.fn(),
-            searchEvents: jest.fn().mockResolvedValue([]),
+            searchEvents: jest.fn().mockResolvedValue([])
         };
 
         naturalLanguageSearchService = {
             searchNaturalLanguage: jest.fn().mockResolvedValue({
                 status: "success",
                 events: [],
-                appliedFilters: {},
+                appliedFilters: {}
             }),
-            searchWithKeyword: jest.fn().mockResolvedValue([]),
+            searchWithKeyword: jest.fn().mockResolvedValue([])
         };
 
         controller = new EventsController(
             service as unknown as EventsService,
-            naturalLanguageSearchService as unknown as NaturalLanguageSearchService,
+            naturalLanguageSearchService as unknown as NaturalLanguageSearchService
         );
     });
 
@@ -54,7 +54,7 @@ describe("EventsController.searchEvents", () => {
             const result = await controller.searchEvents(" coffee ");
 
             expect(naturalLanguageSearchService.searchWithKeyword).toHaveBeenCalledWith({
-                query: "coffee",
+                query: "coffee"
             });
 
             expect(result).toEqual(COFFEE_MEETUP_SEARCH_RESULT_FIXTURE);
@@ -68,15 +68,15 @@ describe("EventsController.searchEvents", () => {
                     state: "selected",
                     value: {
                         startDate: "2026-11-10",
-                        endDate: "2026-11-12",
-                    },
+                        endDate: "2026-11-12"
+                    }
                 },
                 time: {
                     state: "selected",
                     value: {
-                        timeOfDay: ["MORNING"],
-                    },
-                },
+                        timeOfDay: ["MORNING"]
+                    }
+                }
             };
 
             await controller.searchEvents(" coffee ", JSON.stringify(filters));
@@ -124,16 +124,16 @@ describe("EventsController.searchEvents", () => {
                         state: "selected" as const,
                         value: {
                             startDate: "2026-11-10",
-                            endDate: "2026-11-12",
-                        },
-                    },
-                },
+                            endDate: "2026-11-12"
+                        }
+                    }
+                }
             };
 
             const response = {
                 status: "success",
                 events: COFFEE_MEETUP_SEARCH_RESULT_FIXTURE,
-                appliedFilters: {},
+                appliedFilters: {}
             };
 
             naturalLanguageSearchService.searchNaturalLanguage
@@ -153,17 +153,17 @@ describe("EventsController.searchEvents", () => {
                     time: {
                         state: "selected" as const,
                         value: {
-                            timeOfDay: ["EVENING"] as const,
-                        },
-                    },
-                },
+                            timeOfDay: ["EVENING"] as const
+                        }
+                    }
+                }
             };
 
             naturalLanguageSearchService.searchNaturalLanguage
                 .mockResolvedValueOnce({
                     status: "success",
                     events: [],
-                    appliedFilters: {},
+                    appliedFilters: {}
                 });
 
             await controller.searchEventsInNaturalLanguage(request);
@@ -179,9 +179,9 @@ describe("EventsController.searchEvents", () => {
                     {
                         category: "date",
                         aiInterpretation: "Tomorrow",
-                        userSelection: "November 12, 2026",
-                    },
-                ],
+                        userSelection: "November 12, 2026"
+                    }
+                ]
             };
 
             naturalLanguageSearchService.searchNaturalLanguage
@@ -195,10 +195,10 @@ describe("EventsController.searchEvents", () => {
                             state: "selected",
                             value: {
                                 startDate: "2026-11-12",
-                                endDate: "2026-11-12",
-                            },
-                        },
-                    },
+                                endDate: "2026-11-12"
+                            }
+                        }
+                    }
                 });
 
             expect(result).toEqual(response);

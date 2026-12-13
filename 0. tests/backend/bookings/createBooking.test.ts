@@ -2,14 +2,14 @@ import { BookingsService } from "../../../4. backend/src/bookings/bookings.servi
 import { BOOKING_RESULT_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
 import {
     EVENT_NOT_FOUND_MESSAGE,
-    USER_NOT_FOUND_MESSAGE,
+    USER_NOT_FOUND_MESSAGE
 } from "../fixtures/shared/errorMessageFixtures";
 import {
     mockNoDuplicateBooking, mockDuplicateBooking,
     mockBookingCount,
     mockNoScheduleConflict, mockScheduleConflict,
     mockInsertedBooking,
-    mockNoActiveHold, mockNoHoldScheduleConflict,
+    mockNoActiveHold, mockNoHoldScheduleConflict
 } from "../helpers/bookingTestHelpers";
 import { mockUserExists, mockUserDoesNotExist } from "../helpers/usersTestHelpers";
 import { mockEventExists, mockEventDoesNotExist } from "../helpers/eventsTestHelpers"
@@ -17,11 +17,11 @@ import {
     asDatabaseService,
     createMockQuery,
     expectNthQuery,
-    mockTransaction,
+    mockTransaction
 } from "../../utils/testHelpers";
 import type {
     MockTransactionClient,
-    TransactionDatabase,
+    TransactionDatabase
 } from "../../utils/testHelpers";
 import { createRequestHash } from "../../../4. backend/src/bookings/bookings.service.helpers";
 
@@ -67,12 +67,12 @@ describe("BookingsService.createBooking", () => {
         expectNthQuery(client, 7, "JOIN events", [
             1,
             "2026-09-10T11:00:00Z",
-            "2026-09-10T10:00:00Z",
+            "2026-09-10T10:00:00Z"
         ]);
         expectNthQuery(client, 8, "FROM booking_holds h", [
             1,
             "2026-09-10T11:00:00Z",
-            "2026-09-10T10:00:00Z",
+            "2026-09-10T10:00:00Z"
         ]);
         expectNthQuery(client, 9, "INSERT INTO bookings", [1, 1]);
     });
@@ -110,7 +110,7 @@ describe("BookingsService.createBooking", () => {
         expectNthQuery(client, 2, "FROM idempotency_requests", [
             1,
             "create_booking",
-            idempotencyKey,
+            idempotencyKey
         ]);
 
         // Booking and idempotency record are persisted.
@@ -122,10 +122,10 @@ describe("BookingsService.createBooking", () => {
             createRequestHash({
                 operation: "create_booking",
                 user_id: 1,
-                resource_id: 1,
+                resource_id: 1
             }),
             201,
-            JSON.stringify(BOOKING_RESULT_FIXTURE),
+            JSON.stringify(BOOKING_RESULT_FIXTURE)
         ]);
     });
 
@@ -139,10 +139,10 @@ describe("BookingsService.createBooking", () => {
                 request_hash: createRequestHash({
                     operation: "create_booking",
                     user_id: 1,
-                    resource_id: 1,
+                    resource_id: 1
                 }),
-                response_body: BOOKING_RESULT_FIXTURE,
-            }],
+                response_body: BOOKING_RESULT_FIXTURE
+            }]
         });
 
         const result = await service.createBooking(1, 1, idempotencyKey);
@@ -154,17 +154,17 @@ describe("BookingsService.createBooking", () => {
         expectNthQuery(client, 2, "FROM idempotency_requests", [
             1,
             "create_booking",
-            idempotencyKey,
+            idempotencyKey
         ]);
 
         // Replay must not insert another booking or idempotency record.
         expect(client.query).not.toHaveBeenCalledWith(
             expect.stringContaining("INSERT INTO bookings"),
-            expect.anything(),
+            expect.anything()
         );
         expect(client.query).not.toHaveBeenCalledWith(
             expect.stringContaining("INSERT INTO idempotency_requests"),
-            expect.anything(),
+            expect.anything()
         );
     });
 
@@ -176,14 +176,14 @@ describe("BookingsService.createBooking", () => {
         client.query.mockResolvedValueOnce({
             rows: [{
                 request_hash: "a".repeat(64),
-                response_body: BOOKING_RESULT_FIXTURE,
-            }],
+                response_body: BOOKING_RESULT_FIXTURE
+            }]
         });
 
         await expect(
-            service.createBooking(1, 2, idempotencyKey),
+            service.createBooking(1, 2, idempotencyKey)
         ).rejects.toThrow(
-            "Idempotency-Key was already used with a different request",
+            "Idempotency-Key was already used with a different request"
         );
 
         // The conflict is detected before locking the event.
@@ -193,7 +193,7 @@ describe("BookingsService.createBooking", () => {
         expectNthQuery(client, 2, "FROM idempotency_requests", [
             1,
             "create_booking",
-            idempotencyKey,
+            idempotencyKey
         ]);
     });
 
@@ -289,7 +289,7 @@ describe("BookingsService.createBooking", () => {
         expectNthQuery(client, 7, "JOIN events", [
             1,
             "2026-09-10T11:00:00Z",
-            "2026-09-10T10:00:00Z",
+            "2026-09-10T10:00:00Z"
         ]);
     });
 });

@@ -1,9 +1,9 @@
 import {
     SEARCH_START_BOUNDARY,
-    SEARCH_END_BOUNDARY,
+    SEARCH_END_BOUNDARY
 } from "../fixtures/events/eventSearchFixtures";
 import {
-    validateSearchFilters,
+    validateSearchFilters
 } from "../../../4. backend/src/search/natural-language-search";
 import { MAX_EVENT_SEARCH_KEYWORD_LENGTH } from "../../../4. backend/src/constants/search.constants";
 
@@ -16,7 +16,7 @@ describe("validateSearchFilters", () => {
     it("should accept date boundaries", () => {
         const filters = {
             startAfter: SEARCH_START_BOUNDARY,
-            startBefore: SEARCH_END_BOUNDARY,
+            startBefore: SEARCH_END_BOUNDARY
         };
 
         expect(validateSearchFilters(filters)).toEqual(filters);
@@ -45,14 +45,14 @@ describe("validateSearchFilters", () => {
     it("should reject a start boundary that is not earlier than the end boundary", () => {
         expect(() => validateSearchFilters({
             startAfter: SEARCH_END_BOUNDARY,
-            startBefore: SEARCH_START_BOUNDARY,
+            startBefore: SEARCH_START_BOUNDARY
         })).toThrow();
     });
 
     it("should reject unknown fields", () => {
         expect(() => validateSearchFilters({
             keyword: "coffee",
-            sql: "DROP TABLE events",
+            sql: "DROP TABLE events"
         })).toThrow();
     });
 });

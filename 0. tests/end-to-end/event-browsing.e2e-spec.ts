@@ -6,13 +6,13 @@ import {
     E2E_CALENDAR_RANGE,
     E2E_EVENT_DATE,
     E2E_FULL_EVENT_FIXTURE,
-    E2E_TEST_EVENT_FIXTURE,
+    E2E_TEST_EVENT_FIXTURE
 } from "./fixtures/events/eventFixtures";
 import {
     expectExactKeys,
     PUBLIC_EVENT_AVAILABILITY_RESPONSE_KEYS,
     PUBLIC_EVENT_DETAIL_RESPONSE_KEYS,
-    PUBLIC_EVENT_RESPONSE_KEYS,
+    PUBLIC_EVENT_RESPONSE_KEYS
 } from "./helpers/responseShapeAssertions";
 
 describe("Event browsing (E2E)", () => {
@@ -21,7 +21,7 @@ describe("Event browsing (E2E)", () => {
     beforeAll(async () => {
         const moduleFixture: TestingModule =
             await Test.createTestingModule({
-                imports: [AppModule],
+                imports: [AppModule]
             }).compile();
 
         app = moduleFixture.createNestApplication();
@@ -49,9 +49,9 @@ describe("Event browsing (E2E)", () => {
                 expect.objectContaining({
                     id: E2E_TEST_EVENT_FIXTURE.id,
                     name: E2E_TEST_EVENT_FIXTURE.name,
-                    venue_id: E2E_TEST_EVENT_FIXTURE.venue_id,
-                }),
-            ]),
+                    venue_id: E2E_TEST_EVENT_FIXTURE.venue_id
+                })
+            ])
         );
     });
 
@@ -66,7 +66,7 @@ describe("Event browsing (E2E)", () => {
             id: E2E_TEST_EVENT_FIXTURE.id,
             name: E2E_TEST_EVENT_FIXTURE.name,
             venue_id: E2E_TEST_EVENT_FIXTURE.venue_id,
-            capacity: E2E_TEST_EVENT_FIXTURE.capacity,
+            capacity: E2E_TEST_EVENT_FIXTURE.capacity
         });
 
         expect(response.body.start_time).toEqual(expect.any(String));
@@ -83,7 +83,7 @@ describe("Event browsing (E2E)", () => {
         expect(response.body).toMatchObject({
             capacity: E2E_FULL_EVENT_FIXTURE.capacity,
             booked: 1,
-            available: 0,
+            available: 0
         });
     });
 
@@ -99,7 +99,7 @@ describe("Event browsing (E2E)", () => {
             .expect(200);
 
         expect(response.headers["x-request-id"]).toMatch(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
         );
     });
 
@@ -123,10 +123,10 @@ describe("Event browsing (E2E)", () => {
                         state: "selected",
                         value: {
                             startDate: E2E_EVENT_DATE,
-                            endDate: E2E_EVENT_DATE,
-                        },
-                    },
-                },
+                            endDate: E2E_EVENT_DATE
+                        }
+                    }
+                }
             })
             .expect(201);
 
@@ -141,22 +141,22 @@ describe("Event browsing (E2E)", () => {
                     id: 1,
                     name: "E2E Test Event",
                     venue_name: "E2E Test Venue",
-                    venue_address: "1 Test Street",
+                    venue_address: "1 Test Street"
                 }),
                 expect.objectContaining({
                     id: 2,
-                    name: "E2E Conflicting Event",
+                    name: "E2E Conflicting Event"
                 }),
                 expect.objectContaining({
                     id: 3,
-                    name: "E2E Full Event",
-                }),
-            ]),
+                    name: "E2E Full Event"
+                })
+            ])
         );
 
         expect(response.body.appliedFilters).toMatchObject({
             startAfter: E2E_CALENDAR_RANGE.startAfter,
-            startBefore: E2E_CALENDAR_RANGE.startBefore,
+            startBefore: E2E_CALENDAR_RANGE.startBefore
         });
     });
 });

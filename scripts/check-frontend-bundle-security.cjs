@@ -17,7 +17,7 @@ const PRIVATE_ENV_NAMES = [
   "FRONTEND_ORIGIN",
   "GEMINI_API_KEY",
   "PGPASSWORD",
-  "PGUSER",
+  "PGUSER"
 ];
 
 const SECRET_ENV_NAMES = [
@@ -25,7 +25,7 @@ const SECRET_ENV_NAMES = [
   "DB_PASSWORD",
   "GEMINI_API_KEY",
   "PGPASSWORD",
-  "AWS_SECRET_ACCESS_KEY",
+  "AWS_SECRET_ACCESS_KEY"
 ];
 
 function collectSecretValues() {
@@ -33,7 +33,7 @@ function collectSecretValues() {
 
   if (fs.existsSync(envFile)) {
     const dotenvPath = require.resolve("dotenv", {
-      paths: [path.join(projectRoot, "4. backend")],
+      paths: [path.join(projectRoot, "4. backend")]
     });
     const dotenv = require(dotenvPath);
     fileEnvironment = dotenv.parse(fs.readFileSync(envFile));
@@ -51,7 +51,7 @@ function collectSecretValues() {
       secrets.push({
         name,
         value,
-        source: processValue ? "process.env" : ".env",
+        source: processValue ? "process.env" : ".env"
       });
     }
   }
@@ -94,7 +94,7 @@ function printCheckResult(label, checkedFiles, matchedFiles, details = "") {
   console.log(
     `    Matches: ${
       matchedFiles.length > 0 ? matchedFiles.join(", ") : "none"
-    }`,
+    }`
   );
 }
 
@@ -102,7 +102,7 @@ function printCheckResult(label, checkedFiles, matchedFiles, details = "") {
 
 if (!fs.existsSync(distDirectory)) {
   console.error(
-    "FAIL: Frontend production bundle not found. Run the frontend build first.",
+    "FAIL: Frontend production bundle not found. Run the frontend build first."
   );
   process.exit(1);
 }
@@ -115,31 +115,31 @@ if (absoluteFiles.length === 0) {
 }
 
 const files = absoluteFiles.map((file) =>
-    path.relative(projectRoot, file),
+    path.relative(projectRoot, file)
 );
 
 const fileContents = absoluteFiles.map((file) => ({
   path: path.relative(projectRoot, file),
-  content: fs.readFileSync(file, "utf8"),
+  content: fs.readFileSync(file, "utf8")
 }));
 
 const credentialPatterns = [
   {
     label: "PostgreSQL connection URL",
-    pattern: /\bpostgres(?:ql)?:\/\/[^\s"'`]+/i,
+    pattern: /\bpostgres(?:ql)?:\/\/[^\s"'`]+/i
   },
   {
     label: "Google API key",
-    pattern: /\bAIza[0-9A-Za-z_-]{30,}\b/,
+    pattern: /\bAIza[0-9A-Za-z_-]{30,}\b/
   },
   {
     label: "AWS access key",
-    pattern: /\bAKIA[0-9A-Z]{16}\b/,
+    pattern: /\bAKIA[0-9A-Z]{16}\b/
   },
   {
     label: "PEM private key",
-    pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/,
-  },
+    pattern: /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/
+  }
 ];
 
 const secrets = collectSecretValues();
@@ -153,7 +153,7 @@ const privateNameResults = PRIVATE_ENV_NAMES.map((name) => {
 
   for (const file of matchedFiles) {
     findings.push(
-      `${file}: private environment variable name (${name})`,
+      `${file}: private environment variable name (${name})`
     );
   }
 
@@ -167,14 +167,14 @@ const secretResults = secrets.map((secret) => {
 
   for (const file of matchedFiles) {
     findings.push(
-      `${file}: populated private environment value (${secret.name})`,
+      `${file}: populated private environment value (${secret.name})`
     );
   }
 
   return {
     name: secret.name,
     source: secret.source,
-    matchedFiles,
+    matchedFiles
   };
 });
 
@@ -185,13 +185,13 @@ const credentialResults = credentialPatterns.map((credential) => {
 
   for (const file of matchedFiles) {
     findings.push(
-      `${file}: credential pattern (${credential.label})`,
+      `${file}: credential pattern (${credential.label})`
     );
   }
 
   return {
     label: credential.label,
-    matchedFiles,
+    matchedFiles
   };
 });
 
@@ -218,7 +218,7 @@ for (const result of secretResults) {
     result.name,
     files,
     result.matchedFiles,
-    ` (source: ${result.source})`,
+    ` (source: ${result.source})`
   );
 }
 
@@ -229,7 +229,7 @@ for (const result of credentialResults) {
 
 if (findings.length > 0) {
   console.error(
-    "\nFAIL: Potential private configuration exposure in frontend bundle.",
+    "\nFAIL: Potential private configuration exposure in frontend bundle."
   );
 
   for (const finding of [...new Set(findings)]) {
@@ -237,7 +237,7 @@ if (findings.length > 0) {
   }
 
   console.error(
-    "Sensitive values are intentionally omitted from this report.",
+    "Sensitive values are intentionally omitted from this report."
   );
   process.exit(1);
 }

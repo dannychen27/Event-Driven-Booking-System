@@ -17,11 +17,11 @@ describe("BookingsController", () => {
             confirmHold: jest.fn(),
             cancelHold: jest.fn(),
             cancelBooking: jest.fn(),
-            getBookingHistory: jest.fn(),
+            getBookingHistory: jest.fn()
         };
 
         controller = new BookingsController(
-            bookingsService as unknown as BookingsService,
+            bookingsService as unknown as BookingsService
         );
     });
 
@@ -32,7 +32,7 @@ describe("BookingsController", () => {
             expect(bookingsService.createBooking).toHaveBeenCalledWith(
                 7,
                 42,
-                "booking-key-123",
+                "booking-key-123"
             );
         });
 
@@ -42,7 +42,7 @@ describe("BookingsController", () => {
             expect(bookingsService.createBooking).toHaveBeenCalledWith(
                 7,
                 42,
-                undefined,
+                undefined
             );
         });
     });
@@ -54,7 +54,7 @@ describe("BookingsController", () => {
             expect(bookingsService.confirmHold).toHaveBeenCalledWith(
                 7,
                 10,
-                "hold-key-123",
+                "hold-key-123"
             );
         });
 
@@ -64,7 +64,7 @@ describe("BookingsController", () => {
             expect(bookingsService.confirmHold).toHaveBeenCalledWith(
                 7,
                 10,
-                undefined,
+                undefined
             );
         });
     });

@@ -5,7 +5,7 @@ import type {
     HoldExpirationTestCase,
     HoldStatusCount,
     HoldStatusRecord,
-    IndexNameRecord,
+    IndexNameRecord
 } from "../types/bookings/bookingHoldExpiration.types";
 
 import { DatabaseService } from "../../../4. backend/src/database/database.service";
@@ -37,7 +37,7 @@ describe("booking hold expiration cleanup", () => {
             { status: "active", expired: false, expected: "active" },
             { status: "confirmed", expired: true, expected: "confirmed" },
             { status: "cancelled", expired: true, expected: "cancelled" },
-            { status: "expired", expired: true, expected: "expired" },
+            { status: "expired", expired: true, expected: "expired" }
         ];
 
         const holdIds: number[] = [];
@@ -56,11 +56,11 @@ describe("booking hold expiration cleanup", () => {
                 WHERE id = ANY($1::int[])
                 ORDER BY id;
             `,
-            [holdIds],
+            [holdIds]
         );
 
         expect(result.rows.map(row => row.status)).toEqual(
-            cases.map(testCase => testCase.expected),
+            cases.map(testCase => testCase.expected)
         );
     });
 
@@ -84,7 +84,7 @@ describe("booking hold expiration cleanup", () => {
                     'active'
                 FROM unnest($1::int[]) AS event_ids(event_id);
             `,
-            [batchEventIds],
+            [batchEventIds]
         );
 
         await service.expireExpiredHolds();
@@ -96,7 +96,7 @@ describe("booking hold expiration cleanup", () => {
                 WHERE event_id = ANY($1::int[])
                 GROUP BY status;
             `,
-            [batchEventIds],
+            [batchEventIds]
         );
 
         const counts = Object.fromEntries(
@@ -105,7 +105,7 @@ describe("booking hold expiration cleanup", () => {
 
         expect(counts).toEqual({
             expired: BOOKING_HOLD_EXPIRATION_BATCH_SIZE,
-            active: 1,
+            active: 1
         });
     });
 
@@ -121,7 +121,7 @@ describe("booking hold expiration cleanup", () => {
                     WHERE id = $1
                         FOR UPDATE;
                 `,
-                [holdId],
+                [holdId]
             );
 
             await service.expireExpiredHolds();
@@ -132,7 +132,7 @@ describe("booking hold expiration cleanup", () => {
                     FROM booking_holds
                     WHERE id = $1;
                 `,
-                [holdId],
+                [holdId]
             );
 
             expect(result.rows[0].status).toBe("active");
@@ -146,7 +146,7 @@ describe("booking hold expiration cleanup", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [holdId],
+            [holdId]
         );
 
         expect(result.rows[0].status).toBe("expired");
@@ -159,7 +159,7 @@ describe("booking hold expiration cleanup", () => {
                 FROM pg_indexes
                 WHERE schemaname = current_schema()
                   AND indexname = 'idx_booking_holds_expiration';
-            `,
+            `
         );
 
         expect(result.rows).toHaveLength(1);

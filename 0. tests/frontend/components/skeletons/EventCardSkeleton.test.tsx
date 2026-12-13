@@ -7,7 +7,7 @@ import EventCardSkeleton from "../../../../3. frontend/src/components/ui/skeleto
 
 function getDirectMetadataRows(card: Element) {
   return Array.from(card.children).filter((child) =>
-    child.classList.contains("card-metadata-label"),
+    child.classList.contains("card-metadata-label")
   );
 }
 
@@ -20,13 +20,13 @@ describe("EventCardSkeleton", () => {
 
       expect(card).toBeInTheDocument();
       expect(
-        card?.querySelector(".event-card__image-wrapper"),
+        card?.querySelector(".event-card__image-wrapper")
       ).toBeInTheDocument();
       expect(
-        card?.querySelector(".event-card-skeleton__image"),
+        card?.querySelector(".event-card-skeleton__image")
       ).toBeInTheDocument();
       expect(
-        card?.querySelector(".event-card-header h2"),
+        card?.querySelector(".event-card-header h2")
       ).toBeInTheDocument();
     });
 
@@ -35,8 +35,8 @@ describe("EventCardSkeleton", () => {
 
       expect(
         container.querySelectorAll(
-          ".event-card-skeleton__description .skeleton",
-        ),
+          ".event-card-skeleton__description .skeleton"
+        )
       ).toHaveLength(10);
     });
 
@@ -47,7 +47,7 @@ describe("EventCardSkeleton", () => {
           isBooked={false}
           bookingHistoryStatus="ready"
           onBookingCreated={() => {}}
-        />,
+        />
       );
 
       const skeleton = render(<EventCardSkeleton />);
@@ -68,11 +68,11 @@ describe("EventCardSkeleton", () => {
       expect(getDirectMetadataRows(skeletonCard!)).toHaveLength(2);
 
       expect(
-        skeletonCard?.querySelector(".event-card-skeleton__date"),
+        skeletonCard?.querySelector(".event-card-skeleton__date")
       ).toBeInTheDocument();
 
       expect(
-        skeletonCard?.querySelector(".event-card-skeleton__attendance"),
+        skeletonCard?.querySelector(".event-card-skeleton__attendance")
       ).toBeInTheDocument();
     });
 
@@ -83,19 +83,19 @@ describe("EventCardSkeleton", () => {
       const children = Array.from(card!.children);
 
       const detailsIndex = children.findIndex((child) =>
-        child.classList.contains("event-card-details"),
+        child.classList.contains("event-card-details")
       );
 
       const dateIndex = children.findIndex((child) =>
-        child.classList.contains("event-card-skeleton__date"),
+        child.classList.contains("event-card-skeleton__date")
       );
 
       const attendanceIndex = children.findIndex((child) =>
-        child.classList.contains("event-card-skeleton__attendance"),
+        child.classList.contains("event-card-skeleton__attendance")
       );
 
       const actionIndex = children.findIndex((child) =>
-        child.classList.contains("event-card-skeleton__action"),
+        child.classList.contains("event-card-skeleton__action")
       );
 
       expect(detailsIndex).toBeGreaterThan(-1);
@@ -108,11 +108,11 @@ describe("EventCardSkeleton", () => {
       const { container } = render(<EventCardSkeleton />);
 
       expect(
-        container.querySelector(".event-card-skeleton__action"),
+        container.querySelector(".event-card-skeleton__action")
       ).toBeInTheDocument();
 
       expect(
-        container.querySelector(".event-card-skeleton__booked-badge"),
+        container.querySelector(".event-card-skeleton__booked-badge")
       ).not.toBeInTheDocument();
     });
   });

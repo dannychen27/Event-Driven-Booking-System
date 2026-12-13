@@ -13,7 +13,7 @@ const COVERAGE_SUMMARIES = {
   frontend: path.join(
       ROOT_DIR,
       "3. frontend/coverage/coverage-summary.json"
-  ),
+  )
 };
 
 function getTestReportPath(project) {
@@ -56,7 +56,7 @@ function readCoverageSummary(filename) {
     statements: total.statements.pct,
     branches: total.branches.pct,
     functions: total.functions.pct,
-    lines: total.lines.pct,
+    lines: total.lines.pct
   };
 }
 
@@ -84,7 +84,7 @@ function readTestCounts(filename) {
   return {
     passed: numPassedTests,
     failed: numFailedTests,
-    total: numTotalTests,
+    total: numTotalTests
   };
 }
 
@@ -97,7 +97,7 @@ function getTorontoTimestamp(date) {
     minute: "2-digit",
     second: "2-digit",
     hour12: true,
-    timeZone: "America/Toronto",
+    timeZone: "America/Toronto"
   }).format(date);
 }
 
@@ -106,7 +106,7 @@ function getGitValue(args) {
     return execFileSync("git", args, {
       cwd: ROOT_DIR,
       encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
+      stdio: ["ignore", "pipe", "ignore"]
     }).trim();
   } catch {
     return "";
@@ -193,7 +193,7 @@ function createCoverageMetadata() {
 
     backendTestFailureRate: getRate(backend.failed, backend.total),
     frontendTestFailureRate: getRate(frontend.failed, frontend.total),
-    totalTestsFailureRate: getRate(backend.failed + frontend.failed, backend.total + frontend.total),
+    totalTestsFailureRate: getRate(backend.failed + frontend.failed, backend.total + frontend.total)
   };
 
   const sourceRunId = process.env.COVERAGE_SOURCE_RUN_ID;
@@ -257,7 +257,7 @@ function writeCoverageHistoryRecord(metadata) {
     runId: metadata.sourceRunId,
     runAttempt: metadata.sourceRunAttempt,
     runStartedAt: metadata.sourceRunStartedAt,
-    ...metadata,
+    ...metadata
   };
 
   fs.mkdirSync(path.dirname(outputPath), { recursive: true });

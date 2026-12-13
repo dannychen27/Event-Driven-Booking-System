@@ -52,14 +52,14 @@ if (
   mode !== "verify"
 ) {
   throw new Error(
-    'SMOKE_PERSISTENCE_MODE must be either "baseline" or "verify".',
+    'SMOKE_PERSISTENCE_MODE must be either "baseline" or "verify".'
   );
 }
 
 const persistenceDescribe = enabled ? describe : describe.skip;
 const baselinePath = resolve(
   __dirname,
-  "../../../test-logs/production-persistence-baseline.json",
+  "../../../test-logs/production-persistence-baseline.json"
 );
 
 function getUserId(): number {
@@ -83,7 +83,7 @@ async function captureSnapshot(userId: number): Promise<PersistenceSnapshot> {
     await Promise.all([
       getJson<VenueRecord[]>("/venues"),
       getJson<EventRecord[]>("/events"),
-      getJson<BookingRecord[]>(`/users/${userId}/bookings`),
+      getJson<BookingRecord[]>(`/users/${userId}/bookings`)
     ]);
 
   expect(venuesResponse.status).toBe(200);
@@ -99,7 +99,7 @@ async function captureSnapshot(userId: number): Promise<PersistenceSnapshot> {
       id,
       name,
       address,
-      venue_type,
+      venue_type
     }))
     .sort((a, b) => a.id - b.id);
 
@@ -110,7 +110,7 @@ async function captureSnapshot(userId: number): Promise<PersistenceSnapshot> {
       venue_id,
       start_time,
       end_time,
-      capacity,
+      capacity
     }))
     .sort((a, b) => a.id - b.id);
 
@@ -122,15 +122,15 @@ async function captureSnapshot(userId: number): Promise<PersistenceSnapshot> {
         event_id,
         status,
         created_at,
-        cancelled_at,
+        cancelled_at
       }) => ({
         id,
         user_id,
         event_id,
         status,
         created_at,
-        cancelled_at,
-      }),
+        cancelled_at
+      })
     )
     .sort((a, b) => a.id - b.id);
 
@@ -154,21 +154,21 @@ persistenceDescribe("Production persistence verification", () => {
         schemaVersion: 1,
         capturedAt: new Date().toISOString(),
         userId,
-        snapshot,
+        snapshot
       };
 
       await mkdir(dirname(baselinePath), { recursive: true });
       await writeFile(
         baselinePath,
         `${JSON.stringify(baseline, null, 2)}\n`,
-        "utf8",
+        "utf8"
       );
 
       console.log(`Production persistence baseline saved: ${baselinePath}`);
       console.log(
         `Captured ${snapshot.venues.length} venues, ` +
           `${snapshot.events.length} events, and ` +
-          `${snapshot.bookings.length} bookings.`,
+          `${snapshot.bookings.length} bookings.`
       );
     });
   }

@@ -14,13 +14,13 @@ function ModalBody() {
 const confirmActions = (onClick: () => void) => [
     {
         label: "Confirm",
-        onClick,
-    },
+        onClick
+    }
 ];
 
 export function renderModal({
     withActions = true,
-    onClick = () => {},
+    onClick = () => {}
 }: {
     withActions?: boolean;
     onClick?: () => void;

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
     createBooking,
     getBookingHistory,
-    cancelBooking,
+    cancelBooking
 } from "../../../3. frontend/src/api/bookings";
 import { apiBookingFixture } from "../fixtures/bookings/bookingFixtures";
 import { mockFetchResponse } from "../helpers/apiTestHelpers";
@@ -23,10 +23,10 @@ describe("createBooking", () => {
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
+                    "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ user_id: 1 }),
-            },
+                body: JSON.stringify({ user_id: 1 })
+            }
         );
     });
 
@@ -41,10 +41,10 @@ describe("createBooking", () => {
         ["Event is full", "This event is fully booked."],
         [
             "conflicting booking",
-            "You already have another booking that conflicts with this event.",
+            "You already have another booking that conflicts with this event."
         ],
         ["User not found", "The user was not found."],
-        ["Event not found", "The event was not found."],
+        ["Event not found", "The event was not found."]
     ])("translates backend error %s", async (message, expectedMessage) => {
         mockFetchResponse({ message }, { ok: false });
 
@@ -91,7 +91,7 @@ describe("cancelBooking", () => {
     const cancelledBookingResponse = {
         ...apiBookingFixture,
         status: "cancelled" as const,
-        cancelled_at: "2026-09-06T12:34:56.000Z",
+        cancelled_at: "2026-09-06T12:34:56.000Z"
     };
 
     it("sends a DELETE request with the user ID", async () => {
@@ -104,10 +104,10 @@ describe("cancelBooking", () => {
             {
                 method: "DELETE",
                 headers: {
-                    "Content-Type": "application/json",
+                    "Content-Type": "application/json"
                 },
-                body: JSON.stringify({ user_id: 1 }),
-            },
+                body: JSON.stringify({ user_id: 1 })
+            }
         );
     });
 

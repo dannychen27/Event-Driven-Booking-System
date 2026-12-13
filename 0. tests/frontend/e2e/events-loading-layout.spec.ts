@@ -8,14 +8,14 @@ const viewportProfiles = [
   { name: "breakpoint", width: 1000, height: 800, layout: "stacked" },
   { name: "tablet landscape", width: 1024, height: 768, layout: "columns" },
   { name: "desktop", width: 1440, height: 900, layout: "columns" },
-  { name: "large desktop", width: 1920, height: 1080, layout: "columns" },
+  { name: "large desktop", width: 1920, height: 1080, layout: "columns" }
 ] as const;
 
 for (const viewport of viewportProfiles) {
   test(`${viewport.name} (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     await page.goto("/events?skeleton=events");
@@ -24,17 +24,17 @@ for (const viewport of viewportProfiles) {
 
     await expect(eventsPage).toHaveAttribute("aria-busy", "true");
     await expect(
-      page.getByRole("status").filter({ hasText: "Loading events..." }),
+      page.getByRole("status").filter({ hasText: "Loading events..." })
     ).toBeAttached();
 
     await expect(page.locator(".events-page__search-row")).toBeVisible();
     await expect(
-      page.locator(".events-page__search-row .events-search-disclosure"),
+      page.locator(".events-page__search-row .events-search-disclosure")
     ).toHaveCount(2);
 
     await expect(page.locator(".events-page__sidebar")).toBeVisible();
     await expect(
-      page.locator(".calendar-search-disclosure"),
+      page.locator(".calendar-search-disclosure")
     ).toBeVisible();
 
     await expect(page.locator(".events-page__results")).toBeVisible();
@@ -45,14 +45,14 @@ for (const viewport of viewportProfiles) {
         searchRow: ".events-page__search-row",
         sidebar: ".events-page__sidebar",
         results: ".events-page__results",
-        grid: ".events-page__grid",
+        grid: ".events-page__grid"
       };
 
       const elements = Object.fromEntries(
         Object.entries(selectors).map(([key, selector]) => [
           key,
-          document.querySelector(selector),
-        ]),
+          document.querySelector(selector)
+        ])
       );
 
       if (
@@ -72,7 +72,7 @@ for (const viewport of viewportProfiles) {
           y: bounds.y,
           right: bounds.right,
           bottom: bounds.bottom,
-          width: bounds.width,
+          width: bounds.width
         };
       };
 
@@ -83,10 +83,10 @@ for (const viewport of viewportProfiles) {
         grid: rect(elements.grid),
         cards: Array.from(
           document.querySelectorAll(".event-card-skeleton"),
-          rect,
+          rect
         ),
         viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
+        documentWidth: document.documentElement.scrollWidth
       };
     });
 
@@ -95,30 +95,30 @@ for (const viewport of viewportProfiles) {
       geometry.sidebar,
       geometry.results,
       geometry.grid,
-      ...geometry.cards,
+      ...geometry.cards
     ]) {
       expect(region.width).toBeGreaterThan(0);
       expect(region.x).toBeGreaterThanOrEqual(0);
       expect(region.right).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
 
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     expect(geometry.grid.width).toBeGreaterThan(0);
 
     if (viewport.layout === "columns") {
       expect(geometry.sidebar.right).toBeLessThanOrEqual(
-        geometry.results.x,
+        geometry.results.x
       );
       expect(Math.abs(geometry.sidebar.y - geometry.results.y))
         .toBeLessThanOrEqual(1);
     } else {
       expect(geometry.results.y).toBeGreaterThanOrEqual(
-        geometry.sidebar.bottom,
+        geometry.sidebar.bottom
       );
     }
   });

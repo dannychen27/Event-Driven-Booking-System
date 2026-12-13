@@ -15,7 +15,7 @@ describe("TimeFormatToggle", () => {
                 <div aria-label="Bookings">
                     <TimeFormatToggle />
                 </div>
-            </TimeFormatProvider>,
+            </TimeFormatProvider>
         );
 
         const eventsToggle = within(screen.getByLabelText("Events"));

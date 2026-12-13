@@ -9,7 +9,7 @@ export const PUBLIC_EVENT_RESPONSE_KEYS = [
     "start_time",
     "venue_address",
     "venue_id",
-    "venue_name",
+    "venue_name"
 ] as const;
 
 export const PUBLIC_EVENT_DETAIL_RESPONSE_KEYS = [
@@ -22,13 +22,13 @@ export const PUBLIC_EVENT_DETAIL_RESPONSE_KEYS = [
     "start_time",
     "venue_address",
     "venue_id",
-    "venue_name",
+    "venue_name"
 ] as const;
 
 export const PUBLIC_EVENT_AVAILABILITY_RESPONSE_KEYS = [
     "available",
     "booked",
-    "capacity",
+    "capacity"
 ] as const;
 
 export const PUBLIC_VENUE_RESPONSE_KEYS = [
@@ -40,7 +40,7 @@ export const PUBLIC_VENUE_RESPONSE_KEYS = [
     "image_url",
     "name",
     "transit_info",
-    "venue_type",
+    "venue_type"
 ] as const;
 
 export const BOOKING_CREATE_RESPONSE_KEYS = [
@@ -48,7 +48,7 @@ export const BOOKING_CREATE_RESPONSE_KEYS = [
     "event_id",
     "id",
     "status",
-    "user_id",
+    "user_id"
 ] as const;
 
 export const BOOKING_HISTORY_RESPONSE_KEYS = [
@@ -63,12 +63,12 @@ export const BOOKING_HISTORY_RESPONSE_KEYS = [
     "status",
     "user_id",
     "venue_address",
-    "venue_name",
+    "venue_name"
 ] as const;
 
 export function expectExactKeys(
     value: unknown,
-    expectedKeys: readonly string[],
+    expectedKeys: readonly string[]
 ): void {
     if (
         value === null ||

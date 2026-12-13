@@ -1,7 +1,7 @@
 import {
     ConflictException,
     ForbiddenException,
-    NotFoundException,
+    NotFoundException
 } from "@nestjs/common";
 
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
@@ -11,11 +11,11 @@ import {
     BOOKING_SERVICE_INTEGRATION_EVENT_IDS,
     BOOKING_SERVICE_INTEGRATION_EVENT_LIST,
     BOOKING_SERVICE_INTEGRATION_EVENTS,
-    BOOKING_SERVICE_INTEGRATION_USERS,
+    BOOKING_SERVICE_INTEGRATION_USERS
 } from "../fixtures/bookings/bookingServiceFixtures";
 import {
     expectOneFulfilledAndOneRejected,
-    expireHold,
+    expireHold
 } from "../helpers/bookingServiceIntegrationTestHelpers";
 import { pauseTransactionAfterQuery } from "./helpers/databaseTestHelpers";
 import {
@@ -23,12 +23,12 @@ import {
     HOLD_STATUS_UPDATE_MATCHER,
     USER_ROW_LOCK_WAIT_QUERY,
     LOCK_WAIT_TIMEOUT_MS,
-    LOCK_WAIT_POLL_INTERVAL_MS,
+    LOCK_WAIT_POLL_INTERVAL_MS
 } from "./helpers/bookingHoldRaceTestHelpers";
 
 import type {
     RaceOperation,
-    LockWaitQueryResult,
+    LockWaitQueryResult
 } from "../types/bookingHoldRace.types";
 
 
@@ -53,38 +53,38 @@ describe("hold cancellation", () => {
                     event.venue_id,
                     event.start_time,
                     event.end_time,
-                    event.capacity,
-                ],
+                    event.capacity
+                ]
             );
         }
     });
 
     afterEach(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
     });
 
     afterAll(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM events WHERE id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.onModuleDestroy();
@@ -102,7 +102,7 @@ describe("hold cancellation", () => {
             id: hold.id,
             user_id: userId,
             event_id: eventId,
-            status: "cancelled",
+            status: "cancelled"
         });
 
         const result = await db.query<BookingHoldStatusRecord>(
@@ -111,7 +111,7 @@ describe("hold cancellation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -124,7 +124,7 @@ describe("hold cancellation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -139,7 +139,7 @@ describe("hold cancellation", () => {
         const hold = await service.createHold(ownerId, eventId);
 
         await expect(
-            service.cancelHold(otherUserId, hold.id),
+            service.cancelHold(otherUserId, hold.id)
         ).rejects.toBeInstanceOf(ForbiddenException);
 
         const result = await db.query<BookingHoldStatusRecord>(
@@ -148,7 +148,7 @@ describe("hold cancellation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -170,13 +170,13 @@ describe("hold cancellation", () => {
                     SET status = $1
                     WHERE id = $2;
                 `,
-                [status, hold.id],
+                [status, hold.id]
             );
 
             await expect(
-                service.cancelHold(userId, hold.id),
+                service.cancelHold(userId, hold.id)
             ).rejects.toThrow(
-                `Booking hold ${hold.id} is no longer active`,
+                `Booking hold ${hold.id} is no longer active`
             );
 
             const result = await db.query<BookingHoldStatusRecord>(
@@ -185,12 +185,12 @@ describe("hold cancellation", () => {
                     FROM booking_holds
                     WHERE id = $1;
                 `,
-                [hold.id],
+                [hold.id]
             );
 
             expect(result.rows).toHaveLength(1);
             expect(result.rows[0].status).toBe(status);
-        },
+        }
     );
 
 
@@ -203,9 +203,9 @@ describe("hold cancellation", () => {
         await expireHold(db, hold.id);
 
         await expect(
-            service.cancelHold(userId, hold.id),
+            service.cancelHold(userId, hold.id)
         ).rejects.toThrow(
-            `Booking hold ${hold.id} has expired`,
+            `Booking hold ${hold.id} has expired`
         );
 
         const result = await db.query<BookingHoldStatusRecord>(
@@ -214,7 +214,7 @@ describe("hold cancellation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -227,7 +227,7 @@ describe("hold cancellation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -238,8 +238,8 @@ describe("hold cancellation", () => {
         await expect(
             service.cancelHold(
                 BOOKING_SERVICE_INTEGRATION_USERS.primary,
-                -1,
-            ),
+                -1
+            )
         ).rejects.toBeInstanceOf(NotFoundException);
     });
 
@@ -252,15 +252,15 @@ describe("hold cancellation", () => {
 
         const results = await Promise.allSettled([
             service.cancelHold(userId, hold.id),
-            service.cancelHold(userId, hold.id),
+            service.cancelHold(userId, hold.id)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
 
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
-                reason: expect.any(ConflictException),
-            }),
+                reason: expect.any(ConflictException)
+            })
         );
 
         const result = await db.query<BookingHoldStatusRecord>(
@@ -269,7 +269,7 @@ describe("hold cancellation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -282,7 +282,7 @@ describe("hold cancellation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -356,15 +356,15 @@ describe("hold cancellation", () => {
 
             const [firstResult, competingResult] = await Promise.allSettled([
                 firstOperation!,
-                competingOperation!,
+                competingOperation!
             ]);
 
             expect(firstResult.status).toBe("fulfilled");
             expect(competingResult).toEqual(
                 expect.objectContaining({
                     status: "rejected",
-                    reason: expect.any(ConflictException),
-                }),
+                    reason: expect.any(ConflictException)
+                })
             );
 
             const holdResult = await db.query<BookingHoldStatusRecord>(
@@ -373,7 +373,7 @@ describe("hold cancellation", () => {
                     FROM booking_holds
                     WHERE id = $1;
                 `,
-                [hold.id],
+                [hold.id]
             );
 
             expect(holdResult.rows).toHaveLength(1);
@@ -385,7 +385,7 @@ describe("hold cancellation", () => {
                     WHERE user_id = $1
                       AND event_id = $2;
                 `,
-                [userId, eventId],
+                [userId, eventId]
             );
 
             if (firstWinner === "cancellation") {
@@ -395,6 +395,6 @@ describe("hold cancellation", () => {
                 expect(holdResult.rows[0].status).toBe("confirmed");
                 expect(bookingResult.rows).toHaveLength(1);
             }
-        },
+        }
     );
 });

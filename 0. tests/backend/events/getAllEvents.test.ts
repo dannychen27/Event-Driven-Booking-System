@@ -31,7 +31,7 @@ describe("EventsService.getAllEvents", () => {
             "e.start_time",
             "e.end_time",
             "e.capacity",
-            "e.image_url",
+            "e.image_url"
         ]) {
             expectNthQuery(db, 1, column);
         }
@@ -47,7 +47,7 @@ describe("EventsService.getAllEvents", () => {
 
     it("returns an empty array when there are no events", async () => {
         const db: QueryExecutor = {
-            query: createMockQuery().mockResolvedValueOnce({ rows: [] }),
+            query: createMockQuery().mockResolvedValueOnce({ rows: [] })
         };
 
         const service = new EventsService(asDatabaseService(db));

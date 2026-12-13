@@ -38,7 +38,7 @@ smokeTestDescribe("Production smoke tests: bookings", () => {
     }
 
     const response = await getJson<Booking[]>(
-      `/users/${userId}/bookings`,
+      `/users/${userId}/bookings`
     );
 
     expect(response.status).toBe(200);
@@ -78,7 +78,7 @@ smokeTestDescribe("Production smoke tests: bookings", () => {
       expect(
         booking.cancelled_at === null ||
           (typeof booking.cancelled_at === "string" &&
-            !Number.isNaN(Date.parse(booking.cancelled_at))),
+            !Number.isNaN(Date.parse(booking.cancelled_at)))
       ).toBe(true);
     }
   });

@@ -3,7 +3,7 @@ const localUser = process.env.USER;
 
 if (!isGitHubActions && !localUser) {
   throw new Error(
-    "A local operating-system USER is required for the test database connection.",
+    "A local operating-system USER is required for the test database connection."
   );
 }
 
@@ -12,7 +12,7 @@ if (
   (!process.env.DB_USER || !process.env.DB_PASSWORD)
 ) {
   throw new Error(
-    "GitHub Actions must provide DB_USER and DB_PASSWORD for PostgreSQL.",
+    "GitHub Actions must provide DB_USER and DB_PASSWORD for PostgreSQL."
   );
 }
 

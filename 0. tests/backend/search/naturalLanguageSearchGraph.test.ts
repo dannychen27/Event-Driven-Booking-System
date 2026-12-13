@@ -8,7 +8,7 @@ import { NaturalLanguageSearchRequest } from "../../../4. backend/src/types/sear
 
 import {
   SEARCH_START_BOUNDARY,
-  SEARCH_LATER_BOUNDARY,
+  SEARCH_LATER_BOUNDARY
 } from "../fixtures/events/eventSearchFixtures";
 import { NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
 
@@ -40,30 +40,30 @@ describe("NaturalLanguageSearchGraph", () => {
   beforeEach(() => {
     eventsService = {
       searchEventCandidates: jest.fn().mockResolvedValue(candidates),
-      getEventsByIds: jest.fn().mockResolvedValue(candidates),
+      getEventsByIds: jest.fn().mockResolvedValue(candidates)
     };
 
     semanticSearchService = {
-      searchCandidates: jest.fn().mockResolvedValue([1, 2]),
+      searchCandidates: jest.fn().mockResolvedValue([1, 2])
     };
 
     interpreter = {
       interpret: jest.fn().mockResolvedValue({
         intent: "relaxing outdoor activities",
         startAfter: SEARCH_START_BOUNDARY,
-        startBefore: SEARCH_LATER_BOUNDARY,
-      }),
+        startBefore: SEARCH_LATER_BOUNDARY
+      })
     };
 
     ranker = {
-      rank: jest.fn().mockResolvedValue([2, 1]),
+      rank: jest.fn().mockResolvedValue([2, 1])
     };
 
     graph = new NaturalLanguageSearchGraph(
       eventsService as unknown as EventsService,
       interpreter as unknown as GeminiEventSearchInterpreter,
       ranker as unknown as GeminiEventRanker,
-      semanticSearchService as unknown as SemanticSearchService,
+      semanticSearchService as unknown as SemanticSearchService
     );
   });
 
@@ -80,11 +80,11 @@ describe("NaturalLanguageSearchGraph", () => {
             state: "selected",
             value: {
               startDate: "2026-11-08",
-              endDate: "2026-11-08",
-            },
-          },
-        },
-      }),
+              endDate: "2026-11-08"
+            }
+          }
+        }
+      })
     );
 
     expect(interpreter.interpret).not.toHaveBeenCalled();
@@ -94,13 +94,13 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(eventsService.searchEventCandidates).toHaveBeenCalledWith(
       expect.objectContaining({
         startAfter: "2026-11-08T05:00:00.000Z",
-        startBefore: "2026-11-09T05:00:00.000Z",
-      }),
+        startBefore: "2026-11-09T05:00:00.000Z"
+      })
     );
     expect(ranker.rank).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       status: "success",
-      events: candidates,
+      events: candidates
     });
   });
 
@@ -110,7 +110,7 @@ describe("NaturalLanguageSearchGraph", () => {
 
     interpreter.interpret.mockResolvedValueOnce({
       intent: "outdoor activities",
-      relativeDate: { kind: "NEXT_WEEK" },
+      relativeDate: { kind: "NEXT_WEEK" }
     });
 
     const result = await graph.run(
@@ -121,20 +121,20 @@ describe("NaturalLanguageSearchGraph", () => {
             state: "selected",
             value: {
               startDate: "2026-11-22",
-              endDate: "2026-11-22",
-            },
-          },
-        },
-      }),
+              endDate: "2026-11-22"
+            }
+          }
+        }
+      })
     );
 
     expect(result).toMatchObject({
       status: "clarification_required",
       conflicts: [
         {
-          category: "date",
-        },
-      ],
+          category: "date"
+        }
+      ]
     });
 
     expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
@@ -152,30 +152,30 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(interpreter.interpret).toHaveBeenCalledWith(query);
     expect(semanticSearchService.searchCandidates).toHaveBeenCalledWith(
       "relaxing outdoor activities",
-      expect.any(Object),
+      expect.any(Object)
     );
     expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();
     expect(eventsService.getEventsByIds).toHaveBeenCalledWith([1, 2]);
     expect(ranker.rank).toHaveBeenCalledWith(
       query,
       "relaxing outdoor activities",
-      candidates,
+      candidates
     );
     expect(result).toMatchObject({
       status: "success",
-      events: [candidates[1], candidates[0]],
+      events: [candidates[1], candidates[0]]
     });
   });
 
   it("skips ranking when the interpreted plan has no intent", async () => {
     interpreter.interpret.mockResolvedValueOnce({
-      startAfter: SEARCH_START_BOUNDARY,
+      startAfter: SEARCH_START_BOUNDARY
     });
 
     const result = await graph.run(
       createRequest({
-        query: "Show me events after October 24",
-      }),
+        query: "Show me events after October 24"
+      })
     );
 
     expect(eventsService.searchEventCandidates).toHaveBeenCalled();
@@ -184,7 +184,7 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(ranker.rank).not.toHaveBeenCalled();
     expect(result).toMatchObject({
       status: "success",
-      events: candidates,
+      events: candidates
     });
   });
 
@@ -201,22 +201,22 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(ranker.rank).toHaveBeenCalledWith(
       query,
       "relaxing outdoor activities",
-      candidates,
+      candidates
     );
     expect(result).toMatchObject({
       status: "success",
-      events: [candidates[1], candidates[0]],
+      events: [candidates[1], candidates[0]]
     });
     expect(warnSpy).toHaveBeenCalledWith({
       event: "semantic_search.fallback",
-      reason: "empty_candidates",
+      reason: "empty_candidates"
     });
   });
 
   it("falls back to legacy retrieval when semantic search throws", async () => {
     const warnSpy = jest.spyOn(Logger.prototype, "warn").mockImplementation();
     semanticSearchService.searchCandidates.mockRejectedValueOnce(
-      new Error("Semantic retrieval unavailable"),
+      new Error("Semantic retrieval unavailable")
     );
 
     const query = "Find outdoor events";
@@ -228,17 +228,17 @@ describe("NaturalLanguageSearchGraph", () => {
     expect(ranker.rank).toHaveBeenCalledWith(
       query,
       "relaxing outdoor activities",
-      candidates,
+      candidates
     );
     expect(result).toMatchObject({
       status: "success",
-      events: [candidates[1], candidates[0]],
+      events: [candidates[1], candidates[0]]
     });
     expect(warnSpy).toHaveBeenCalledWith({
       event: "semantic_search.fallback",
       reason: "retrieval_error",
       errorName: "Error",
-      errorMessage: "Semantic retrieval unavailable",
+      errorMessage: "Semantic retrieval unavailable"
     });
   });
 
@@ -249,9 +249,9 @@ describe("NaturalLanguageSearchGraph", () => {
     await expect(
       graph.run(
         createRequest({
-          query: "Find outdoor events",
-        }),
-      ),
+          query: "Find outdoor events"
+        })
+      )
     ).rejects.toBe(error);
 
     expect(semanticSearchService.searchCandidates).toHaveBeenCalledTimes(1);
@@ -267,9 +267,9 @@ describe("NaturalLanguageSearchGraph", () => {
     await expect(
       graph.run(
         createRequest({
-          query: "Find outdoor events",
-        }),
-      ),
+          query: "Find outdoor events"
+        })
+      )
     ).rejects.toBe(error);
 
     expect(eventsService.searchEventCandidates).not.toHaveBeenCalled();

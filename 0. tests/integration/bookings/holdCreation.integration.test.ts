@@ -1,27 +1,27 @@
 import {
-    ConflictException,
+    ConflictException
 } from "@nestjs/common";
 
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
 import { DatabaseService } from "../../../4. backend/src/database/database.service";
 import type {
     BookingHold,
-    BookingHoldStatusRecord,
+    BookingHoldStatusRecord
 } from "../../../4. backend/src/types/bookings/bookings.types";
 
 import {
     BOOKING_SERVICE_INTEGRATION_EVENT_IDS,
     BOOKING_SERVICE_INTEGRATION_EVENT_LIST,
     BOOKING_SERVICE_INTEGRATION_EVENTS,
-    BOOKING_SERVICE_INTEGRATION_USERS,
+    BOOKING_SERVICE_INTEGRATION_USERS
 } from "../fixtures/bookings/bookingServiceFixtures";
 import {
     HOLD_DURATION_MS,
-    HOLD_EXPIRATION_TOLERANCE_MS,
+    HOLD_EXPIRATION_TOLERANCE_MS
 } from "../constants/bookingServiceIntegrationTestConstants";
 import {
     expectOneFulfilledAndOneRejected,
-    expireHold,
+    expireHold
 } from "../helpers/bookingServiceIntegrationTestHelpers";
 import { injectExpiredHoldAfterStaleHoldCleanup } from "./helpers/databaseTestHelpers";
 
@@ -47,38 +47,38 @@ describe("hold creation and capacity", () => {
                     event.venue_id,
                     event.start_time,
                     event.end_time,
-                    event.capacity,
-                ],
+                    event.capacity
+                ]
             );
         }
     });
 
     afterEach(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
     });
 
     afterAll(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM events WHERE id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.onModuleDestroy();
@@ -93,7 +93,7 @@ describe("hold creation and capacity", () => {
         expect(hold).toMatchObject({
             user_id: userId,
             event_id: eventId,
-            status: "active",
+            status: "active"
         });
 
         const createdAt = new Date(hold.created_at).getTime();
@@ -102,7 +102,7 @@ describe("hold creation and capacity", () => {
         // The expiration should be approximately 10 minutes after creation.
         expect(expiresAt - createdAt).toBeGreaterThanOrEqual(HOLD_DURATION_MS);
         expect(expiresAt - createdAt).toBeLessThan(
-            HOLD_DURATION_MS + HOLD_EXPIRATION_TOLERANCE_MS,
+            HOLD_DURATION_MS + HOLD_EXPIRATION_TOLERANCE_MS
         );
 
         const result = await db.query(
@@ -111,7 +111,7 @@ describe("hold creation and capacity", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toEqual([
@@ -119,8 +119,8 @@ describe("hold creation and capacity", () => {
                 id: hold.id,
                 user_id: userId,
                 event_id: eventId,
-                status: "active",
-            }),
+                status: "active"
+            })
         ]);
     });
 
@@ -132,9 +132,9 @@ describe("hold creation and capacity", () => {
         await service.createBooking(userId, eventId);
 
         await expect(
-            service.createHold(userId, eventId),
+            service.createHold(userId, eventId)
         ).rejects.toThrow(
-            `User ${userId} has already booked event ${eventId}`,
+            `User ${userId} has already booked event ${eventId}`
         );
 
         const result = await db.query(
@@ -144,7 +144,7 @@ describe("hold creation and capacity", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toHaveLength(0);
@@ -159,9 +159,9 @@ describe("hold creation and capacity", () => {
         await service.createBooking(userId, eventA.id);
 
         await expect(
-            service.createHold(userId, eventB.id),
+            service.createHold(userId, eventB.id)
         ).rejects.toThrow(
-            `User ${userId} has a conflicting booking`,
+            `User ${userId} has a conflicting booking`
         );
 
         const result = await db.query(
@@ -171,7 +171,7 @@ describe("hold creation and capacity", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventB.id],
+            [userId, eventB.id]
         );
 
         expect(result.rows).toHaveLength(0);
@@ -185,7 +185,7 @@ describe("hold creation and capacity", () => {
         await service.createHold(userId, eventId);
 
         await expect(
-            service.createHold(userId, eventId),
+            service.createHold(userId, eventId)
         ).rejects.toBeInstanceOf(ConflictException);
 
         const result = await db.query(
@@ -196,7 +196,7 @@ describe("hold creation and capacity", () => {
                   AND event_id = $2
                   AND status = 'active';
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -209,19 +209,19 @@ describe("hold creation and capacity", () => {
 
         const results = await Promise.allSettled([
             service.createHold(userId, eventId),
-            service.createHold(userId, eventId),
+            service.createHold(userId, eventId)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
-                reason: expect.any(ConflictException),
-            }),
+                reason: expect.any(ConflictException)
+            })
         );
 
         const successfulResult = results.find(
             (result): result is PromiseFulfilledResult<BookingHold> =>
-                result.status === "fulfilled",
+                result.status === "fulfilled"
         );
         if (!successfulResult) {
             throw new Error("Expected one hold creation to succeed");
@@ -236,7 +236,7 @@ describe("hold creation and capacity", () => {
                   AND status = 'active'
                   AND expires_at > statement_timestamp();
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -253,8 +253,8 @@ describe("hold creation and capacity", () => {
         await expect(
             service.createHold(
                 BOOKING_SERVICE_INTEGRATION_USERS.secondary,
-                eventId,
-            ),
+                eventId
+            )
         ).rejects.toThrow(`Event ${eventId} is fully booked`);
 
         const result = await db.query(
@@ -263,7 +263,7 @@ describe("hold creation and capacity", () => {
                 FROM booking_holds
                 WHERE event_id = $1;
             `,
-            [eventId],
+            [eventId]
         );
 
         expect(result.rows).toHaveLength(0);
@@ -273,27 +273,27 @@ describe("hold creation and capacity", () => {
     it("allows only one concurrent hold when capacity is one", async () => {
         const eventId = BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id;
         const [primaryUser, secondaryUser] = Object.values(
-            BOOKING_SERVICE_INTEGRATION_USERS,
+            BOOKING_SERVICE_INTEGRATION_USERS
         );
 
         const results = await Promise.allSettled([
             service.createHold(primaryUser, eventId),
-            service.createHold(secondaryUser, eventId),
+            service.createHold(secondaryUser, eventId)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
-                reason: expect.any(ConflictException),
-            }),
+                reason: expect.any(ConflictException)
+            })
         );
 
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
                 reason: expect.objectContaining({
-                    message: `Event ${eventId} is fully booked`,
-                }),
-            }),
+                    message: `Event ${eventId} is fully booked`
+                })
+            })
         );
 
         const result = await db.query(
@@ -304,7 +304,7 @@ describe("hold creation and capacity", () => {
                   AND status = 'active'
                   AND expires_at > statement_timestamp();
             `,
-            [eventId],
+            [eventId]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -315,13 +315,13 @@ describe("hold creation and capacity", () => {
         {
             description: "A then B",
             firstEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingA,
-            secondEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingB,
+            secondEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingB
         },
         {
             description: "B then A",
             firstEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingB,
-            secondEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingA,
-        },
+            secondEvent: BOOKING_SERVICE_INTEGRATION_EVENTS.overlappingA
+        }
     ])(
         "rejects overlapping active holds ($description)",
         async ({ firstEvent, secondEvent }) => {
@@ -330,7 +330,7 @@ describe("hold creation and capacity", () => {
             await service.createHold(userId, firstEvent.id);
 
             await expect(
-                service.createHold(userId, secondEvent.id),
+                service.createHold(userId, secondEvent.id)
             ).rejects.toBeInstanceOf(ConflictException);
 
             const result = await db.query(
@@ -341,11 +341,11 @@ describe("hold creation and capacity", () => {
                       AND status = 'active'
                       AND expires_at > statement_timestamp();
                 `,
-                [userId],
+                [userId]
             );
 
             expect(result.rows).toHaveLength(1);
-        },
+        }
     );
 
 
@@ -354,14 +354,14 @@ describe("hold creation and capacity", () => {
 
         await service.createHold(
             BOOKING_SERVICE_INTEGRATION_USERS.primary,
-            eventId,
+            eventId
         );
 
         await expect(
             service.createBooking(
                 BOOKING_SERVICE_INTEGRATION_USERS.secondary,
-                eventId,
-            ),
+                eventId
+            )
         ).rejects.toThrow(`Event ${eventId} is fully booked`);
 
         const result = await db.query(
@@ -370,7 +370,7 @@ describe("hold creation and capacity", () => {
                 FROM bookings
                 WHERE event_id = $1;
             `,
-            [eventId],
+            [eventId]
         );
 
         expect(result.rows).toHaveLength(0);
@@ -385,7 +385,7 @@ describe("hold creation and capacity", () => {
         await service.createHold(userId, eventA.id);
 
         await expect(
-            service.createBooking(userId, eventB.id),
+            service.createBooking(userId, eventB.id)
         ).rejects.toBeInstanceOf(ConflictException);
 
         const result = await db.query(
@@ -395,7 +395,7 @@ describe("hold creation and capacity", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventB.id],
+            [userId, eventB.id]
         );
 
         expect(result.rows).toHaveLength(0);
@@ -424,18 +424,18 @@ describe("hold creation and capacity", () => {
                   AND event_id = $2
                 ORDER BY id;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toEqual([
             {
                 id: originalHold.id,
-                status: "expired",
+                status: "expired"
             },
             {
                 id: replacementHold.id,
-                status: "active",
-            },
+                status: "active"
+            }
         ]);
     });
 
@@ -449,7 +449,7 @@ describe("hold creation and capacity", () => {
         const replacementHold = await injectExpiredHoldAfterStaleHoldCleanup({
             db,
             holdId: originalHold.id,
-            callback: () => service.createHold(userId, eventId),
+            callback: () => service.createHold(userId, eventId)
         });
 
         expect(replacementHold.id).not.toBe(originalHold.id);
@@ -463,18 +463,18 @@ describe("hold creation and capacity", () => {
               AND event_id = $2
             ORDER BY id;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toEqual([
             {
                 id: originalHold.id,
-                status: "expired",
+                status: "expired"
             },
             {
                 id: replacementHold.id,
-                status: "active",
-            },
+                status: "active"
+            }
         ]);
     });
 
@@ -482,7 +482,7 @@ describe("hold creation and capacity", () => {
     it("does not count an expired hold toward event capacity", async () => {
         const originalHold = await service.createHold(
             BOOKING_SERVICE_INTEGRATION_USERS.primary,
-            BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id,
+            BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id
         );
 
         // Simulate expiration while preserving the schema constraint.
@@ -491,7 +491,7 @@ describe("hold creation and capacity", () => {
         // The expired hold must no longer consume the event's only spot.
         const booking = await service.createBooking(
             BOOKING_SERVICE_INTEGRATION_USERS.secondary,
-            BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id,
+            BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id
         );
 
         expect(booking.event_id).toBe(BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id);
@@ -502,7 +502,7 @@ describe("hold creation and capacity", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [originalHold.id],
+            [originalHold.id]
         );
 
         // Expired holds are transitioned to 'expired' before capacity checks.
@@ -518,9 +518,9 @@ describe("hold creation and capacity", () => {
         await service.createHold(userId, eventId);
 
         await expect(
-            service.createBooking(userId, eventId),
+            service.createBooking(userId, eventId)
         ).rejects.toThrow(
-            `User ${userId} has an active hold for event ${eventId}`,
+            `User ${userId} has an active hold for event ${eventId}`
         );
 
         const result = await db.query(
@@ -530,7 +530,7 @@ describe("hold creation and capacity", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toHaveLength(0);

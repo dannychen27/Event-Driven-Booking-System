@@ -1,7 +1,7 @@
 import {
     ConflictException,
     ForbiddenException,
-    NotFoundException,
+    NotFoundException
 } from "@nestjs/common";
 
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
@@ -12,15 +12,15 @@ import {
     BOOKING_SERVICE_INTEGRATION_EVENT_IDS,
     BOOKING_SERVICE_INTEGRATION_EVENT_LIST,
     BOOKING_SERVICE_INTEGRATION_EVENTS,
-    BOOKING_SERVICE_INTEGRATION_USERS,
+    BOOKING_SERVICE_INTEGRATION_USERS
 } from "../fixtures/bookings/bookingServiceFixtures";
 import {
     expectOneFulfilledAndOneRejected,
-    expireHold,
+    expireHold
 } from "../helpers/bookingServiceIntegrationTestHelpers";
 import {
     failTransactionAfterQuery,
-    pauseTransactionAfterQuery,
+    pauseTransactionAfterQuery
 } from "./helpers/databaseTestHelpers";
 
 
@@ -45,8 +45,8 @@ describe("hold confirmation", () => {
                     event.venue_id,
                     event.start_time,
                     event.end_time,
-                    event.capacity,
-                ],
+                    event.capacity
+                ]
             );
         }
     });
@@ -59,34 +59,34 @@ describe("hold confirmation", () => {
                   AND operation = 'confirm_hold'
                   AND idempotency_key LIKE 'hold-confirmation-%';
             `,
-            [BOOKING_SERVICE_INTEGRATION_USERS.primary],
+            [BOOKING_SERVICE_INTEGRATION_USERS.primary]
         );
 
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
     });
 
     afterAll(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM events WHERE id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.onModuleDestroy();
@@ -101,7 +101,7 @@ describe("hold confirmation", () => {
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const result = await db.query(
@@ -110,7 +110,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toEqual([{ status: "confirmed" }]);
@@ -121,15 +121,15 @@ describe("hold confirmation", () => {
                 FROM bookings
                 WHERE id = $1;
             `,
-            [booking.id],
+            [booking.id]
         );
 
         expect(bookingResult.rows).toEqual([
             expect.objectContaining({
                 id: booking.id,
                 user_id: userId,
-                event_id: eventId,
-            }),
+                event_id: eventId
+            })
         ]);
     });
 
@@ -154,14 +154,14 @@ describe("hold confirmation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
         expect(bookingResult.rows[0]).toMatchObject({
             id: firstBooking.id,
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const holdResult = await db.query(
@@ -170,7 +170,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toEqual([{ status: "confirmed" }]);
@@ -183,13 +183,13 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: expectedBooking,
+            response_body: expectedBooking
         });
     });
 
@@ -203,7 +203,7 @@ describe("hold confirmation", () => {
 
         const [firstBooking, secondBooking] = await Promise.all([
             service.confirmHold(userId, hold.id, idempotencyKey),
-            service.confirmHold(userId, hold.id, idempotencyKey),
+            service.confirmHold(userId, hold.id, idempotencyKey)
         ]);
 
         const expectedBooking = JSON.parse(JSON.stringify(firstBooking));
@@ -217,14 +217,14 @@ describe("hold confirmation", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
         expect(bookingResult.rows[0]).toMatchObject({
             id: firstBooking.id,
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const holdResult = await db.query(
@@ -233,7 +233,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toEqual([{ status: "confirmed" }]);
@@ -246,13 +246,13 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: expectedBooking,
+            response_body: expectedBooking
         });
     });
 
@@ -277,14 +277,14 @@ describe("hold confirmation", () => {
                 WHERE user_id = $1
                   AND event_id = ANY($2::int[]);
             `,
-            [userId, [standardEventId, capacityOneEventId]],
+            [userId, [standardEventId, capacityOneEventId]]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
         expect(bookingResult.rows[0]).toMatchObject({
             id: firstBooking.id,
             user_id: userId,
-            event_id: standardEventId,
+            event_id: standardEventId
         });
 
         const holdResult = await db.query(
@@ -294,12 +294,12 @@ describe("hold confirmation", () => {
                 WHERE id = ANY($1::int[])
                 ORDER BY id;
             `,
-            [[firstHold.id, secondHold.id]],
+            [[firstHold.id, secondHold.id]]
         );
 
         expect(holdResult.rows).toEqual([
             { id: firstHold.id, status: "confirmed" },
-            { id: secondHold.id, status: "active" },
+            { id: secondHold.id, status: "active" }
         ]);
 
         const idempotencyResult = await db.query(
@@ -310,13 +310,13 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: JSON.parse(JSON.stringify(firstBooking)),
+            response_body: JSON.parse(JSON.stringify(firstBooking))
         });
     });
 
@@ -333,14 +333,14 @@ describe("hold confirmation", () => {
                 INSERT INTO bookings (user_id, event_id)
                 VALUES ($1, $2);
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         // Confirmation updates the hold before attempting the conflicting insert.
         await expect(
-            service.confirmHold(userId, hold.id),
+            service.confirmHold(userId, hold.id)
         ).rejects.toMatchObject({
-            code: "23505",
+            code: "23505"
         });
 
         // The failed transaction must roll back the hold status update.
@@ -350,7 +350,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toHaveLength(1);
@@ -364,7 +364,7 @@ describe("hold confirmation", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows[0].count).toBe(1);
@@ -382,7 +382,7 @@ describe("hold confirmation", () => {
         const restoreFailureInjection = failTransactionAfterQuery(db, {
             matches: (query: string) =>
                 query.includes("INSERT INTO idempotency_requests"),
-            error: injectedError,
+            error: injectedError
         });
 
         try {
@@ -399,7 +399,7 @@ describe("hold confirmation", () => {
             FROM booking_holds
             WHERE id = $1;
         `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toHaveLength(1);
@@ -413,7 +413,7 @@ describe("hold confirmation", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows[0].count).toBe(0);
@@ -427,7 +427,7 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(0);
@@ -436,12 +436,12 @@ describe("hold confirmation", () => {
         const booking = await service.confirmHold(
             userId,
             hold.id,
-            idempotencyKey,
+            idempotencyKey
         );
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const retryHoldResult = await db.query<BookingHoldStatusRecord>(
@@ -450,7 +450,7 @@ describe("hold confirmation", () => {
             FROM booking_holds
             WHERE id = $1;
         `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(retryHoldResult.rows[0].status).toBe("confirmed");
@@ -462,7 +462,7 @@ describe("hold confirmation", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(retryBookingResult.rows[0].count).toBe(1);
@@ -475,7 +475,7 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(retryIdempotencyResult.rows).toHaveLength(1);
@@ -500,7 +500,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toEqual([{ status: "expired" }]);
@@ -512,7 +512,7 @@ describe("hold confirmation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -525,7 +525,7 @@ describe("hold confirmation", () => {
               AND operation = 'confirm_hold'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(0);
@@ -546,22 +546,22 @@ describe("hold confirmation", () => {
                     SET status = $1
                     WHERE id = $2;
                 `,
-                [status, hold.id],
+                [status, hold.id]
             );
 
             await expect(
-                service.confirmHold(userId, hold.id),
+                service.confirmHold(userId, hold.id)
             ).rejects.toThrow(
-                `Booking hold ${hold.id} is no longer active`,
+                `Booking hold ${hold.id} is no longer active`
             );
 
             const bookingResult = await db.query(
-                `SELECT id FROM bookings WHERE user_id = $1 AND event_id = $2`,
-                [userId, eventId],
+                "SELECT id FROM bookings WHERE user_id = $1 AND event_id = $2",
+                [userId, eventId]
             );
 
             expect(bookingResult.rows).toHaveLength(0);
-        },
+        }
     );
 
 
@@ -573,7 +573,7 @@ describe("hold confirmation", () => {
         const hold = await service.createHold(ownerId, eventId);
 
         await expect(
-            service.confirmHold(otherUserId, hold.id),
+            service.confirmHold(otherUserId, hold.id)
         ).rejects.toBeInstanceOf(ForbiddenException);
 
         const result = await db.query(
@@ -582,14 +582,14 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(result.rows).toEqual([{ status: "active" }]);
 
         const bookingResult = await db.query(
-            `SELECT id FROM bookings WHERE event_id = $1`,
-            [eventId],
+            "SELECT id FROM bookings WHERE event_id = $1",
+            [eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -600,8 +600,8 @@ describe("hold confirmation", () => {
         await expect(
             service.confirmHold(
                 BOOKING_SERVICE_INTEGRATION_USERS.primary,
-                -1,
-            ),
+                -1
+            )
         ).rejects.toBeInstanceOf(NotFoundException);
     });
 
@@ -614,15 +614,15 @@ describe("hold confirmation", () => {
 
         const results = await Promise.allSettled([
             service.confirmHold(userId, hold.id),
-            service.confirmHold(userId, hold.id),
+            service.confirmHold(userId, hold.id)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
 
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
-                reason: expect.any(ConflictException),
-            }),
+                reason: expect.any(ConflictException)
+            })
         );
 
         const bookingResult = await db.query(
@@ -632,7 +632,7 @@ describe("hold confirmation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
@@ -643,7 +643,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toHaveLength(1);
@@ -665,12 +665,12 @@ describe("hold confirmation", () => {
         // The confirmed hold is no longer counted separately.
         // Its booking continues to consume the event's only spot.
         await expect(
-            service.createHold(otherUserId, eventId),
+            service.createHold(otherUserId, eventId)
         ).rejects.toThrow(`Event ${eventId} is fully booked`);
 
         const bookingResult = await db.query(
-            `SELECT id FROM bookings WHERE event_id = $1`,
-            [eventId],
+            "SELECT id FROM bookings WHERE event_id = $1",
+            [eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
@@ -681,7 +681,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toHaveLength(1);
@@ -715,7 +715,7 @@ describe("hold confirmation", () => {
                     WHERE id = $1
                     FOR UPDATE;
                 `,
-                [eventId],
+                [eventId]
             );
 
             signalLockAcquired();
@@ -731,7 +731,7 @@ describe("hold confirmation", () => {
                         expires_at = statement_timestamp() - INTERVAL '1 minute'
                     WHERE id = $1;
                 `,
-                [hold.id],
+                [hold.id]
             );
         });
 
@@ -756,7 +756,7 @@ describe("hold confirmation", () => {
                           AND wait_event_type = 'Lock'
                           AND query ILIKE '%FROM events%'
                           AND query ILIKE '%FOR UPDATE%';
-                    `,
+                    `
                 );
 
                 if (result.rows[0].count > 0) {
@@ -776,7 +776,7 @@ describe("hold confirmation", () => {
         expect(confirmationIsWaiting).toBe(true);
 
         await expect(confirmation).rejects.toThrow(
-            `Booking hold ${hold.id} has expired`,
+            `Booking hold ${hold.id} has expired`
         );
 
         const holdResult = await db.query<BookingHoldStatusRecord>(
@@ -785,7 +785,7 @@ describe("hold confirmation", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows[0].status).toBe("expired");
@@ -799,7 +799,7 @@ describe("hold confirmation", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -820,13 +820,13 @@ describe("hold confirmation", () => {
             SET expires_at = statement_timestamp() + INTERVAL '3 seconds'
             WHERE id = $1;
         `,
-            [hold.id],
+            [hold.id]
         );
 
         const transactionGate = pauseTransactionAfterQuery(db, {
             matches: query =>
                 query.includes("UPDATE booking_holds")
-                && query.includes("SET status = CASE"),
+                && query.includes("SET status = CASE")
         });
 
         let confirmation: ReturnType<BookingsService["confirmHold"]> | undefined;
@@ -848,7 +848,7 @@ describe("hold confirmation", () => {
                     FROM booking_holds
                     WHERE id = $1;
                 `,
-                    [hold.id],
+                    [hold.id]
                 );
 
                 if (result.rows[0].expired) {
@@ -871,7 +871,7 @@ describe("hold confirmation", () => {
                 worker.then(() => true),
                 new Promise<boolean>(resolve => {
                     timeout = setTimeout(() => resolve(false), 3000);
-                }),
+                })
             ]);
 
             if (timeout) {
@@ -898,7 +898,7 @@ describe("hold confirmation", () => {
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const holdResult = await db.query(
@@ -907,7 +907,7 @@ describe("hold confirmation", () => {
             FROM booking_holds
             WHERE id = $1;
         `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(holdResult.rows).toEqual([{ status: "confirmed" }]);
@@ -919,7 +919,7 @@ describe("hold confirmation", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows[0].count).toBe(1);
@@ -933,7 +933,7 @@ describe("hold confirmation", () => {
             FROM booking_holds
             WHERE id = $1;
         `,
-            [hold.id],
+            [hold.id]
         );
 
         expect(finalHoldResult.rows).toEqual([{ status: "confirmed" }]);

@@ -8,7 +8,7 @@ export function createBookingHoldExpirationTestHelpers(db: DatabaseService): Boo
     async function createEvents(count: number): Promise<number[]> {
         const ids = Array.from(
             { length: count },
-            (_, index) => nextEventId + index,
+            (_, index) => nextEventId + index
         );
 
         nextEventId += count;
@@ -33,7 +33,7 @@ export function createBookingHoldExpirationTestHelpers(db: DatabaseService): Boo
                 FROM unnest($1::int[]) AS event_ids(event_id)
                 RETURNING id;
             `,
-            [ids],
+            [ids]
         );
 
         const createdIds = result.rows.map(row => row.id);
@@ -57,7 +57,7 @@ export function createBookingHoldExpirationTestHelpers(db: DatabaseService): Boo
                 VALUES ($1, $2, $3, $4, $5)
                 RETURNING id;
             `,
-            [1, eventId, createdAt, expiresAt, status],
+            [1, eventId, createdAt, expiresAt, status]
         );
 
         return result.rows[0].id;
@@ -69,13 +69,13 @@ export function createBookingHoldExpirationTestHelpers(db: DatabaseService): Boo
         }
 
         await db.query(
-        `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [eventIds],
+        "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [eventIds]
         );
 
         await db.query(
-        `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [eventIds],
+        "DELETE FROM events WHERE id = ANY($1::int[])",
+            [eventIds]
         );
 
         eventIds.length = 0;
@@ -85,6 +85,6 @@ export function createBookingHoldExpirationTestHelpers(db: DatabaseService): Boo
         createEvents,
         createEvent,
         createHold,
-        cleanup,
+        cleanup
     };
 }

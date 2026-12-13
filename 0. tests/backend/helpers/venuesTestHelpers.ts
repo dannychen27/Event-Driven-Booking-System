@@ -2,27 +2,27 @@ import type { QueryExecutor } from "../../utils/testHelpers";
 
 export const mockVenueDoesNotExist = (db: QueryExecutor) => {
     db.query.mockResolvedValueOnce({
-        rows: [],
+        rows: []
     });
 };
 
 
 export const mockGetAllVenues = (
     db: QueryExecutor,
-    venues: unknown[],
+    venues: unknown[]
 ) => {
     db.query.mockResolvedValueOnce({
-        rows: venues,
+        rows: venues
     });
 };
 
 
 export const mockGetVenue = (
     db: QueryExecutor,
-    venue: unknown,
+    venue: unknown
 ) => {
     db.query.mockResolvedValueOnce({
-        rows: [venue],
+        rows: [venue]
     });
 };
 

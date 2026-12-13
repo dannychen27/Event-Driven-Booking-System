@@ -12,7 +12,7 @@ export type RankedEvent = {
   combinedDistance: number;
   eventDistance: number | null;
   venueDistance: number | null;
-  bestSource: 'event' | 'venue' | 'both';
+  bestSource: "event" | "venue" | "both";
 };
 
 export type RetrievalCaseResult = {

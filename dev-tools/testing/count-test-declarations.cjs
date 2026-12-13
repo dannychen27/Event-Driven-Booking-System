@@ -10,7 +10,7 @@ let ts;
 
 try {
     const typescriptPath = require.resolve("typescript", {
-        paths: [BACKEND_ROOT],
+        paths: [BACKEND_ROOT]
     });
 
     ts = require(typescriptPath);
@@ -27,7 +27,7 @@ const TEST_MODIFIERS = new Set([
     "skip",
     "todo",
     "concurrent",
-    "failing",
+    "failing"
 ]);
 
 // -----------------------------------------------------------------------------

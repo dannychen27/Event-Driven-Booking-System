@@ -1,5 +1,5 @@
-import { VenuesService } from '../../../4. backend/src/venues/venues.service';
-import { asDatabaseService, createMockQuery, type QueryExecutor } from '../../utils/testHelpers';
+import { VenuesService } from "../../../4. backend/src/venues/venues.service";
+import { asDatabaseService, createMockQuery, type QueryExecutor } from "../../utils/testHelpers";
 
 import { ALL_VENUES_FIXTURE } from "../fixtures/shared/sharedTestFixtures";
 
@@ -7,8 +7,8 @@ describe("VenuesService.getAllVenues", () => {
     it("should return all venues", async () => {
         const db: QueryExecutor = {
             query: createMockQuery().mockResolvedValueOnce({
-                rows: ALL_VENUES_FIXTURE,
-            }),
+                rows: ALL_VENUES_FIXTURE
+            })
         };
 
         const service = new VenuesService(asDatabaseService(db));
@@ -22,8 +22,8 @@ describe("VenuesService.getAllVenues", () => {
     it("should return an empty array when there are no venues", async () => {
         const db: QueryExecutor = {
             query: createMockQuery().mockResolvedValueOnce({
-                rows: [],
-            }),
+                rows: []
+            })
         };
 
         const service = new VenuesService(asDatabaseService(db));

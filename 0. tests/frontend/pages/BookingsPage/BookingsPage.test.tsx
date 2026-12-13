@@ -11,7 +11,7 @@ import type { Booking } from "../../../../3. frontend/src/types/bookings/Booking
 
 
 vi.mock("../../../../3. frontend/src/api/bookings.ts", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 
@@ -20,7 +20,7 @@ vi.mock("../../../../3. frontend/src/components/cards/BookingCard.tsx", () => (
         default: (
             {
                 booking,
-                onBookingCancelled,
+                onBookingCancelled
             }: {
                 booking: Booking;
                 onBookingCancelled: (result: {
@@ -36,12 +36,12 @@ vi.mock("../../../../3. frontend/src/components/cards/BookingCard.tsx", () => (
                 <Button onClick={() => onBookingCancelled({
                     id: booking.id,
                     status: "cancelled",
-                    cancelled_at: "2026-09-06T12:34:56.000Z",
+                    cancelled_at: "2026-09-06T12:34:56.000Z"
                 })}>
                     Cancel Booking {booking.id}
                 </Button>
             </div>
-        ),
+        )
     }
 ));
 
@@ -88,7 +88,7 @@ describe("BookingsPage", () => {
             render(<BookingsPage />);
 
             expect(await screen.findByRole("heading", {
-                name: "Your next experience starts here",
+                name: "Your next experience starts here"
             })).toBeInTheDocument();
             expect(screen.getByText("You haven't made any bookings yet."))
                 .toBeInTheDocument();
@@ -107,7 +107,7 @@ describe("BookingsPage", () => {
 
             expect(await screen.findByRole("alert")).toBeInTheDocument();
             expect(screen.getByRole("heading", {
-                name: "We couldn't load your bookings.",
+                name: "We couldn't load your bookings."
             })).toBeInTheDocument();
 
             expect(screen.getByText("You can try the following:"))
@@ -198,7 +198,7 @@ describe("BookingsPage", () => {
                 "Upcoming",
                 "Happening Now",
                 "Past",
-                "Cancelled",
+                "Cancelled"
             ];
 
             for (const name of filterNames) {
@@ -231,7 +231,7 @@ describe("BookingsPage", () => {
             const futureBooking = {
                 ...bookingHistoryFixture[0],
                 start_time: "2099-09-10T18:00:00Z",
-                end_time: "2099-09-10T20:00:00Z",
+                end_time: "2099-09-10T20:00:00Z"
             };
             vi.mocked(getBookingHistory).mockResolvedValue([futureBooking]);
 
@@ -257,7 +257,7 @@ describe("BookingsPage", () => {
             await user.click(screen.getByRole("button", { name: "Upcoming" }));
 
             expect(screen.getByRole("heading", {
-                name: "No bookings to show",
+                name: "No bookings to show"
             })).toBeInTheDocument();
             expect(screen.getByText("You have no upcoming bookings."))
                 .toBeInTheDocument();
@@ -271,7 +271,7 @@ describe("BookingsPage", () => {
                 id: 10,
                 status: "confirmed",
                 start_time: "2099-09-10T18:00:00Z",
-                end_time: "2099-09-10T20:00:00Z",
+                end_time: "2099-09-10T20:00:00Z"
             };
 
             vi.mocked(getBookingHistory).mockResolvedValue([futureBooking]);
@@ -288,13 +288,13 @@ describe("BookingsPage", () => {
                 .toBeInTheDocument();
 
             await user.click(screen.getByRole("button", {
-                name: "Cancel Booking 10",
+                name: "Cancel Booking 10"
             }));
 
             expect(screen.queryByText("Mock Booking Card: 10"))
                 .not.toBeInTheDocument();
             expect(screen.getByRole("heading", {
-                name: "No bookings to show",
+                name: "No bookings to show"
             })).toBeInTheDocument();
             expect(screen.getByText("You have no upcoming bookings."))
                 .toBeInTheDocument();
@@ -323,8 +323,8 @@ describe("BookingsPage", () => {
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Cancel Booking 1",
-                }),
+                    name: "Cancel Booking 1"
+                })
             );
 
             expect(screen.getByText("Mock Booking Card: 1"))

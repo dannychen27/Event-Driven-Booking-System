@@ -4,7 +4,7 @@ const CONFLICT_CHECK_TIMEOUT_MS = 1500;
 
 
 function hasTextProperty(
-    query: unknown,
+    query: unknown
 ): query is { text: string } {
     return (
         typeof query === "object" &&
@@ -44,7 +44,7 @@ function isScheduleConflictQuery(query: unknown): boolean {
 
 // Public: pauses transactions after their schedule-conflict queries.
 export function createConflictCheckBarrier(
-    timeoutMs = CONFLICT_CHECK_TIMEOUT_MS,
+    timeoutMs = CONFLICT_CHECK_TIMEOUT_MS
 ): () => Promise<void> {
     let conflictCheckCount = 0;
     let releaseBarrier!: () => void;
@@ -74,7 +74,7 @@ export function createConflictCheckBarrier(
 // Public: wraps a PostgreSQL client to synchronize conflict checks.
 export function createSynchronizedClient(
     client: PoolClient,
-    waitAtBarrier: () => Promise<void>,
+    waitAtBarrier: () => Promise<void>
 ): PoolClient {
     return new Proxy(client, {
         get(target, property) {
@@ -99,6 +99,6 @@ export function createSynchronizedClient(
             return typeof value === "function"
                 ? value.bind(target)
                 : value;
-        },
+        }
     }) as PoolClient;
 }

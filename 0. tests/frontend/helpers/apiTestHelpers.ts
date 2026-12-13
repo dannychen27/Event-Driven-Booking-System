@@ -5,15 +5,15 @@ export function mockJsonResponse(
     {
         ok = true,
         rejectJson = false,
-        status = 200,
-    }: { ok?: boolean; rejectJson?: boolean; status?: number } = {},
+        status = 200
+    }: { ok?: boolean; rejectJson?: boolean; status?: number } = {}
 ) {
     return {
         ok,
         status,
         json: rejectJson
             ? vi.fn().mockRejectedValue(new Error("Invalid JSON"))
-            : vi.fn().mockResolvedValue(data),
+            : vi.fn().mockResolvedValue(data)
     };
 }
 
@@ -22,11 +22,11 @@ export function mockFetchResponse(
     {
         ok = true,
         rejectJson = false,
-        status = 200,
-    }: { ok?: boolean; rejectJson?: boolean; status?: number } = {},
+        status = 200
+    }: { ok?: boolean; rejectJson?: boolean; status?: number } = {}
 ) {
     const fetchMock = vi.fn().mockResolvedValue(
-        mockJsonResponse(data, { ok, rejectJson, status }),
+        mockJsonResponse(data, { ok, rejectJson, status })
     );
 
     vi.stubGlobal("fetch", fetchMock);

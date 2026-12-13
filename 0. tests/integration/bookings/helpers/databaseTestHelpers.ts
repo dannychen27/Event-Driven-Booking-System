@@ -4,7 +4,7 @@ import type {
     FailTransactionAfterQueryOptions,
     InjectExpiredHoldWithCallbackOptions,
     PauseTransactionAfterQueryOptions,
-    TransactionGate,
+    TransactionGate
 } from "../../types/bookingHoldTest.types";
 import type { DatabaseService } from "../../../../4. backend/src/database/database.service";
 
@@ -20,7 +20,7 @@ function isStaleHoldCleanupQuery(query: unknown): boolean {
 
 async function injectExpiredTimestamp(
     client: PoolClient,
-    holdId: number,
+    holdId: number
 ): Promise<void> {
     await client.query(
         `
@@ -29,13 +29,13 @@ async function injectExpiredTimestamp(
                 expires_at = statement_timestamp() - INTERVAL '1 minute'
             WHERE id = $1;
         `,
-        [holdId],
+        [holdId]
     );
 }
 
 function createQueryInterceptingClient(
     client: PoolClient,
-    afterQuery: (args: unknown[], result: unknown) => Promise<void>,
+    afterQuery: (args: unknown[], result: unknown) => Promise<void>
 ): PoolClient {
     return new Proxy(client, {
         get(target, property) {
@@ -51,13 +51,13 @@ function createQueryInterceptingClient(
                 await afterQuery(args, result);
                 return result;
             };
-        },
+        }
     }) as PoolClient;
 }
 
 export function failTransactionAfterQuery(
     db: DatabaseService,
-    options: FailTransactionAfterQueryOptions,
+    options: FailTransactionAfterQueryOptions
 ): () => void {
     const originalTransaction = db.transaction.bind(db);
 
@@ -77,12 +77,12 @@ export function failTransactionAfterQuery(
                             failureInjected = true;
                             throw options.error;
                         }
-                    },
+                    }
                 );
 
                 return callback(interceptedClient);
             });
-        },
+        }
     );
 
     return () => transactionSpy.mockRestore();
@@ -91,7 +91,7 @@ export function failTransactionAfterQuery(
 function createClientWithExpiryInjection(
     client: PoolClient,
     holdId: number,
-    state: ExpiryInjectionState,
+    state: ExpiryInjectionState
 ): PoolClient {
     return createQueryInterceptingClient(
         client,
@@ -100,7 +100,7 @@ function createClientWithExpiryInjection(
                 state.expiryInjected = true;
                 await injectExpiredTimestamp(client, holdId);
             }
-        },
+        }
     );
 }
 
@@ -108,7 +108,7 @@ function createClientWithExpiryInjection(
 export async function injectExpiredHoldAfterStaleHoldCleanup<T>({
     db,
     holdId,
-    callback,
+    callback
 }: InjectExpiredHoldWithCallbackOptions<T>): Promise<T> {
     const originalTransaction = db.transaction.bind(db);
     const transactionSpy = jest.spyOn(db, "transaction");
@@ -119,7 +119,7 @@ export async function injectExpiredHoldAfterStaleHoldCleanup<T>({
             return originalTransaction(client =>
                 transactionCallback(createClientWithExpiryInjection(client, holdId, state))
             );
-        },
+        }
     );
 
     try {
@@ -136,7 +136,7 @@ function interceptTransaction<T>(
     signalMatched: () => void,
     rejectMatched: (error: unknown) => void,
     release: Promise<void>,
-    hasMatched: () => boolean,
+    hasMatched: () => boolean
 ): Promise<T> {
     return originalTransaction(async client => {
         const interceptedClient = createQueryInterceptingClient(
@@ -146,7 +146,7 @@ function interceptTransaction<T>(
                     signalMatched();
                     await release;
                 }
-            },
+            }
         );
 
         return callback(interceptedClient);
@@ -162,13 +162,13 @@ function interceptTransaction<T>(
                 rejectMatched(error);
             }
             throw error;
-        },
+        }
     );
 }
 
 export function pauseTransactionAfterQuery(
     db: DatabaseService,
-    options: PauseTransactionAfterQueryOptions,
+    options: PauseTransactionAfterQueryOptions
 ): TransactionGate {
     let signalMatched!: () => void;
     let rejectMatched!: (error: unknown) => void;
@@ -199,13 +199,13 @@ export function pauseTransactionAfterQuery(
                 signalMatched,
                 rejectMatched,
                 transactionRelease,
-                () => hasMatched,
-            ),
+                () => hasMatched
+            )
     );
 
     return {
         matched,
         release: releaseTransaction,
-        restore: () => transactionSpy.mockRestore(),
+        restore: () => transactionSpy.mockRestore()
     };
 }

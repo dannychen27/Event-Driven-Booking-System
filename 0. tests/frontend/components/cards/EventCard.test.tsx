@@ -8,14 +8,14 @@ import Button from "../../../../3. frontend/src/components/ui/buttons/Button";
 import { createBooking } from "../../../../3. frontend/src/api/bookings";
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    createBooking: vi.fn(),
+    createBooking: vi.fn()
 }));
 
 
 vi.mock("../../../../3. frontend/src/components/forms/BookingForm.tsx", () => ({
     default: ({
         onCancel,
-        onBookingCreated,
+        onBookingCreated
     }: {
         onCancel: () => void;
         onBookingCreated: () => void;
@@ -28,23 +28,23 @@ vi.mock("../../../../3. frontend/src/components/forms/BookingForm.tsx", () => ({
                 Mock Booking Form
             </Button>
         </>
-    ),
+    )
 }));
 
 const defaultProps = {
     event: eventCardFixture,
     isBooked: false,
     bookingHistoryStatus: "ready" as const,
-    onBookingCreated: vi.fn(),
+    onBookingCreated: vi.fn()
 };
 
 const expectEventMetadata = (label: string, value: string) => {
     const labelElement = screen.getByText(label, {
-        selector: ".card-metadata-label__label",
+        selector: ".card-metadata-label__label"
     });
 
     const valueElement = screen.getByText(value, {
-        selector: ".card-metadata-label__value",
+        selector: ".card-metadata-label__value"
     });
 
     expect(labelElement.parentElement).toBe(valueElement.parentElement);
@@ -59,11 +59,11 @@ describe("EventCard", () => {
         render(<EventCard {...defaultProps} />);
 
         expect(
-            screen.getByRole("heading", { name: "E2E Test Event" }),
+            screen.getByRole("heading", { name: "E2E Test Event" })
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("A practical event for testing the booking experience."),
+            screen.getByText("A practical event for testing the booking experience.")
         ).toBeInTheDocument();
 
         expectEventMetadata("Venue", "E2E Test Venue");
@@ -72,7 +72,7 @@ describe("EventCard", () => {
         expect(screen.queryByText(/Event Id:/)).not.toBeInTheDocument();
 
         expect(
-            screen.getByRole("button", { name: "Create Booking" }),
+            screen.getByRole("button", { name: "Create Booking" })
         ).toBeEnabled();
     });
 
@@ -83,9 +83,9 @@ describe("EventCard", () => {
                 event={{
                     ...eventCardFixture,
                     capacity: 1,
-                    attendee_count: 1,
+                    attendee_count: 1
                 }}
-            />,
+            />
         );
 
         expectEventMetadata("Attendance", "1 / 1 attendee");
@@ -97,9 +97,9 @@ describe("EventCard", () => {
                 {...defaultProps}
                 event={{
                     ...eventCardFixture,
-                    attendee_count: 0,
+                    attendee_count: 0
                 }}
-            />,
+            />
         );
 
         expectEventMetadata("Attendance", "0 / 10 attendees");
@@ -112,9 +112,9 @@ describe("EventCard", () => {
                     {...defaultProps}
                     event={{
                         ...eventCardFixture,
-                        attendee_count: undefined as unknown as number,
+                        attendee_count: undefined as unknown as number
                     }}
-                />,
+                />
             );
 
             expectEventMetadata("Attendance", "Unknown / 10 attendees");
@@ -126,9 +126,9 @@ describe("EventCard", () => {
                     {...defaultProps}
                     event={{
                         ...eventCardFixture,
-                        capacity: undefined as unknown as number,
+                        capacity: undefined as unknown as number
                     }}
-                />,
+                />
             );
 
             expectEventMetadata("Attendance", "1 / Unknown attendees");
@@ -141,9 +141,9 @@ describe("EventCard", () => {
                     event={{
                         ...eventCardFixture,
                         attendee_count: Number.NaN,
-                        capacity: Number.POSITIVE_INFINITY,
+                        capacity: Number.POSITIVE_INFINITY
                     }}
-                />,
+                />
             );
 
             expectEventMetadata("Attendance", "Unknown / Unknown attendees");
@@ -156,9 +156,9 @@ describe("EventCard", () => {
                     event={{
                         ...eventCardFixture,
                         attendee_count: undefined as unknown as number,
-                        capacity: undefined as unknown as number,
+                        capacity: undefined as unknown as number
                     }}
-                />,
+                />
             );
 
             expectEventMetadata("Attendance", "Unknown / Unknown attendees");
@@ -173,13 +173,13 @@ describe("EventCard", () => {
                     ...eventCardFixture,
                     description: "   ",
                     venue_name: "",
-                    venue_address: "",
+                    venue_address: ""
                 }}
-            />,
+            />
         );
 
         expect(
-            screen.queryByText("A practical event for testing the booking experience."),
+            screen.queryByText("A practical event for testing the booking experience.")
         ).not.toBeInTheDocument();
 
         expectEventMetadata("Venue", "Venue details unavailable");
@@ -194,9 +194,9 @@ describe("EventCard", () => {
                 event={{
                     ...eventCardFixture,
                     venue_name: "   ",
-                    venue_address: "  \t  ",
+                    venue_address: "  \t  "
                 }}
-            />,
+            />
         );
 
         expectEventMetadata("Venue", "Venue details unavailable");
@@ -209,11 +209,11 @@ describe("EventCard", () => {
         render(<EventCard {...defaultProps} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Create Booking" }),
+            screen.getByRole("button", { name: "Create Booking" })
         );
 
         expect(
-            screen.getByRole("button", { name: "Mock Booking Form" }),
+            screen.getByRole("button", { name: "Mock Booking Form" })
         ).toBeInTheDocument();
     });
 
@@ -223,19 +223,19 @@ describe("EventCard", () => {
         render(<EventCard {...defaultProps} />);
 
         await user.click(
-            screen.getByRole("button", { name: "Create Booking" }),
+            screen.getByRole("button", { name: "Create Booking" })
         );
 
         expect(
-            screen.getByRole("button", { name: "Mock Booking Form" }),
+            screen.getByRole("button", { name: "Mock Booking Form" })
         ).toBeInTheDocument();
 
         await user.click(
-            screen.getByRole("button", { name: "Cancel" }),
+            screen.getByRole("button", { name: "Cancel" })
         );
 
         expect(
-            screen.queryByRole("button", { name: "Mock Booking Form" }),
+            screen.queryByRole("button", { name: "Mock Booking Form" })
         ).not.toBeInTheDocument();
 
         expect(createBooking).not.toHaveBeenCalled();
@@ -246,16 +246,16 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 isBooked={true}
-            />,
+            />
         );
 
         const bookedBadge = screen.getByText("Already booked");
         expect(bookedBadge).toBeInTheDocument();
         expect(
-            bookedBadge.closest(".event-card__image-wrapper"),
+            bookedBadge.closest(".event-card__image-wrapper")
         ).not.toBeNull();
         expect(
-            bookedBadge.closest(".event-card-header"),
+            bookedBadge.closest(".event-card-header")
         ).toBeNull();
         expect(screen.queryByRole("button", { name: "Already booked" }) ).not.toBeInTheDocument();
         expect(screen.queryByRole("button", { name: "Create Booking" }) ).not.toBeInTheDocument();
@@ -267,13 +267,13 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 bookingHistoryStatus="loading"
-            />,
+            />
         );
 
         const loadingStatus = screen.getByRole("status");
 
         expect(loadingStatus).toHaveTextContent(
-            "Checking booking status...",
+            "Checking booking status..."
         );
 
         // The clock icon should be present.
@@ -289,7 +289,7 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 bookingHistoryStatus="loading"
-            />,
+            />
         );
 
         // Initially, show the loading status.
@@ -305,7 +305,7 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 bookingHistoryStatus="ready"
-            />,
+            />
         );
 
         // Loading indicator disappears.
@@ -327,13 +327,13 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 bookingHistoryStatus="error"
-            />,
+            />
         );
 
         expect(
             screen.getByRole("button", {
-                name: "Booking status unavailable",
-            }),
+                name: "Booking status unavailable"
+            })
         ).toBeDisabled();
     });
 
@@ -347,26 +347,26 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 onBookingCreated={onBookingCreated}
-            />,
+            />
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Create Booking" }),
+            screen.getByRole("button", { name: "Create Booking" })
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Mock Booking Form" }),
+            screen.getByRole("button", { name: "Mock Booking Form" })
         );
 
         expect(createBooking).toHaveBeenCalledWith(1, 1);
         expect(onBookingCreated).toHaveBeenCalledWith(1);
 
         expect(
-            await screen.findByText("Booking created successfully."),
+            await screen.findByText("Booking created successfully.")
         ).toBeInTheDocument();
 
         expect(
-            screen.queryByRole("button", { name: "Mock Booking Form" }),
+            screen.queryByRole("button", { name: "Mock Booking Form" })
         ).not.toBeInTheDocument();
     });
 
@@ -382,21 +382,21 @@ describe("EventCard", () => {
             <EventCard
                 {...defaultProps}
                 onBookingCreated={onBookingCreated}
-            />,
+            />
         );
 
         await user.click(
-            screen.getByRole("button", { name: "Create Booking" }),
+            screen.getByRole("button", { name: "Create Booking" })
         );
 
         const bookingForm = screen.getByRole("button", {
-            name: "Mock Booking Form",
+            name: "Mock Booking Form"
         });
 
         await user.click(bookingForm);
 
         expect(
-            await screen.findByText("Temporary booking failure."),
+            await screen.findByText("Temporary booking failure.")
         ).toBeInTheDocument();
 
         expect(bookingForm).toBeInTheDocument();
@@ -407,7 +407,7 @@ describe("EventCard", () => {
         expect(onBookingCreated).toHaveBeenCalledOnce();
 
         expect(
-            await screen.findByText("Booking created successfully."),
+            await screen.findByText("Booking created successfully.")
         ).toBeInTheDocument();
     });
 
@@ -415,10 +415,10 @@ describe("EventCard", () => {
         render(<EventCard {...defaultProps} />);
 
         const dateLabel = screen.getByText("Date & Time", {
-            selector: ".card-metadata-label__label",
+            selector: ".card-metadata-label__label"
         });
         const dateValue = dateLabel.parentElement?.querySelector(
-            ".card-metadata-label__value",
+            ".card-metadata-label__value"
         );
 
         expect(dateLabel.parentElement).toHaveClass("card-metadata-label");
@@ -430,19 +430,19 @@ describe("EventCard", () => {
         render(<EventCard {...defaultProps} />);
 
         const venueLabel = screen.getByText("Venue", {
-            selector: ".card-metadata-label__label",
+            selector: ".card-metadata-label__label"
         });
 
         const venueValue = screen.getByText("E2E Test Venue", {
-            selector: ".card-metadata-label__value",
+            selector: ".card-metadata-label__value"
         });
 
         const locationLabel = screen.getByText("Location", {
-            selector: ".card-metadata-label__label",
+            selector: ".card-metadata-label__label"
         });
 
         const locationValue = screen.getByText("123 Test Street", {
-            selector: ".card-metadata-label__value",
+            selector: ".card-metadata-label__value"
         });
 
         expect(venueLabel.parentElement).toBe(venueValue.parentElement);

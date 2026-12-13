@@ -3,11 +3,11 @@ import { Logger } from "@nestjs/common";
 import { DatabaseService } from "../../../4. backend/src/database/database.service";
 
 jest.mock("../../../4. backend/node_modules/pg", () => ({
-    Pool: jest.fn(),
+    Pool: jest.fn()
 }));
 
 const MockPool = jest.requireMock<{ Pool: jest.Mock }>(
-    "../../../4. backend/node_modules/pg",
+    "../../../4. backend/node_modules/pg"
 ).Pool;
 
 
@@ -37,18 +37,18 @@ describe("DatabaseService", () => {
             DB_PASSWORD: "test_password",
             DATABASE_URL: "",
             DB_SSL: "false",
-            DB_POOL_MAX: "5",
+            DB_POOL_MAX: "5"
         };
 
         mockClient = {
             query: jest.fn(),
-            release: jest.fn(),
+            release: jest.fn()
         };
 
         mockPool = {
             query: jest.fn(),
             connect: jest.fn().mockResolvedValue(mockClient),
-            end: jest.fn().mockResolvedValue(undefined),
+            end: jest.fn().mockResolvedValue(undefined)
         };
 
         MockPool.mockImplementation(() => mockPool);
@@ -87,7 +87,7 @@ describe("DatabaseService", () => {
         it("should reject a blank DB_NAME", () => {
             process.env.DB_NAME = "   ";
 
-            expect(() => new DatabaseService()).toThrow("DB_NAME must be explicitly configured.",);
+            expect(() => new DatabaseService()).toThrow("DB_NAME must be explicitly configured.");
             expect(MockPool).not.toHaveBeenCalled();
         });
 
@@ -101,7 +101,7 @@ describe("DatabaseService", () => {
                 user: "test_user",
                 password: "test_password",
                 max: 5,
-                ssl: undefined,
+                ssl: undefined
             });
 
             expect(service).toBeInstanceOf(DatabaseService);
@@ -121,7 +121,7 @@ describe("DatabaseService", () => {
                 user: "test_user",
                 password: undefined,
                 max: 5,
-                ssl: undefined,
+                ssl: undefined
             });
         });
 
@@ -132,8 +132,8 @@ describe("DatabaseService", () => {
 
             expect(MockPool).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    ssl: { rejectUnauthorized: true },
-                }),
+                    ssl: { rejectUnauthorized: true }
+                })
             );
         });
 
@@ -142,7 +142,7 @@ describe("DatabaseService", () => {
             process.env.DB_SSL = "false";
 
             expect(() => new DatabaseService()).toThrow(
-                "DB_SSL must be set to true in production when using discrete database configuration.",
+                "DB_SSL must be set to true in production when using discrete database configuration."
             );
             expect(MockPool).not.toHaveBeenCalled();
         });
@@ -152,7 +152,7 @@ describe("DatabaseService", () => {
             delete process.env.DB_SSL;
 
             expect(() => new DatabaseService()).toThrow(
-                "DB_SSL must be set to true in production when using discrete database configuration.",
+                "DB_SSL must be set to true in production when using discrete database configuration."
             );
             expect(MockPool).not.toHaveBeenCalled();
         });
@@ -165,8 +165,8 @@ describe("DatabaseService", () => {
 
             expect(MockPool).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    ssl: { rejectUnauthorized: true },
-                }),
+                    ssl: { rejectUnauthorized: true }
+                })
             );
             expect(service).toBeInstanceOf(DatabaseService);
         });
@@ -177,10 +177,10 @@ describe("DatabaseService", () => {
                 process.env.DB_PORT = port;
 
                 expect(() => new DatabaseService()).toThrow(
-                    "DB_PORT must be an integer between 1 and 65535.",
+                    "DB_PORT must be an integer between 1 and 65535."
                 );
                 expect(MockPool).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it("should accept the minimum valid database port", () => {
@@ -189,7 +189,7 @@ describe("DatabaseService", () => {
             service = new DatabaseService();
 
             expect(MockPool).toHaveBeenCalledWith(
-                expect.objectContaining({ port: 1 }),
+                expect.objectContaining({ port: 1 })
             );
             expect(service).toBeInstanceOf(DatabaseService);
         });
@@ -200,7 +200,7 @@ describe("DatabaseService", () => {
             service = new DatabaseService();
 
             expect(MockPool).toHaveBeenCalledWith(
-                expect.objectContaining({ port: 65535 }),
+                expect.objectContaining({ port: 65535 })
             );
             expect(service).toBeInstanceOf(DatabaseService);
         });
@@ -211,7 +211,7 @@ describe("DatabaseService", () => {
             service = new DatabaseService();
 
             expect(MockPool).toHaveBeenCalledWith(
-                expect.objectContaining({ max: 3 }),
+                expect.objectContaining({ max: 3 })
             );
         });
 
@@ -221,10 +221,10 @@ describe("DatabaseService", () => {
                 process.env.DB_POOL_MAX = poolMax;
 
                 expect(() => new DatabaseService()).toThrow(
-                    "DB_POOL_MAX must be an integer between 1 and 20.",
+                    "DB_POOL_MAX must be an integer between 1 and 20."
                 );
                 expect(MockPool).not.toHaveBeenCalled();
-            },
+            }
         );
 
         it("should create a pool using a TLS PostgreSQL connection URL", () => {
@@ -239,7 +239,7 @@ describe("DatabaseService", () => {
 
             expect(MockPool).toHaveBeenCalledWith({
                 connectionString,
-                max: 5,
+                max: 5
             });
             expect(service).toBeInstanceOf(DatabaseService);
         });
@@ -249,7 +249,7 @@ describe("DatabaseService", () => {
                 "postgresql://test_user:" + "test_password@localhost:5432/booking_system_test";
 
             expect(() => new DatabaseService()).toThrow(
-                "DATABASE_URL must explicitly require TLS",
+                "DATABASE_URL must explicitly require TLS"
             );
             expect(MockPool).not.toHaveBeenCalled();
         });
@@ -258,7 +258,7 @@ describe("DatabaseService", () => {
             process.env.DATABASE_URL = "mysql://localhost/test";
 
             expect(() => new DatabaseService()).toThrow(
-                "DATABASE_URL must be a valid PostgreSQL connection URL.",
+                "DATABASE_URL must be a valid PostgreSQL connection URL."
             );
             expect(MockPool).not.toHaveBeenCalled();
         });
@@ -267,7 +267,7 @@ describe("DatabaseService", () => {
             process.env.DATABASE_URL = "not a valid URL";
 
             expect(() => new DatabaseService()).toThrow(
-                "DATABASE_URL must be a valid PostgreSQL connection URL.",
+                "DATABASE_URL must be a valid PostgreSQL connection URL."
             );
             expect(MockPool).not.toHaveBeenCalled();
         });
@@ -298,7 +298,7 @@ describe("DatabaseService", () => {
             mockPool.query.mockRejectedValue(error);
 
             await expect(
-                service.query("SELECT * FROM events"),
+                service.query("SELECT * FROM events")
             ).rejects.toBe(error);
         });
     });
@@ -314,7 +314,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue(callbackResult);
 
             await expect(service.transaction(callback)).resolves.toBe(
-                callbackResult,
+                callbackResult
             );
 
             expect(mockPool.connect).toHaveBeenCalledTimes(1);
@@ -382,7 +382,7 @@ describe("DatabaseService", () => {
 
             expect(loggerSpy).toHaveBeenCalledWith(
                 "Transaction rollback failed",
-                rollbackError.stack,
+                rollbackError.stack
             );
 
             loggerSpy.mockRestore();
@@ -400,13 +400,13 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue(callbackResult);
 
             await expect(
-                service.readOnlyTransaction(callback),
+                service.readOnlyTransaction(callback)
             ).resolves.toBe(callbackResult);
 
             expect(mockPool.connect).toHaveBeenCalledTimes(1);
             expect(mockClient.query.mock.calls).toEqual([
                 ["BEGIN READ ONLY"],
-                ["ROLLBACK"],
+                ["ROLLBACK"]
             ]);
             expect(callback).toHaveBeenCalledWith(mockClient);
             expect(mockClient.release).toHaveBeenCalledTimes(1);
@@ -417,12 +417,12 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockRejectedValue(error);
 
             await expect(
-                service.readOnlyTransaction(callback),
+                service.readOnlyTransaction(callback)
             ).rejects.toBe(error);
 
             expect(mockClient.query.mock.calls).toEqual([
                 ["BEGIN READ ONLY"],
-                ["ROLLBACK"],
+                ["ROLLBACK"]
             ]);
             expect(mockClient.release).toHaveBeenCalledTimes(1);
         });
@@ -434,13 +434,13 @@ describe("DatabaseService", () => {
             const callback = jest.fn();
 
             await expect(
-                service.readOnlyTransaction(callback),
+                service.readOnlyTransaction(callback)
             ).rejects.toBe(error);
 
             expect(callback).not.toHaveBeenCalled();
             expect(mockClient.query.mock.calls).toEqual([
                 ["BEGIN READ ONLY"],
-                ["ROLLBACK"],
+                ["ROLLBACK"]
             ]);
             expect(mockClient.release).toHaveBeenCalledTimes(1);
         });
@@ -460,13 +460,13 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockRejectedValue(originalError);
 
             await expect(
-                service.readOnlyTransaction(callback),
+                service.readOnlyTransaction(callback)
             ).rejects.toBe(originalError);
 
             expect(mockClient.release).toHaveBeenCalledTimes(1);
             expect(loggerSpy).toHaveBeenCalledWith(
                 "Transaction rollback failed",
-                rollbackError.stack,
+                rollbackError.stack
             );
 
             loggerSpy.mockRestore();
@@ -482,7 +482,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue("result");
 
             await expect(
-                service.readOnlyTransaction(callback),
+                service.readOnlyTransaction(callback)
             ).rejects.toBe(error);
 
             expect(callback).toHaveBeenCalledWith(mockClient);
@@ -505,19 +505,19 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue("backfill result");
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).resolves.toBe("backfill result");
 
             expect(mockPool.connect).toHaveBeenCalledTimes(1);
             expect(mockClient.query.mock.calls).toEqual([
                 [
                     "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
-                    [lockKey],
+                    [lockKey]
                 ],
                 [
                     "SELECT pg_advisory_unlock($1::bigint) AS unlocked",
-                    [lockKey],
-                ],
+                    [lockKey]
+                ]
             ]);
             expect(callback).toHaveBeenCalledWith(mockClient);
             expect(mockClient.release).toHaveBeenCalledTimes(1);
@@ -534,31 +534,31 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue("result");
 
             await expect(
-                service.withAdvisoryLock(negativeLockKey, callback),
+                service.withAdvisoryLock(negativeLockKey, callback)
             ).resolves.toBe("result");
 
             expect(mockClient.query).toHaveBeenNthCalledWith(
                 1,
                 "SELECT pg_try_advisory_lock($1::bigint) AS acquired",
-                [negativeLockKey],
+                [negativeLockKey]
             );
             expect(mockClient.query).toHaveBeenNthCalledWith(
                 2,
                 "SELECT pg_advisory_unlock($1::bigint) AS unlocked",
-                [negativeLockKey],
+                [negativeLockKey]
             );
             expect(callback).toHaveBeenCalledWith(mockClient);
         });
 
         it("should reject when another operation already holds the lock", async () => {
             mockClient.query.mockResolvedValueOnce({
-                rows: [{ acquired: false }],
+                rows: [{ acquired: false }]
             });
 
             const callback = jest.fn();
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).rejects.toThrow("Advisory lock " + lockKey + " is already held.");
 
             expect(callback).not.toHaveBeenCalled();
@@ -576,7 +576,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockRejectedValue(callbackError);
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).rejects.toBe(callbackError);
 
             expect(mockClient.query).toHaveBeenCalledTimes(2);
@@ -590,7 +590,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn();
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).rejects.toBe(acquisitionError);
 
             expect(callback).not.toHaveBeenCalled();
@@ -607,7 +607,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockResolvedValue("result");
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).rejects.toBe(unlockError);
 
             expect(callback).toHaveBeenCalledWith(mockClient);
@@ -625,7 +625,7 @@ describe("DatabaseService", () => {
             const callback = jest.fn().mockRejectedValue(callbackError);
 
             await expect(
-                service.withAdvisoryLock(lockKey, callback),
+                service.withAdvisoryLock(lockKey, callback)
             ).rejects.toBe(callbackError);
 
             expect(mockClient.release).toHaveBeenCalledWith(unlockError);
@@ -633,9 +633,9 @@ describe("DatabaseService", () => {
 
         it("should reject a non-decimal lock key without acquiring a connection", async () => {
             await expect(
-                service.withAdvisoryLock("not-a-number", jest.fn()),
+                service.withAdvisoryLock("not-a-number", jest.fn())
             ).rejects.toThrow(
-                "Advisory lock key must be a decimal integer string.",
+                "Advisory lock key must be a decimal integer string."
             );
 
             expect(mockPool.connect).not.toHaveBeenCalled();
@@ -647,11 +647,11 @@ describe("DatabaseService", () => {
                 .mockResolvedValueOnce({ rows: [{ unlocked: false }] });
 
             await expect(
-                service.withAdvisoryLock(lockKey, jest.fn().mockResolvedValue("result")),
+                service.withAdvisoryLock(lockKey, jest.fn().mockResolvedValue("result"))
             ).rejects.toThrow("Failed to release advisory lock");
 
             expect(mockClient.release).toHaveBeenCalledWith(
-                expect.any(Error),
+                expect.any(Error)
             );
         });
     });

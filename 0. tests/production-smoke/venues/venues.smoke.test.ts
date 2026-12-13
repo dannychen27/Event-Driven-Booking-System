@@ -50,19 +50,19 @@ smokeTestDescribe("Production smoke tests: venues", () => {
 
       expect(Array.isArray(venue.amenities)).toBe(true);
       expect(venue.amenities.every((item) => typeof item === "string")).toBe(
-        true,
+        true
       );
 
       expect(Array.isArray(venue.accessibility_features)).toBe(true);
       expect(
         venue.accessibility_features.every(
-          (item) => typeof item === "string",
-        ),
+          (item) => typeof item === "string"
+        )
       ).toBe(true);
 
       expect(
         venue.transit_info === null ||
-          typeof venue.transit_info === "string",
+          typeof venue.transit_info === "string"
       ).toBe(true);
     }
   });
@@ -87,7 +87,7 @@ smokeTestDescribe("Production smoke tests: venues", () => {
 
     expect(
       venue.transit_info === null ||
-        typeof venue.transit_info === "string",
+        typeof venue.transit_info === "string"
     ).toBe(true);
   });
 
@@ -97,7 +97,7 @@ smokeTestDescribe("Production smoke tests: venues", () => {
     expect(response.status).toBe(400);
     expect(response.body.statusCode).toBe(400);
     expect(response.body.message).toContain(
-      "Route ID must be a positive integer",
+      "Route ID must be a positive integer"
     );
   });
 });

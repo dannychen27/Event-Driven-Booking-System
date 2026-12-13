@@ -1,6 +1,6 @@
-import { evaluateRanking, summarizeRanking } from './ranking-metrics';
-import type { RankingEvaluation } from './ranking-metrics';
-import type { RetrievalCase } from './retrieval-types';
+import { evaluateRanking, summarizeRanking } from "./ranking-metrics";
+import type { RankingEvaluation } from "./ranking-metrics";
+import type { RetrievalCase } from "./retrieval-types";
 
 export type NegativeControlEvaluation = {
   correctRejection: boolean;
@@ -10,13 +10,13 @@ export type NegativeControlEvaluation = {
 
 export function evaluateFullPipelineRanking(
   testCase: RetrievalCase,
-  returnedEventIds: number[],
+  returnedEventIds: number[]
 ): RankingEvaluation {
   return evaluateRanking(testCase, returnedEventIds);
 }
 
 export function evaluateNegativeControl(
-  returnedEventIds: number[],
+  returnedEventIds: number[]
 ): NegativeControlEvaluation {
   const returnedEventCount = returnedEventIds.length;
   const correctRejection = returnedEventCount === 0;
@@ -24,7 +24,7 @@ export function evaluateNegativeControl(
   return {
     correctRejection,
     falsePositive: !correctRejection,
-    returnedEventCount,
+    returnedEventCount
   };
 }
 
@@ -33,19 +33,19 @@ export function summarizeFullPipelineRanking(results: RankingEvaluation[]) {
 }
 
 export function summarizeNegativeControls(
-  results: NegativeControlEvaluation[],
+  results: NegativeControlEvaluation[]
 ) {
   if (results.length === 0) {
     return {
       correctRejectionRate: null,
       falsePositiveRate: null,
       averageReturnedEventCount: null,
-      evaluatedCount: 0,
+      evaluatedCount: 0
     };
   }
 
   const correctRejections = results.filter(
-    (result) => result.correctRejection,
+    (result) => result.correctRejection
   ).length;
 
   return {
@@ -54,6 +54,6 @@ export function summarizeNegativeControls(
     averageReturnedEventCount:
       results.reduce((sum, result) => sum + result.returnedEventCount, 0) /
       results.length,
-    evaluatedCount: results.length,
+    evaluatedCount: results.length
   };
 }

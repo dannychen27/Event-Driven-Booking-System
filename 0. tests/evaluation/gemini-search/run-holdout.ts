@@ -3,26 +3,26 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
-import { InvalidGeminiSearchPlanError } from '../../../4. backend/src/events/search/InvalidGeminiSearchPlanError';
-import { GEMINI_MODEL } from '../../../4. backend/src/ai/gemini/constants/gemini.constants';
-import { holdoutCases, HOLDOUT_REFERENCE_DATE } from './holdout-cases';
-import { evaluateHoldoutPlan } from './holdout-evaluator';
+  writeFileSync
+} from "node:fs";
+import { dirname, resolve } from "node:path";
+import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
+import { InvalidGeminiSearchPlanError } from "../../../4. backend/src/events/search/InvalidGeminiSearchPlanError";
+import { GEMINI_MODEL } from "../../../4. backend/src/ai/gemini/constants/gemini.constants";
+import { holdoutCases, HOLDOUT_REFERENCE_DATE } from "./holdout-cases";
+import { evaluateHoldoutPlan } from "./holdout-evaluator";
 import {
   HoldoutCase,
   HoldoutResult,
-  HoldoutResultsFile,
-} from './holdout-types';
+  HoldoutResultsFile
+} from "./holdout-types";
 
 const DELAY_MS = 5000;
 const MAX_RETRIES = 3;
 const MAX_BACKOFF_MS = 120000;
 const RESULTS_PATH = resolve(
   process.env.GEMINI_HOLDOUT_RESULTS ??
-    '0. tests/evaluation/gemini-search/holdout-results.json',
+    "0. tests/evaluation/gemini-search/holdout-results.json"
 );
 
 function errorMessage(error: unknown): string {
@@ -34,7 +34,7 @@ function isRateLimitError(error: unknown): boolean {
   return (
     candidate?.status === 429 ||
     candidate?.code === 429 ||
-    candidate?.code === '429' ||
+    candidate?.code === "429" ||
     /RESOURCE_EXHAUSTED|quota exceeded|rate.?limit|HTTP 429/i.test(errorMessage(error))
   );
 }
@@ -63,18 +63,18 @@ function saveResults(results: Map<string, HoldoutResult>): void {
     referenceDate: HOLDOUT_REFERENCE_DATE,
     results: holdoutCases
       .filter((testCase) => results.has(testCase.id))
-      .map((testCase) => results.get(testCase.id)!),
+      .map((testCase) => results.get(testCase.id)!)
   };
 
   const temporaryPath = `${RESULTS_PATH}.tmp`;
-  writeFileSync(temporaryPath, JSON.stringify(payload, null, 2) + '\n');
+  writeFileSync(temporaryPath, JSON.stringify(payload, null, 2) + "\n");
   renameSync(temporaryPath, RESULTS_PATH);
 }
 
 function loadResults(): Map<string, HoldoutResult> {
   if (!existsSync(RESULTS_PATH)) return new Map();
 
-  const parsed = JSON.parse(readFileSync(RESULTS_PATH, 'utf8')) as HoldoutResultsFile;
+  const parsed = JSON.parse(readFileSync(RESULTS_PATH, "utf8")) as HoldoutResultsFile;
 
   if (
     parsed.version !== 1 ||
@@ -82,7 +82,7 @@ function loadResults(): Map<string, HoldoutResult> {
     parsed.referenceDate !== HOLDOUT_REFERENCE_DATE ||
     !Array.isArray(parsed.results)
   ) {
-    throw new Error('Existing holdout results have incompatible metadata.');
+    throw new Error("Existing holdout results have incompatible metadata.");
   }
 
   const currentCases = new Map(holdoutCases.map((item) => [item.id, item]));
@@ -103,7 +103,7 @@ function isFinished(result: HoldoutResult | undefined): boolean {
   // API/execution errors are retried on a later run.
   return (
     (result?.schemaValid === true && result.actual !== undefined) ||
-    result?.errorType === 'invalid-plan'
+    result?.errorType === "invalid-plan"
   );
 }
 
@@ -114,13 +114,13 @@ function sleep(ms: number): Promise<void> {
 async function main(): Promise<void> {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey?.trim()) {
-    throw new Error('GEMINI_API_KEY is missing from the environment.');
+    throw new Error("GEMINI_API_KEY is missing from the environment.");
   }
 
   const interpreter = new GeminiEventSearchInterpreter(
     apiKey,
     undefined,
-    () => new Date(HOLDOUT_REFERENCE_DATE),
+    () => new Date(HOLDOUT_REFERENCE_DATE)
   );
 
   const results = loadResults();
@@ -149,14 +149,14 @@ async function main(): Promise<void> {
         saveResults(results);
 
         console.log(
-          `${testCase.scoring === 'manual'
-            ? 'MANUAL REVIEW'
+          `${testCase.scoring === "manual"
+            ? "MANUAL REVIEW"
             : result.structuralCorrect
-              ? 'PASS'
-              : 'FAIL'} ${testCase.id}`,
+              ? "PASS"
+              : "FAIL"} ${testCase.id}`
         );
-        if (testCase.scoring === 'manual') {
-          console.log(`  Review criteria: ${testCase.reviewCriteria?.join(' ')}`);
+        if (testCase.scoring === "manual") {
+          console.log(`  Review criteria: ${testCase.reviewCriteria?.join(" ")}`);
           console.log(`  Actual: ${JSON.stringify(actual)}`);
         } else if (
           result.structuralCorrect === false ||
@@ -177,8 +177,8 @@ async function main(): Promise<void> {
           structuralCorrect: null,
           temporalCorrect: null,
           resolutionCorrect: null,
-          errorType: invalidPlan ? 'invalid-plan' : 'execution',
-          errors: [message],
+          errorType: invalidPlan ? "invalid-plan" : "execution",
+          errors: [message]
         });
         saveResults(results);
 
@@ -200,56 +200,56 @@ async function main(): Promise<void> {
     .map((testCase) => results.get(testCase.id))
     .filter((result): result is HoldoutResult => result !== undefined);
 
-  const objective = selected.filter((result) => result.testCase.scoring === 'objective');
-  const manual = selected.filter((result) => result.testCase.scoring === 'manual');
+  const objective = selected.filter((result) => result.testCase.scoring === "objective");
+  const manual = selected.filter((result) => result.testCase.scoring === "manual");
 
-  const countTrue = (items: HoldoutResult[], field: 'schemaValid' | 'structuralCorrect' | 'temporalCorrect' | 'resolutionCorrect') =>
+  const countTrue = (items: HoldoutResult[], field: "schemaValid" | "structuralCorrect" | "temporalCorrect" | "resolutionCorrect") =>
     items.filter((item) => item[field] === true).length;
-  const countScored = (items: HoldoutResult[], field: 'structuralCorrect' | 'temporalCorrect' | 'resolutionCorrect') =>
+  const countScored = (items: HoldoutResult[], field: "structuralCorrect" | "temporalCorrect" | "resolutionCorrect") =>
     items.filter((item) => item[field] !== null).length;
 
-  console.log('\n========== HOLDOUT SUMMARY ==========');
+  console.log("\n========== HOLDOUT SUMMARY ==========");
   console.log(`Saved results: ${RESULTS_PATH}`);
   console.log(`Completed: ${selected.length}/${holdoutCases.length}`);
   console.log(`Objective cases: ${objective.length}`);
   console.log(`Manual-review cases: ${manual.length}`);
-  console.log(`Schema valid: ${countTrue(selected, 'schemaValid')}/${selected.filter((r) => r.schemaValid !== null).length}`);
-  console.log(`Structural: ${countTrue(objective, 'structuralCorrect')}/${countScored(objective, 'structuralCorrect')}`);
-  console.log(`Temporal: ${countTrue(objective, 'temporalCorrect')}/${countScored(objective, 'temporalCorrect')}`);
-  console.log(`Date resolution: ${countTrue(objective, 'resolutionCorrect')}/${countScored(objective, 'resolutionCorrect')}`);
+  console.log(`Schema valid: ${countTrue(selected, "schemaValid")}/${selected.filter((r) => r.schemaValid !== null).length}`);
+  console.log(`Structural: ${countTrue(objective, "structuralCorrect")}/${countScored(objective, "structuralCorrect")}`);
+  console.log(`Temporal: ${countTrue(objective, "temporalCorrect")}/${countScored(objective, "temporalCorrect")}`);
+  console.log(`Date resolution: ${countTrue(objective, "resolutionCorrect")}/${countScored(objective, "resolutionCorrect")}`);
 
   for (const category of [
-    'temporal-paraphrase',
-    'ambiguous',
-    'combined-constraints',
-    'contradictory',
-    'semantic-intent',
-    'out-of-scope',
+    "temporal-paraphrase",
+    "ambiguous",
+    "combined-constraints",
+    "contradictory",
+    "semantic-intent",
+    "out-of-scope"
   ] as const) {
     const categoryResults = selected.filter((result) => result.testCase.category === category);
     const passed = categoryResults.filter((result) => result.structuralCorrect === true).length;
     const scored = categoryResults.filter((result) => result.structuralCorrect !== null).length;
     const validOutputs = categoryResults.filter(
-      (result) => result.schemaValid === true && result.actual !== undefined,
+      (result) => result.schemaValid === true && result.actual !== undefined
     ).length;
 
     const invalidPlans = categoryResults.filter(
-      (result) => result.errorType === 'invalid-plan',
+      (result) => result.errorType === "invalid-plan"
     ).length;
 
     const executionErrors = categoryResults.filter(
-      (result) => result.errorType === 'execution',
+      (result) => result.errorType === "execution"
     ).length;
 
-    if (categoryResults.some((result) => result.testCase.scoring === 'manual')) {
+    if (categoryResults.some((result) => result.testCase.scoring === "manual")) {
       console.log(
         `${category}: ${validOutputs} outputs for manual review, ` +
-        `${invalidPlans} invalid plans, ${executionErrors} execution errors`,
+        `${invalidPlans} invalid plans, ${executionErrors} execution errors`
       );
     } else {
       console.log(
         `${category}: ${passed}/${scored} objective, ` +
-        `${executionErrors} execution errors`,
+        `${executionErrors} execution errors`
       );
     }
   }
@@ -258,7 +258,7 @@ async function main(): Promise<void> {
     (result) =>
       result.errorType !== undefined ||
       result.structuralCorrect === false ||
-      result.resolutionCorrect === false,
+      result.resolutionCorrect === false
   );
   console.log(`Objective failures / execution errors: ${failures.length}`);
   console.log(`Untested: ${holdoutCases.length - selected.length}`);

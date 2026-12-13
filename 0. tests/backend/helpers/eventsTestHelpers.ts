@@ -7,7 +7,7 @@ export const mockEventExists = (
     eventId: number,
     capacity = 10,
     startTime = "2026-09-10T10:00:00Z",
-    endTime = "2026-09-10T11:00:00Z",
+    endTime = "2026-09-10T11:00:00Z"
 ) => {
     client.query.mockResolvedValueOnce({
         rows: [
@@ -15,26 +15,26 @@ export const mockEventExists = (
                 id: eventId,
                 start_time: startTime,
                 end_time: endTime,
-                capacity,
-            },
-        ],
+                capacity
+            }
+        ]
     });
 };
 
 
 export const mockEventDoesNotExist = (client: QueryExecutor) => {
     client.query.mockResolvedValueOnce({
-        rows: [],
+        rows: []
     });
 };
 
 
 export const mockGetAllEvents = (
     client: QueryExecutor,
-    events: unknown[],
+    events: unknown[]
 ) => {
     client.query.mockResolvedValueOnce({
-        rows: events,
+        rows: events
     });
 };
 
@@ -44,7 +44,7 @@ export const mockGetEvent = (
     eventId: number,
     capacity = 10,
     startTime = "2026-09-10T10:00:00Z",
-    endTime = "2026-09-10T11:00:00Z",
+    endTime = "2026-09-10T11:00:00Z"
 ) => {
     db.query.mockResolvedValueOnce({
         rows: [
@@ -53,9 +53,9 @@ export const mockGetEvent = (
                 ...mossParkEspressoFixture,
                 start_time: startTime,
                 end_time: endTime,
-                capacity,
-            },
-        ],
+                capacity
+            }
+        ]
     });
 };
 
@@ -64,16 +64,16 @@ export const mockAvailability = (
     db: QueryExecutor,
     capacity: number,
     booked: number,
-    available: number,
+    available: number
 ) => {
     db.query.mockResolvedValueOnce({
         rows: [
             {
                 capacity,
                 booked,
-                available,
-            },
-        ],
+                available
+            }
+        ]
     });
 };
 

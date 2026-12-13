@@ -1,20 +1,20 @@
-import assert from 'node:assert/strict';
+import assert from "node:assert/strict";
 
 import {
   evaluateFullPipelineRanking,
   evaluateNegativeControl,
   summarizeFullPipelineRanking,
-  summarizeNegativeControls,
-} from './full-pipeline-metrics';
-import { evaluateRanking } from './ranking-metrics';
-import { evaluateRetrieval, summarizeRetrieval } from './retrieval-metrics';
-import type { RankedEvent, RetrievalCase } from './retrieval-types';
+  summarizeNegativeControls
+} from "./full-pipeline-metrics";
+import { evaluateRanking } from "./ranking-metrics";
+import { evaluateRetrieval, summarizeRetrieval } from "./retrieval-metrics";
+import type { RankedEvent, RetrievalCase } from "./retrieval-types";
 
 const positiveCase: RetrievalCase = {
-  id: 'full-pipeline-metric-test',
-  category: 'self-test',
-  query: 'test query',
-  relevance: { 1: 3, 2: 2, 3: 1 },
+  id: "full-pipeline-metric-test",
+  category: "self-test",
+  query: "test query",
+  relevance: { 1: 3, 2: 2, 3: 1 }
 };
 
 const rankedIds = [3, 2, 1, 4];
@@ -24,7 +24,7 @@ const rankedEvents: RankedEvent[] = rankedIds.map((eventId, index) => ({
   combinedDistance: index / 10,
   eventDistance: index / 10,
   venueDistance: null,
-  bestSource: 'event',
+  bestSource: "event"
 }));
 
 const idResult = evaluateRanking(positiveCase, rankedIds);
@@ -44,10 +44,10 @@ assert.equal(idealResult.metrics.reciprocalRank, 1);
 assert.equal(idealResult.metrics.ndcgAt5, 1);
 
 const negativeCase: RetrievalCase = {
-  id: 'negative-control',
-  category: 'negative-control',
-  query: 'unrelated query',
-  relevance: {},
+  id: "negative-control",
+  category: "negative-control",
+  query: "unrelated query",
+  relevance: {}
 };
 
 const negativeRanking = evaluateFullPipelineRanking(negativeCase, [1, 2]);
@@ -73,20 +73,20 @@ assert.equal(negativeSummary.evaluatedCount, 2);
 
 assert.equal(
   summarizeNegativeControls([]).correctRejectionRate,
-  null,
+  null
 );
 
 assert.deepEqual(
   summarizeFullPipelineRanking([idResult]),
-  summarizeRetrieval([retrievalResult]),
+  summarizeRetrieval([retrievalResult])
 );
 
-console.log('PASS shared ID-based ranking metrics');
-console.log('PASS full-pipeline and vector evaluator metric parity');
-console.log('PASS graded relevance and binary relevance threshold');
-console.log('PASS Recall@K, Precision@K, MRR, and nDCG');
-console.log('PASS negative-control rejection and false-positive metrics');
-console.log('PASS empty negative-control summaries');
-console.log('PASS aggregate metric parity');
+console.log("PASS shared ID-based ranking metrics");
+console.log("PASS full-pipeline and vector evaluator metric parity");
+console.log("PASS graded relevance and binary relevance threshold");
+console.log("PASS Recall@K, Precision@K, MRR, and nDCG");
+console.log("PASS negative-control rejection and false-positive metrics");
+console.log("PASS empty negative-control summaries");
+console.log("PASS aggregate metric parity");
 
-console.log('\nAll full-pipeline metric self-tests passed.');
+console.log("\nAll full-pipeline metric self-tests passed.");

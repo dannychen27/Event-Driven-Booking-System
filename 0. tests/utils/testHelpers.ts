@@ -55,25 +55,25 @@ export const asDatabaseService = (
     mock:
         | QueryExecutor
         | TransactionDatabase
-        | ReadOnlyTransactionDatabase,
+        | ReadOnlyTransactionDatabase
 ): DatabaseService => mock as unknown as DatabaseService;
 export const expectNthQuery = (
     queryExecutor: QueryExecutor,
     queryNumber: number,
     sqlFragment: string,
-    params?: unknown[],
+    params?: unknown[]
 ) => {
     expect(queryExecutor.query).toHaveBeenNthCalledWith(
         queryNumber,
         expect.stringContaining(sqlFragment),
-        ...(params === undefined ? [] : [params]),
+        ...(params === undefined ? [] : [params])
     );
 };
 
 
 export const mockTransaction = (
     db: MutableTransactionDatabase,
-    client: MockTransactionClient,
+    client: MockTransactionClient
 ) => {
     db.transaction = jest.fn<
         Promise<unknown>,

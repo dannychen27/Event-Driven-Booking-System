@@ -23,7 +23,7 @@ describe("EventSearchForm", () => {
     const renderForm = ({
         keyword = "",
         searching = false,
-        isSearchActive = false,
+        isSearchActive = false
     }: {
         keyword?: string;
         searching?: boolean;
@@ -38,14 +38,14 @@ describe("EventSearchForm", () => {
                 onSearch={onSearch}
                 onClearQuery={onClearQuery}
                 onClearSearch={onClearSearch}
-            />,
+            />
         );
 
     it("keeps Clear query visible and disables it when the query is empty", () => {
         const { rerender } = renderForm();
 
         const clearButton = screen.getByRole("button", {
-            name: "Clear query",
+            name: "Clear query"
         });
 
         expect(clearButton).toBeVisible();
@@ -60,7 +60,7 @@ describe("EventSearchForm", () => {
                 onSearch={onSearch}
                 onClearQuery={onClearQuery}
                 onClearSearch={onClearSearch}
-            />,
+            />
         );
 
         expect(clearButton).toBeEnabled();
@@ -70,7 +70,7 @@ describe("EventSearchForm", () => {
         renderForm({ keyword: "Coffee" });
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Clear query" }),
+            screen.getByRole("button", { name: "Clear query" })
         );
 
         expect(onClearQuery).toHaveBeenCalledTimes(1);
@@ -81,11 +81,11 @@ describe("EventSearchForm", () => {
         renderForm({ keyword: "Coffee", searching: true });
 
         expect(
-            screen.getByRole("button", { name: "Searching..." }),
+            screen.getByRole("button", { name: "Searching..." })
         ).toBeDisabled();
 
         expect(
-            screen.getByRole("button", { name: "Clear query" }),
+            screen.getByRole("button", { name: "Clear query" })
         ).toBeDisabled();
     });
 });

@@ -1,4 +1,4 @@
-import type { EventWithAttendeeCount } from '../../../../4. backend/src/types/events/events.types';
+import type { EventWithAttendeeCount } from "../../../../4. backend/src/types/events/events.types";
 
 export const BOOKING_RESULT_FIXTURE = {
     id: 123,
@@ -6,13 +6,13 @@ export const BOOKING_RESULT_FIXTURE = {
     event_id: 1,
     created_at: "2026-09-05T20:00:00Z",
     cancelled_at: null,
-    status: "confirmed",
+    status: "confirmed"
 };
 
 export const RANKED_EVENT_CANDIDATES_FIXTURE = [
     { id: 1, name: "Coffee Meetup" },
     { id: 2, name: "Outdoor Yoga" },
-    { id: 3, name: "Networking Night" },
+    { id: 3, name: "Networking Night" }
 ];
 
 export const NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE: EventWithAttendeeCount[] = [
@@ -27,7 +27,7 @@ export const NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE: EventWithAttendeeCount[
         end_time: "2026-10-24T16:00:00Z",
         capacity: 30,
         image_url: null,
-        attendee_count: 0,
+        attendee_count: 0
     },
     {
         id: 2,
@@ -40,8 +40,8 @@ export const NATURAL_LANGUAGE_SEARCH_CANDIDATES_FIXTURE: EventWithAttendeeCount[
         end_time: "2026-10-25T15:00:00Z",
         capacity: 25,
         image_url: null,
-        attendee_count: 0,
-    },
+        attendee_count: 0
+    }
 ];
 
 export const ALL_VENUES_FIXTURE = [
@@ -54,7 +54,7 @@ export const ALL_VENUES_FIXTURE = [
         image_url: null,
         amenities: [],
         accessibility_features: [],
-        transit_info: null,
+        transit_info: null
     },
     {
         id: 2,
@@ -65,8 +65,8 @@ export const ALL_VENUES_FIXTURE = [
         image_url: null,
         amenities: [],
         accessibility_features: [],
-        transit_info: null,
-    },
+        transit_info: null
+    }
 ];
 
 export const GEMINI_EVENT_RANKING_CANDIDATES_FIXTURE = [
@@ -76,7 +76,7 @@ export const GEMINI_EVENT_RANKING_CANDIDATES_FIXTURE = [
         description: "An informal gathering to meet people.",
         venue_name: "Central Cafe",
         venue_address: "123 Main Street",
-        start_time: "2026-11-01T18:00:00Z",
+        start_time: "2026-11-01T18:00:00Z"
     },
     {
         id: 2,
@@ -84,18 +84,18 @@ export const GEMINI_EVENT_RANKING_CANDIDATES_FIXTURE = [
         description: "A guided outdoor yoga session.",
         venue_name: "City Park",
         venue_address: "456 Park Road",
-        start_time: "2026-11-02T10:00:00Z",
-    },
+        start_time: "2026-11-02T10:00:00Z"
+    }
 ];
 
 export const GEMINI_EVENT_RANKING_REQUEST_FIXTURE = {
     query: "Find a relaxing outdoor activity",
-    intent: "An outdoor activity that helps people relax",
+    intent: "An outdoor activity that helps people relax"
 };
 
 export const GEMINI_EVENT_RANKING_MISSING_KEY_FIXTURE = {
     query: "Find an event",
-    intent: "some intent",
+    intent: "some intent"
 };
 
 export const BAHEN_CENTRE_VENUE_FIXTURE = {
@@ -107,5 +107,5 @@ export const BAHEN_CENTRE_VENUE_FIXTURE = {
     image_url: null,
     amenities: [],
     accessibility_features: [],
-    transit_info: null,
+    transit_info: null
 };

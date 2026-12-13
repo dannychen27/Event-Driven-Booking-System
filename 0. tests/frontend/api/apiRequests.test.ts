@@ -11,13 +11,13 @@ describe("apiRequest", () => {
         const data = { id: 1, name: "Test" };
         const fetchMock = vi.fn().mockResolvedValue({
             ok: true,
-            json: vi.fn().mockResolvedValue(data),
+            json: vi.fn().mockResolvedValue(data)
         });
 
         vi.stubGlobal("fetch", fetchMock);
 
         await expect(
-            apiRequest("/test", "Request failed"),
+            apiRequest("/test", "Request failed")
         ).resolves.toEqual(data);
 
         expect(fetchMock).toHaveBeenCalledWith("/test");
@@ -26,25 +26,25 @@ describe("apiRequest", () => {
     it("throws the provided message when the response fails", async () => {
         const fetchMock = vi.fn().mockResolvedValue({
             ok: false,
-            json: vi.fn(),
+            json: vi.fn()
         });
 
         vi.stubGlobal("fetch", fetchMock);
 
         await expect(
-            apiRequest("/test", "Custom failure message"),
+            apiRequest("/test", "Custom failure message")
         ).rejects.toThrow("Custom failure message");
     });
 
     it("passes request options to fetch", async () => {
         const options: RequestInit = {
             method: "DELETE",
-            body: JSON.stringify({ user_id: 1 }),
+            body: JSON.stringify({ user_id: 1 })
         };
 
         const fetchMock = vi.fn().mockResolvedValue({
             ok: true,
-            json: vi.fn().mockResolvedValue({ success: true }),
+            json: vi.fn().mockResolvedValue({ success: true })
         });
 
         vi.stubGlobal("fetch", fetchMock);

@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
     getEvents,
     searchEvents,
-    searchEventsNaturalLanguage,
+    searchEventsNaturalLanguage
 } from "../../../3. frontend/src/api/events";
 import { mockFetchResponse } from "../helpers/apiTestHelpers";
 import {
@@ -57,15 +57,15 @@ describe("searchEvents", () => {
                 state: "selected" as const,
                 value: {
                     startDate: "2026-11-10",
-                    endDate: "2026-11-10",
-                },
+                    endDate: "2026-11-10"
+                }
             },
             time: {
                 state: "selected" as const,
                 value: {
-                    timeOfDay: ["MORNING"],
-                },
-            },
+                    timeOfDay: ["MORNING"]
+                }
+            }
         };
 
         await searchEvents("Meet", filters);
@@ -101,17 +101,17 @@ describe("searchEventsNaturalLanguage", () => {
                 state: "selected" as const,
                 value: {
                     startDate: "2026-11-14",
-                    endDate: "2026-11-15",
-                },
-            },
-        },
+                    endDate: "2026-11-15"
+                }
+            }
+        }
     };
 
     it("sends a POST request with the complete search request", async () => {
         const response = {
             status: "success",
             events: [minimalCoffeeMeetupEventFixture],
-            appliedFilters: {},
+            appliedFilters: {}
         };
         const fetchMock = mockFetchResponse(response);
 
@@ -122,10 +122,10 @@ describe("searchEventsNaturalLanguage", () => {
             {
                 method: "POST",
                 headers: {
-                    "Content-Type": "application/json",
+                    "Content-Type": "application/json"
                 },
-                body: JSON.stringify(request),
-            },
+                body: JSON.stringify(request)
+            }
         );
     });
 
@@ -133,7 +133,7 @@ describe("searchEventsNaturalLanguage", () => {
         const response = {
             status: "success" as const,
             events: [minimalCoffeeMeetupEventFixture],
-            appliedFilters: {},
+            appliedFilters: {}
         };
         mockFetchResponse(response);
 
@@ -148,9 +148,9 @@ describe("searchEventsNaturalLanguage", () => {
                 {
                     category: "date" as const,
                     aiInterpretation: "Tomorrow",
-                    userSelection: "November 16, 2026",
-                },
-            ],
+                    userSelection: "November 16, 2026"
+                }
+            ]
         };
         mockFetchResponse(response);
 
@@ -161,38 +161,38 @@ describe("searchEventsNaturalLanguage", () => {
     it("preserves the backend error message when the request fails", async () => {
         mockFetchResponse(
             {
-                message: "AI search is temporarily unavailable. Please try again later.",
+                message: "AI search is temporarily unavailable. Please try again later."
             },
-            { ok: false },
+            { ok: false }
         );
 
         await expect(searchEventsNaturalLanguage(request))
             .rejects.toThrow(
-                "AI search is temporarily unavailable. Please try again later.",
+                "AI search is temporarily unavailable. Please try again later."
             );
     });
 
     it("shows a friendly message when AI search returns HTTP 503", async () => {
         mockFetchResponse(
             { message: "Internal server error" },
-            { ok: false, status: 503 },
+            { ok: false, status: 503 }
         );
 
         await expect(searchEventsNaturalLanguage(request))
             .rejects.toThrow(
-                "AI search is temporarily unavailable. Please try again later, or use keyword search.",
+                "AI search is temporarily unavailable. Please try again later, or use keyword search."
             );
     });
 
     it("uses a fallback message when the error response cannot be parsed", async () => {
         mockFetchResponse(null, {
             ok: false,
-            rejectJson: true,
+            rejectJson: true
         });
 
         await expect(searchEventsNaturalLanguage(request))
             .rejects.toThrow(
-                "Failed to search events with natural language",
+                "Failed to search events with natural language"
             );
     });
 });

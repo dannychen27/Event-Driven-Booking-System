@@ -3,34 +3,34 @@ import {
   mkdirSync,
   readFileSync,
   renameSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname, resolve } from 'node:path';
+  writeFileSync
+} from "node:fs";
+import { dirname, resolve } from "node:path";
 
-import { retrievalCases } from './retrieval-cases';
+import { retrievalCases } from "./retrieval-cases";
 import {
   evaluateFullPipelineRanking,
   evaluateNegativeControl,
   summarizeFullPipelineRanking,
-  summarizeNegativeControls,
-} from './full-pipeline-metrics';
-import type { NegativeControlEvaluation } from './full-pipeline-metrics';
-import type { RankingEvaluation } from './ranking-metrics';
-import type { RetrievalCase } from './retrieval-types';
+  summarizeNegativeControls
+} from "./full-pipeline-metrics";
+import type { NegativeControlEvaluation } from "./full-pipeline-metrics";
+import type { RankingEvaluation } from "./ranking-metrics";
+import type { RetrievalCase } from "./retrieval-types";
 
 const API_URL =
-  'https://event-booking-backend-ecxz.onrender.com/events/natural-language-search';
-const APPROVED_ORIGIN = 'https://event-booking-backend-ecxz.onrender.com';
-const APPROVED_PATH = '/events/natural-language-search';
+  "https://event-booking-backend-ecxz.onrender.com/events/natural-language-search";
+const APPROVED_ORIGIN = "https://event-booking-backend-ecxz.onrender.com";
+const APPROVED_PATH = "/events/natural-language-search";
 
 const DEFAULT_DELAY_MS = 15_000;
 const DEFAULT_MAX_RETRIES = 3;
 const MAX_BACKOFF_MS = 120_000;
 const REQUEST_TIMEOUT_MS = 30_000;
 const RESULTS_PATH =
-  '0. tests/evaluation/semantic-retrieval/full-pipeline-results.json';
+  "0. tests/evaluation/semantic-retrieval/full-pipeline-results.json";
 
-type ApiResponseStatus = 'success' | 'clarification_required';
+type ApiResponseStatus = "success" | "clarification_required";
 
 type FullPipelineCaseResult = {
   testCase: RetrievalCase;
@@ -43,7 +43,7 @@ type FullPipelineCaseResult = {
 
 type FailedCaseResult = {
   testCase: RetrievalCase;
-  errorType: 'execution';
+  errorType: "execution";
   errors: string[];
   failedAt: string;
 };
@@ -60,12 +60,12 @@ type ResultsFile = {
 
 type ApiSearchResponse =
   | {
-      status: 'success';
+      status: "success";
       events: Array<{ id: number }>;
       appliedFilters: unknown;
     }
   | {
-      status: 'clarification_required';
+      status: "clarification_required";
       conflicts: unknown[];
     };
 
@@ -81,10 +81,10 @@ class ApiRequestError extends Error {
   constructor(
     message: string,
     readonly status?: number,
-    readonly retryAfterMs?: number,
+    readonly retryAfterMs?: number
   ) {
     super(message);
-    this.name = 'ApiRequestError';
+    this.name = "ApiRequestError";
   }
 }
 
@@ -97,11 +97,11 @@ function sleep(ms: number): Promise<void> {
 }
 
 function isNegativeControl(testCase: RetrievalCase): boolean {
-  return testCase.category === 'negative-control';
+  return testCase.category === "negative-control";
 }
 
 function isCompleted(result: CaseResult | undefined): result is FullPipelineCaseResult {
-  return result !== undefined && 'responseStatus' in result;
+  return result !== undefined && "responseStatus" in result;
 }
 
 function sameCase(saved: RetrievalCase, current: RetrievalCase): boolean {
@@ -117,13 +117,13 @@ function validateEndpoint(): void {
   const endpoint = new URL(API_URL);
 
   if (
-    endpoint.protocol !== 'https:' ||
+    endpoint.protocol !== "https:" ||
     endpoint.origin !== APPROVED_ORIGIN ||
     endpoint.pathname !== APPROVED_PATH ||
-    endpoint.search !== '' ||
-    endpoint.hash !== ''
+    endpoint.search !== "" ||
+    endpoint.hash !== ""
   ) {
-    throw new Error('Refusing to use an endpoint outside the explicit allowlist.');
+    throw new Error("Refusing to use an endpoint outside the explicit allowlist.");
   }
 }
 
@@ -168,24 +168,24 @@ function suggestedRetryDelay(error: unknown): number | null {
 }
 
 async function requestSearch(
-  testCase: RetrievalCase,
+  testCase: RetrievalCase
 ): Promise<ApiSearchResponse> {
   validateEndpoint();
 
   let response: Response;
   try {
     response = await fetch(API_URL, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
+        "Content-Type": "application/json",
+        Accept: "application/json"
       },
       body: JSON.stringify({ query: testCase.query }),
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
     });
   } catch (error) {
     throw new ApiRequestError(
-      `Network/request failure: ${errorMessage(error)}`,
+      `Network/request failure: ${errorMessage(error)}`
     );
   }
 
@@ -193,14 +193,14 @@ async function requestSearch(
 
   if (!response.ok) {
     const retryAfter = retryAfterFromHeader(
-      response.headers.get('retry-after'),
+      response.headers.get("retry-after")
     );
     const bodyDelay = retryDelayFromBody(body);
 
     throw new ApiRequestError(
       `HTTP ${response.status}`,
       response.status,
-      retryAfter ?? bodyDelay ?? undefined,
+      retryAfter ?? bodyDelay ?? undefined
     );
   }
 
@@ -208,30 +208,30 @@ async function requestSearch(
   try {
     parsed = JSON.parse(body);
   } catch {
-    throw new ApiRequestError('API returned a non-JSON response.');
+    throw new ApiRequestError("API returned a non-JSON response.");
   }
 
-  if (!parsed || typeof parsed !== 'object') {
-    throw new ApiRequestError('API returned an invalid response object.');
+  if (!parsed || typeof parsed !== "object") {
+    throw new ApiRequestError("API returned an invalid response object.");
   }
 
   const candidate = parsed as Record<string, unknown>;
 
-  if (candidate.status === 'success') {
+  if (candidate.status === "success") {
     if (!Array.isArray(candidate.events)) {
-      throw new ApiRequestError('Success response did not contain an events array.');
+      throw new ApiRequestError("Success response did not contain an events array.");
     }
 
     const ids: number[] = [];
     for (const event of candidate.events) {
       if (
         !event ||
-        typeof event !== 'object' ||
+        typeof event !== "object" ||
         !Number.isSafeInteger((event as { id?: unknown }).id) ||
         (event as { id: number }).id <= 0
       ) {
         throw new ApiRequestError(
-          'Success response contained an event without a valid numeric ID.',
+          "Success response contained an event without a valid numeric ID."
         );
       }
 
@@ -239,26 +239,26 @@ async function requestSearch(
     }
 
     if (new Set(ids).size !== ids.length) {
-      throw new ApiRequestError('API returned duplicate event IDs.');
+      throw new ApiRequestError("API returned duplicate event IDs.");
     }
 
     return parsed as ApiSearchResponse;
   }
 
   if (
-    candidate.status === 'clarification_required' &&
+    candidate.status === "clarification_required" &&
     Array.isArray(candidate.conflicts)
   ) {
     return parsed as ApiSearchResponse;
   }
 
-  throw new ApiRequestError('API response did not match the documented response contract.');
+  throw new ApiRequestError("API response did not match the documented response contract.");
 }
 
 function loadResults(resultsPath: string): Map<string, CaseResult> {
   if (!existsSync(resultsPath)) return new Map();
 
-  const parsed = JSON.parse(readFileSync(resultsPath, 'utf8')) as ResultsFile;
+  const parsed = JSON.parse(readFileSync(resultsPath, "utf8")) as ResultsFile;
 
   if (
     parsed.version !== 1 ||
@@ -266,7 +266,7 @@ function loadResults(resultsPath: string): Map<string, CaseResult> {
     !Array.isArray(parsed.results)
   ) {
     throw new Error(
-      `Invalid or incompatible full-pipeline results file: ${resultsPath}`,
+      `Invalid or incompatible full-pipeline results file: ${resultsPath}`
     );
   }
 
@@ -284,7 +284,7 @@ function loadResults(resultsPath: string): Map<string, CaseResult> {
 
 function saveResults(
   resultsPath: string,
-  results: Map<string, CaseResult>,
+  results: Map<string, CaseResult>
 ): void {
   mkdirSync(dirname(resultsPath), { recursive: true });
 
@@ -292,25 +292,25 @@ function saveResults(
     version: 1,
     endpoint: API_URL,
     methodology:
-      'End-to-end natural-language search via the deployed HTTP API. Ranking is evaluated using final returned event IDs in API order. A clarification_required response is recorded distinctly and contributes an empty event ranking. Negative controls measure whether the final pipeline returns zero events. No direct database access is performed.',
+      "End-to-end natural-language search via the deployed HTTP API. Ranking is evaluated using final returned event IDs in API order. A clarification_required response is recorded distinctly and contributes an empty event ranking. Negative controls measure whether the final pipeline returns zero events. No direct database access is performed.",
     updatedAt: new Date().toISOString(),
     results: retrievalCases
       .filter((testCase) => results.has(testCase.id))
-      .map((testCase) => results.get(testCase.id)!),
+      .map((testCase) => results.get(testCase.id)!)
   };
 
   const temporaryPath = `${resultsPath}.tmp`;
-  writeFileSync(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
+  writeFileSync(temporaryPath, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
   renameSync(temporaryPath, resultsPath);
 }
 
 function evaluateResponse(
   testCase: RetrievalCase,
-  response: ApiSearchResponse,
+  response: ApiSearchResponse
 ): FullPipelineCaseResult {
   const responseStatus = response.status;
   const returnedEventIds =
-    response.status === 'success'
+    response.status === "success"
       ? response.events.map((event) => event.id)
       : [];
 
@@ -324,7 +324,7 @@ function evaluateResponse(
     ...(isNegativeControl(testCase)
       ? { negativeControl: evaluateNegativeControl(returnedEventIds) }
       : {}),
-    completedAt: new Date().toISOString(),
+    completedAt: new Date().toISOString()
   };
 }
 
@@ -333,7 +333,7 @@ async function processPendingCases(
   results: Map<string, CaseResult>,
   delayMs: number,
   maxRetries: number,
-  dependencies: PendingDependencies,
+  dependencies: PendingDependencies
 ): Promise<void> {
   let lastRequestAt = 0;
 
@@ -359,24 +359,24 @@ async function processPendingCases(
 
         const detail = isNegativeControl(testCase)
           ? `false-positive=${result.negativeControl?.falsePositive}, returned=${result.returnedEventIds.length}`
-          : `Recall@3=${result.ranking.metrics.recallAt3?.toFixed(3) ?? 'n/a'}, MRR=${result.ranking.metrics.reciprocalRank?.toFixed(3) ?? 'n/a'}`;
+          : `Recall@3=${result.ranking.metrics.recallAt3?.toFixed(3) ?? "n/a"}, MRR=${result.ranking.metrics.reciprocalRank?.toFixed(3) ?? "n/a"}`;
 
         dependencies.log(
-          `SAVED ${testCase.id} — ${response.status}; ${detail}`,
+          `SAVED ${testCase.id} — ${response.status}; ${detail}`
         );
         finished = true;
       } catch (error) {
         if (isRateLimitError(error) && attempt < maxRetries) {
           const exponentialDelay = Math.min(
             delayMs * 2 ** (attempt + 1),
-            MAX_BACKOFF_MS,
+            MAX_BACKOFF_MS
           );
           const serverDelay = suggestedRetryDelay(error) ?? 0;
           const retryDelay = Math.max(exponentialDelay, serverDelay);
 
           attempt += 1;
           dependencies.log(
-            `RATE LIMITED ${testCase.id}; retry ${attempt}/${maxRetries} in ${(retryDelay / 1000).toFixed(1)}s`,
+            `RATE LIMITED ${testCase.id}; retry ${attempt}/${maxRetries} in ${(retryDelay / 1000).toFixed(1)}s`
           );
           await dependencies.sleep(retryDelay);
           continue;
@@ -384,9 +384,9 @@ async function processPendingCases(
 
         results.set(testCase.id, {
           testCase,
-          errorType: 'execution',
+          errorType: "execution",
           errors: [errorMessage(error)],
-          failedAt: new Date().toISOString(),
+          failedAt: new Date().toISOString()
         });
         dependencies.save(results);
         dependencies.log(`EXECUTION ERROR ${testCase.id}: ${errorMessage(error)}`);
@@ -397,59 +397,59 @@ async function processPendingCases(
 }
 
 function formatMetric(value: number | null | undefined): string {
-  return value == null ? 'n/a' : value.toFixed(3);
+  return value == null ? "n/a" : value.toFixed(3);
 }
 
 function printSummary(results: FullPipelineCaseResult[]): void {
   const positive = results.filter(
-    (result) => !isNegativeControl(result.testCase),
+    (result) => !isNegativeControl(result.testCase)
   );
   const negative = results
     .map((result) => result.negativeControl)
     .filter((result): result is NegativeControlEvaluation => result !== undefined);
 
   const rankingSummary = summarizeFullPipelineRanking(
-    positive.map((result) => result.ranking),
+    positive.map((result) => result.ranking)
   );
   const negativeSummary = summarizeNegativeControls(negative);
 
-  console.log('\n========== POSITIVE-QUERY RANKING ==========');
+  console.log("\n========== POSITIVE-QUERY RANKING ==========");
   for (const key of [
-    'recallAt1',
-    'recallAt3',
-    'recallAt5',
-    'recallAt8',
-    'precisionAt1',
-    'precisionAt3',
-    'precisionAt5',
-    'precisionAt8',
-    'reciprocalRank',
-    'ndcgAt5',
-    'ndcgAt8',
+    "recallAt1",
+    "recallAt3",
+    "recallAt5",
+    "recallAt8",
+    "precisionAt1",
+    "precisionAt3",
+    "precisionAt5",
+    "precisionAt8",
+    "reciprocalRank",
+    "ndcgAt5",
+    "ndcgAt8"
   ] as const) {
     console.log(`${key}: ${formatMetric(rankingSummary[key])}`);
   }
 
-  console.log('\n========== NEGATIVE-CONTROL RESULTS ==========');
+  console.log("\n========== NEGATIVE-CONTROL RESULTS ==========");
   console.log(
-    `Correct rejection rate: ${formatMetric(negativeSummary.correctRejectionRate)}`,
+    `Correct rejection rate: ${formatMetric(negativeSummary.correctRejectionRate)}`
   );
   console.log(
-    `False-positive rate: ${formatMetric(negativeSummary.falsePositiveRate)}`,
+    `False-positive rate: ${formatMetric(negativeSummary.falsePositiveRate)}`
   );
   console.log(
-    `Average returned events: ${formatMetric(negativeSummary.averageReturnedEventCount)}`,
+    `Average returned events: ${formatMetric(negativeSummary.averageReturnedEventCount)}`
   );
   console.log(`Evaluated negative controls: ${negativeSummary.evaluatedCount}`);
 
-  console.log('\n========== PER-QUERY RESULTS ==========');
+  console.log("\n========== PER-QUERY RESULTS ==========");
   for (const result of results) {
     const status =
-      result.responseStatus === 'clarification_required'
-        ? 'clarification_required'
-        : 'success';
+      result.responseStatus === "clarification_required"
+        ? "clarification_required"
+        : "success";
     console.log(
-      `${result.testCase.id}: ${status}; event IDs=[${result.returnedEventIds.join(', ')}]`,
+      `${result.testCase.id}: ${status}; event IDs=[${result.returnedEventIds.join(", ")}]`
     );
   }
 }
@@ -459,9 +459,9 @@ function parseArguments(args: string[]): {
   limit: number;
   startIndex: number;
 } {
-  if (args.includes('--help')) {
+  if (args.includes("--help")) {
     if (args.length !== 1) {
-      throw new Error('--help cannot be combined with other arguments.');
+      throw new Error("--help cannot be combined with other arguments.");
     }
     return { help: true, limit: retrievalCases.length, startIndex: 0 };
   }
@@ -470,24 +470,24 @@ function parseArguments(args: string[]): {
   let startIndex = 0;
 
   for (const arg of args) {
-    if (arg.startsWith('--limit=')) {
-      limit = Number(arg.slice('--limit='.length));
-    } else if (arg.startsWith('--start-index=')) {
-      startIndex = Number(arg.slice('--start-index='.length));
+    if (arg.startsWith("--limit=")) {
+      limit = Number(arg.slice("--limit=".length));
+    } else if (arg.startsWith("--start-index=")) {
+      startIndex = Number(arg.slice("--start-index=".length));
     } else {
       throw new Error(`Unknown argument: ${arg}`);
     }
   }
 
   if (!Number.isInteger(limit) || limit < 1) {
-    throw new Error('--limit must be a positive integer.');
+    throw new Error("--limit must be a positive integer.");
   }
   if (!Number.isInteger(startIndex) || startIndex < 0) {
-    throw new Error('--start-index must be a non-negative integer.');
+    throw new Error("--start-index must be a non-negative integer.");
   }
   if (startIndex >= retrievalCases.length) {
     throw new Error(
-      `--start-index must be less than the number of benchmark cases (${retrievalCases.length}).`,
+      `--start-index must be less than the number of benchmark cases (${retrievalCases.length}).`
     );
   }
 
@@ -520,44 +520,44 @@ async function main(args: string[]): Promise<void> {
 
   const root = process.cwd();
   if (
-    !existsSync(resolve(root, 'package.json')) ||
-    !existsSync(resolve(root, '0. tests/evaluation/semantic-retrieval/retrieval-cases.ts'))
+    !existsSync(resolve(root, "package.json")) ||
+    !existsSync(resolve(root, "0. tests/evaluation/semantic-retrieval/retrieval-cases.ts"))
   ) {
-    throw new Error('Run this command from the project root.');
+    throw new Error("Run this command from the project root.");
   }
 
   validateEndpoint();
 
   const delayMs = Number(process.env.FULL_PIPELINE_DELAY_MS ?? DEFAULT_DELAY_MS);
   const maxRetries = Number(
-    process.env.FULL_PIPELINE_MAX_RETRIES ?? DEFAULT_MAX_RETRIES,
+    process.env.FULL_PIPELINE_MAX_RETRIES ?? DEFAULT_MAX_RETRIES
   );
 
   if (!Number.isFinite(delayMs) || delayMs < 15_000) {
     throw new Error(
-      'FULL_PIPELINE_DELAY_MS must be at least 15000 to respect the API rate limit.',
+      "FULL_PIPELINE_DELAY_MS must be at least 15000 to respect the API rate limit."
     );
   }
   if (!Number.isInteger(maxRetries) || maxRetries < 0) {
-    throw new Error('FULL_PIPELINE_MAX_RETRIES must be a non-negative integer.');
+    throw new Error("FULL_PIPELINE_MAX_RETRIES must be a non-negative integer.");
   }
 
   const resultsPath = resolve(root, RESULTS_PATH);
   const selectedCases = retrievalCases.slice(
     options.startIndex,
-    options.startIndex + options.limit,
+    options.startIndex + options.limit
   );
   const results = loadResults(resultsPath);
   const completed = selectedCases.filter((item) =>
-    isCompleted(results.get(item.id)),
+    isCompleted(results.get(item.id))
   );
   const pending = selectedCases.filter(
-    (item) => !isCompleted(results.get(item.id)),
+    (item) => !isCompleted(results.get(item.id))
   );
 
-  console.log('Full-pipeline natural-language search evaluation');
+  console.log("Full-pipeline natural-language search evaluation");
   console.log(`Endpoint: ${API_URL}`);
-  console.log('Endpoint allowlist: PASS');
+  console.log("Endpoint allowlist: PASS");
   console.log(`Selected cases: ${selectedCases.length}/${retrievalCases.length}`);
   console.log(`Already completed: ${completed.length}`);
   console.log(`Remaining cases: ${pending.length}`);
@@ -565,33 +565,33 @@ async function main(args: string[]): Promise<void> {
   console.log(`Maximum 429 retries: ${maxRetries}`);
   console.log(`Request timeout: ${REQUEST_TIMEOUT_MS}ms`);
   console.log(`Results file: ${resultsPath}`);
-  console.log('Database access: none');
-  console.log('');
+  console.log("Database access: none");
+  console.log("");
 
   await processPendingCases(pending, results, delayMs, maxRetries, {
     request: requestSearch,
     now: () => Date.now(),
     sleep,
     save: (current) => saveResults(resultsPath, current),
-    log: (message) => console.log(message),
+    log: (message) => console.log(message)
   });
 
   const selectedResults = selectedCases
     .map((item) => results.get(item.id))
     .filter(
-      (result): result is FullPipelineCaseResult => isCompleted(result),
+      (result): result is FullPipelineCaseResult => isCompleted(result)
     );
 
   printSummary(selectedResults);
 
   const failures = selectedCases.filter(
-    (item) => !isCompleted(results.get(item.id)),
+    (item) => !isCompleted(results.get(item.id))
   );
 
   console.log(`\nCompleted cases: ${selectedResults.length}/${selectedCases.length}`);
   console.log(`Failed/uncompleted cases: ${failures.length}`);
   console.log(`Saved results: ${resultsPath}`);
-  console.log('No direct database access or database writes were performed.');
+  console.log("No direct database access or database writes were performed.");
 
   if (failures.length > 0) process.exitCode = 1;
 }
@@ -606,13 +606,13 @@ export {
   processPendingCases,
   requestSearch,
   saveResults,
-  suggestedRetryDelay,
+  suggestedRetryDelay
 };
 
 if (require.main === module) {
   main(process.argv.slice(2)).catch((error: unknown) => {
     console.error(
-      `Full-pipeline evaluation failed: ${errorMessage(error)}`,
+      `Full-pipeline evaluation failed: ${errorMessage(error)}`
     );
     process.exitCode = 1;
   });

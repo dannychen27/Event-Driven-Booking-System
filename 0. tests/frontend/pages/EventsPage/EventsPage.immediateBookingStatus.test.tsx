@@ -6,24 +6,24 @@ import EventsPage from "../../../../3. frontend/src/pages/EventsPage";
 import { getEvents } from "../../../../3. frontend/src/api/events";
 import {
     createBooking,
-    getBookingHistory,
+    getBookingHistory
 } from "../../../../3. frontend/src/api/bookings";
 import { initialRenderEventFixture } from "../../fixtures/events/eventFixtures";
 
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
     createBooking: vi.fn(),
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/forms/BookingForm.tsx", () => ({
     default: ({
-        onBookingCreated,
+        onBookingCreated
     }: {
         onBookingCreated: () => Promise<void>;
     }) => (
@@ -33,7 +33,7 @@ vi.mock("../../../../3. frontend/src/components/forms/BookingForm.tsx", () => ({
         >
             Mock Confirm Booking
         </button>
-    ),
+    )
 }));
 
 beforeEach(() => {
@@ -42,8 +42,8 @@ beforeEach(() => {
     vi.mocked(getEvents).mockResolvedValue([
         {
             ...initialRenderEventFixture[0]!,
-            attendee_count: 0,
-        },
+            attendee_count: 0
+        }
     ]);
 
     vi.mocked(getBookingHistory).mockResolvedValue([]);
@@ -90,7 +90,7 @@ describe("EventsPage immediate booking status", () => {
         const event = initialRenderEventFixture[0]!;
 
         vi.mocked(createBooking).mockRejectedValueOnce(
-            new Error("Temporary booking failure."),
+            new Error("Temporary booking failure.")
         );
 
         render(<EventsPage />);

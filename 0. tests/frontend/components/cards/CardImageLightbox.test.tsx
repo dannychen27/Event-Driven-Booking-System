@@ -4,13 +4,13 @@ import {
     describe,
     expect,
     it,
-    vi,
+    vi
 } from "vitest";
 import {
     fireEvent,
     render,
     screen,
-    within,
+    within
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
@@ -24,11 +24,11 @@ import { bookingCardFixture } from "../../fixtures/bookings/bookingFixtures";
 
 const originalShowModal = Object.getOwnPropertyDescriptor(
     HTMLDialogElement.prototype,
-    "showModal",
+    "showModal"
 );
 const originalClose = Object.getOwnPropertyDescriptor(
     HTMLDialogElement.prototype,
-    "close",
+    "close"
 );
 
 beforeEach(() => {
@@ -36,14 +36,14 @@ beforeEach(() => {
         configurable: true,
         value: function (this: HTMLDialogElement) {
             this.setAttribute("open", "");
-        },
+        }
     });
 
     Object.defineProperty(HTMLDialogElement.prototype, "close", {
         configurable: true,
         value: function (this: HTMLDialogElement) {
             this.removeAttribute("open");
-        },
+        }
     });
 });
 
@@ -52,7 +52,7 @@ afterEach(() => {
         Object.defineProperty(
             HTMLDialogElement.prototype,
             "showModal",
-            originalShowModal,
+            originalShowModal
         );
     } else {
         Reflect.deleteProperty(HTMLDialogElement.prototype, "showModal");
@@ -62,7 +62,7 @@ afterEach(() => {
         Object.defineProperty(
             HTMLDialogElement.prototype,
             "close",
-            originalClose,
+            originalClose
         );
     } else {
         Reflect.deleteProperty(HTMLDialogElement.prototype, "close");
@@ -78,33 +78,33 @@ describe("Card image lightboxes", () => {
                 <EventCard
                     event={{
                         ...eventCardFixture,
-                        image_url: "https://example.com/event.jpg",
+                        image_url: "https://example.com/event.jpg"
                     }}
                     isBooked={false}
                     bookingHistoryStatus="ready"
                     onBookingCreated={vi.fn()}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge E2E Test Event image",
-                }),
+                    name: "Enlarge E2E Test Event image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "E2E Test Event — enlarged image",
+                name: "E2E Test Event — enlarged image"
             });
 
             expect(dialog).toHaveAttribute("open");
             expect(
-                within(dialog).getByRole("img", { name: "E2E Test Event" }),
+                within(dialog).getByRole("img", { name: "E2E Test Event" })
             ).toHaveAttribute("src", "https://example.com/event.jpg");
 
             await user.click(
                 within(dialog).getByRole("button", {
-                    name: "Close image viewer",
-                }),
+                    name: "Close image viewer"
+                })
             );
 
             expect(dialog).not.toHaveAttribute("open");
@@ -117,22 +117,22 @@ describe("Card image lightboxes", () => {
                 <EventCard
                     event={{
                         ...eventCardFixture,
-                        image_url: "https://example.com/event.jpg",
+                        image_url: "https://example.com/event.jpg"
                     }}
                     isBooked={false}
                     bookingHistoryStatus="ready"
                     onBookingCreated={vi.fn()}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge E2E Test Event image",
-                }),
+                    name: "Enlarge E2E Test Event image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "E2E Test Event — enlarged image",
+                name: "E2E Test Event — enlarged image"
             });
 
             fireEvent(dialog, new Event("cancel", { cancelable: true }));
@@ -147,22 +147,22 @@ describe("Card image lightboxes", () => {
                 <EventCard
                     event={{
                         ...eventCardFixture,
-                        image_url: "https://example.com/event.jpg",
+                        image_url: "https://example.com/event.jpg"
                     }}
                     isBooked={false}
                     bookingHistoryStatus="ready"
                     onBookingCreated={vi.fn()}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge E2E Test Event image",
-                }),
+                    name: "Enlarge E2E Test Event image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "E2E Test Event — enlarged image",
+                name: "E2E Test Event — enlarged image"
             });
 
             fireEvent.click(dialog);
@@ -177,19 +177,19 @@ describe("Card image lightboxes", () => {
                     isBooked={false}
                     bookingHistoryStatus="ready"
                     onBookingCreated={vi.fn()}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("img", {
-                    name: "E2E Test Event image unavailable",
-                }),
+                    name: "E2E Test Event image unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(
                 screen.queryByRole("button", {
-                    name: "Enlarge E2E Test Event image",
-                }),
+                    name: "Enlarge E2E Test Event image"
+                })
             ).not.toBeInTheDocument();
 
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -202,22 +202,22 @@ describe("Card image lightboxes", () => {
             render(
                 <MemoryRouter>
                     <VenueCard venue={venueCardFixture} />
-                </MemoryRouter>,
+                </MemoryRouter>
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge E2E Test Venue image",
-                }),
+                    name: "Enlarge E2E Test Venue image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "E2E Test Venue — enlarged image",
+                name: "E2E Test Venue — enlarged image"
             });
 
             expect(dialog).toHaveAttribute("open");
             expect(
-                within(dialog).getByRole("img", { name: "E2E Test Venue" }),
+                within(dialog).getByRole("img", { name: "E2E Test Venue" })
             ).toHaveAttribute("src", venueCardFixture.image_url);
         });
 
@@ -227,19 +227,19 @@ describe("Card image lightboxes", () => {
                     <VenueCard
                         venue={{ ...venueCardFixture, image_url: null }}
                     />
-                </MemoryRouter>,
+                </MemoryRouter>
             );
 
             expect(
                 screen.getByRole("img", {
-                    name: "E2E Test Venue image unavailable",
-                }),
+                    name: "E2E Test Venue image unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(
                 screen.queryByRole("button", {
-                    name: "Enlarge E2E Test Venue image",
-                }),
+                    name: "Enlarge E2E Test Venue image"
+                })
             ).not.toBeInTheDocument();
 
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
@@ -254,33 +254,33 @@ describe("Card image lightboxes", () => {
                 <BookingCard
                     booking={{
                         ...bookingCardFixture,
-                        image_url: "https://example.com/booking.jpg",
+                        image_url: "https://example.com/booking.jpg"
                     }}
                     onBookingCancelled={vi.fn()}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge Toronto Tech Meetup image",
-                }),
+                    name: "Enlarge Toronto Tech Meetup image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "Toronto Tech Meetup — enlarged image",
+                name: "Toronto Tech Meetup — enlarged image"
             });
 
             expect(dialog).toHaveAttribute("open");
             expect(
                 within(dialog).getByRole("img", {
-                    name: "Toronto Tech Meetup",
-                }),
+                    name: "Toronto Tech Meetup"
+                })
             ).toHaveAttribute("src", "https://example.com/booking.jpg");
 
             await user.click(
                 within(dialog).getByRole("button", {
-                    name: "Close image viewer",
-                }),
+                    name: "Close image viewer"
+                })
             );
 
             expect(dialog).not.toHaveAttribute("open");
@@ -293,20 +293,20 @@ describe("Card image lightboxes", () => {
                 <BookingCard
                     booking={{
                         ...bookingCardFixture,
-                        image_url: "https://example.com/booking.jpg",
+                        image_url: "https://example.com/booking.jpg"
                     }}
                     onBookingCancelled={vi.fn()}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Enlarge Toronto Tech Meetup image",
-                }),
+                    name: "Enlarge Toronto Tech Meetup image"
+                })
             );
 
             const dialog = screen.getByRole("dialog", {
-                name: "Toronto Tech Meetup — enlarged image",
+                name: "Toronto Tech Meetup — enlarged image"
             });
 
             fireEvent(dialog, new Event("cancel", { cancelable: true }));
@@ -319,22 +319,22 @@ describe("Card image lightboxes", () => {
                 <BookingCard
                     booking={{
                         ...bookingCardFixture,
-                        image_url: null,
+                        image_url: null
                     }}
                     onBookingCancelled={vi.fn()}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("img", {
-                    name: "Toronto Tech Meetup image unavailable",
-                }),
+                    name: "Toronto Tech Meetup image unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(
                 screen.queryByRole("button", {
-                    name: "Enlarge Toronto Tech Meetup image",
-                }),
+                    name: "Enlarge Toronto Tech Meetup image"
+                })
             ).not.toBeInTheDocument();
 
             expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

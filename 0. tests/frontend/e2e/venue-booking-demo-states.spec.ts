@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 async function trackApiRequests(
   page: Page,
-  pathname: RegExp,
+  pathname: RegExp
 ) {
   let requests = 0;
 
@@ -29,7 +29,7 @@ test.describe("Venues demo states", () => {
 
     await expect(page.locator(".venues-page")).toHaveAttribute(
       "aria-busy",
-      "true",
+      "true"
     );
     await expect(page.getByText("Loading venues...")).toBeVisible();
 
@@ -42,7 +42,7 @@ test.describe("Venues demo states", () => {
     await page.goto("/venues?demoState=empty");
 
     await expect(
-      page.getByText("No venues to explore yet"),
+      page.getByText("No venues to explore yet")
     ).toBeVisible();
 
     expect(getRequests()).toBe(0);
@@ -54,10 +54,10 @@ test.describe("Venues demo states", () => {
     await page.goto("/venues?demoState=error");
 
     await expect(
-      page.getByRole("heading", { name: "We couldn't load the venues." }),
+      page.getByRole("heading", { name: "We couldn't load the venues." })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Try again" }),
+      page.getByRole("button", { name: "Try again" })
     ).toBeVisible();
 
     expect(getRequests()).toBe(0);
@@ -68,14 +68,14 @@ test.describe("Bookings demo states", () => {
   test("loading holds the skeleton without fetching bookings", async ({ page }) => {
     const getRequests = await trackApiRequests(
       page,
-      /^\/users\/\d+\/bookings$/,
+      /^\/users\/\d+\/bookings$/
     );
 
     await page.goto("/bookings?demoState=loading");
 
     await expect(page.locator(".bookings-page")).toHaveAttribute(
       "aria-busy",
-      "true",
+      "true"
     );
     await expect(page.getByText("Loading bookings...")).toBeVisible();
 
@@ -85,13 +85,13 @@ test.describe("Bookings demo states", () => {
   test("empty renders the empty state without fetching bookings", async ({ page }) => {
     const getRequests = await trackApiRequests(
       page,
-      /^\/users\/\d+\/bookings$/,
+      /^\/users\/\d+\/bookings$/
     );
 
     await page.goto("/bookings?demoState=empty");
 
     await expect(
-      page.getByText("You haven't made any bookings yet."),
+      page.getByText("You haven't made any bookings yet.")
     ).toBeVisible();
 
     expect(getRequests()).toBe(0);
@@ -100,16 +100,16 @@ test.describe("Bookings demo states", () => {
   test("error renders the full-page error without fetching bookings", async ({ page }) => {
     const getRequests = await trackApiRequests(
       page,
-      /^\/users\/\d+\/bookings$/,
+      /^\/users\/\d+\/bookings$/
     );
 
     await page.goto("/bookings?demoState=error");
 
     await expect(
-      page.getByRole("heading", { name: "We couldn't load your bookings." }),
+      page.getByRole("heading", { name: "We couldn't load your bookings." })
     ).toBeVisible();
     await expect(
-      page.getByRole("button", { name: "Try again" }),
+      page.getByRole("button", { name: "Try again" })
     ).toBeVisible();
 
     expect(getRequests()).toBe(0);

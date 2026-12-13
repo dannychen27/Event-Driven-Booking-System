@@ -8,11 +8,11 @@ import { mockUserExists } from "../helpers/usersTestHelpers";
 import {
     asDatabaseService,
     createMockQuery,
-    mockTransaction,
+    mockTransaction
 } from "../../utils/testHelpers";
 import type {
     MockTransactionClient,
-    TransactionDatabase,
+    TransactionDatabase
 } from "../../utils/testHelpers";
 
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
@@ -33,13 +33,13 @@ describe("BookingsService.confirmHold", () => {
         event_id: eventId,
         created_at: "2026-09-05T19:00:00Z",
         expires_at: "2030-09-05T20:00:00Z",
-        status,
+        status
     });
 
     const requestHash = createRequestHash({
         operation: "confirm_hold",
         user_id: userId,
-        resource_id: holdId,
+        resource_id: holdId
     });
 
     beforeEach(() => {
@@ -52,7 +52,7 @@ describe("BookingsService.confirmHold", () => {
     it("should save an idempotency record when confirming a hold", async () => {
         // 1. Initial hold lookup.
         client.query.mockResolvedValueOnce({
-            rows: [holdReference()],
+            rows: [holdReference()]
         });
 
         // 2. Lock user.
@@ -66,12 +66,12 @@ describe("BookingsService.confirmHold", () => {
 
         // 5. Lock hold.
         client.query.mockResolvedValueOnce({
-            rows: [holdReference()],
+            rows: [holdReference()]
         });
 
         // 6. Confirm hold.
         client.query.mockResolvedValueOnce({
-            rows: [{ ...holdReference("confirmed"), status: "confirmed" }],
+            rows: [{ ...holdReference("confirmed"), status: "confirmed" }]
         });
 
         // 7. Insert booking.
@@ -83,7 +83,7 @@ describe("BookingsService.confirmHold", () => {
         const result = await service.confirmHold(
             userId,
             holdId,
-            idempotencyKey,
+            idempotencyKey
         );
 
         expect(result).toEqual(BOOKING_RESULT_FIXTURE);
@@ -98,7 +98,7 @@ describe("BookingsService.confirmHold", () => {
             idempotencyKey,
             requestHash,
             201,
-            JSON.stringify(BOOKING_RESULT_FIXTURE),
+            JSON.stringify(BOOKING_RESULT_FIXTURE)
         ]);
     });
 
@@ -106,7 +106,7 @@ describe("BookingsService.confirmHold", () => {
         // The hold is already confirmed, but the initial lookup still
         // provides the owner and event needed to check idempotency.
         client.query.mockResolvedValueOnce({
-            rows: [holdReference("confirmed")],
+            rows: [holdReference("confirmed")]
         });
 
         mockUserExists(client, userId);
@@ -115,15 +115,15 @@ describe("BookingsService.confirmHold", () => {
             rows: [
                 {
                     request_hash: requestHash,
-                    response_body: BOOKING_RESULT_FIXTURE,
-                },
-            ],
+                    response_body: BOOKING_RESULT_FIXTURE
+                }
+            ]
         });
 
         const result = await service.confirmHold(
             userId,
             holdId,
-            idempotencyKey,
+            idempotencyKey
         );
 
         expect(result).toEqual(BOOKING_RESULT_FIXTURE);
@@ -132,7 +132,7 @@ describe("BookingsService.confirmHold", () => {
 
     it("should reject reuse of an idempotency key for a different request", async () => {
         client.query.mockResolvedValueOnce({
-            rows: [holdReference()],
+            rows: [holdReference()]
         });
 
         mockUserExists(client, userId);
@@ -141,9 +141,9 @@ describe("BookingsService.confirmHold", () => {
             rows: [
                 {
                     request_hash: "a".repeat(64),
-                    response_body: BOOKING_RESULT_FIXTURE,
-                },
-            ],
+                    response_body: BOOKING_RESULT_FIXTURE
+                }
+            ]
         });
 
         await expect(service.confirmHold(userId, holdId, idempotencyKey))
@@ -154,7 +154,7 @@ describe("BookingsService.confirmHold", () => {
 
     it("should commit an expired hold without creating a booking or idempotency record", async () => {
         client.query.mockResolvedValueOnce({
-            rows: [holdReference()],
+            rows: [holdReference()]
         });
 
         mockUserExists(client, userId);
@@ -164,12 +164,12 @@ describe("BookingsService.confirmHold", () => {
         mockEventExists(client, eventId);
 
         client.query.mockResolvedValueOnce({
-            rows: [holdReference()],
+            rows: [holdReference()]
         });
 
         // The database determines that the hold has expired.
         client.query.mockResolvedValueOnce({
-            rows: [{ ...holdReference("expired"), status: "expired" }],
+            rows: [{ ...holdReference("expired"), status: "expired" }]
         });
 
         await expect(service.confirmHold(userId, holdId, idempotencyKey))

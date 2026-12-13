@@ -1,17 +1,17 @@
-import type { GeminiClient } from '../../../4. backend/src/types/ai/gemini/gemini.types';
+import type { GeminiClient } from "../../../4. backend/src/types/ai/gemini/gemini.types";
 import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
-import { geminiClientConfigFixture } from '../fixtures/gemini/geminiClientConfigFixture';
-import { GEMINI_TEST_API_KEY } from '../fixtures/gemini/geminiTestConstants';
+import { geminiClientConfigFixture } from "../fixtures/gemini/geminiClientConfigFixture";
+import { GEMINI_TEST_API_KEY } from "../fixtures/gemini/geminiTestConstants";
 
-jest.mock('@google/genai', () => ({
+jest.mock("@google/genai", () => ({
     GoogleGenAI: jest.fn().mockImplementation(() => ({
         models: {
-            generateContent: jest.fn(),
-        },
-    })),
+            generateContent: jest.fn()
+        }
+    }))
 }));
 
-type GenerateContent = GeminiClient['models']['generateContent'];
+type GenerateContent = GeminiClient["models"]["generateContent"];
 
 const createGenerateContentMock = () =>
     jest.fn<
@@ -20,25 +20,25 @@ const createGenerateContentMock = () =>
     >();
 
 describe("GeminiSearchInterpreter", () => {
-    it('configures the default Gemini client with a 20-second timeout and 2 attempts', () => {
-        const { GoogleGenAI } = jest.requireMock<{ GoogleGenAI: jest.Mock }>('@google/genai');
+    it("configures the default Gemini client with a 20-second timeout and 2 attempts", () => {
+        const { GoogleGenAI } = jest.requireMock<{ GoogleGenAI: jest.Mock }>("@google/genai");
 
         new GeminiEventSearchInterpreter(GEMINI_TEST_API_KEY);
 
         expect(GoogleGenAI).toHaveBeenCalledWith(
-            geminiClientConfigFixture(GEMINI_TEST_API_KEY),
+            geminiClientConfigFixture(GEMINI_TEST_API_KEY)
         );
     });
 
     it("should include the current Toronto date and timezone in the prompt", async () => {
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: '{"intent":"coffee events"}',
+            text: '{"intent":"coffee events"}'
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
             { models: { generateContent } },
-            () => new Date("2026-10-24T16:00:00.000Z"),
+            () => new Date("2026-10-24T16:00:00.000Z")
         );
 
         await interpreter.interpret("Find coffee events this weekend");
@@ -53,24 +53,24 @@ describe("GeminiSearchInterpreter", () => {
         const interpreter = new GeminiEventSearchInterpreter("");
 
         await expect(
-            interpreter.interpret("Find coffee events"),
+            interpreter.interpret("Find coffee events")
         ).rejects.toThrow(/API key/i);
     });
 
     it("should return a validated semantic intent", async () => {
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: '{"intent":"Relaxing outdoor activities"}',
+            text: '{"intent":"Relaxing outdoor activities"}'
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret("Find something relaxing outdoors"),
+            interpreter.interpret("Find something relaxing outdoors")
         ).resolves.toEqual({
-            intent: "Relaxing outdoor activities",
+            intent: "Relaxing outdoor activities"
         });
 
         expect(generateContent).toHaveBeenCalledTimes(1);
@@ -81,21 +81,21 @@ describe("GeminiSearchInterpreter", () => {
         const responseJsonSchema = request.config.responseJsonSchema;
 
         if (!responseJsonSchema) {
-            throw new Error('Expected Gemini response JSON schema');
+            throw new Error("Expected Gemini response JSON schema");
         }
 
-        expect(responseJsonSchema).toHaveProperty('properties.intent');
-        expect(responseJsonSchema).not.toHaveProperty('properties.keyword');
+        expect(responseJsonSchema).toHaveProperty("properties.intent");
+        expect(responseJsonSchema).not.toHaveProperty("properties.keyword");
     });
 
     it("should prompt Gemini to interpret semantic preferences", async () => {
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: '{"intent":"Relaxing outdoor activities"}',
+            text: '{"intent":"Relaxing outdoor activities"}'
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await interpreter.interpret("Find something relaxing outdoors");
@@ -109,7 +109,7 @@ describe("GeminiSearchInterpreter", () => {
         expect(prompt).toContain("For explicit absolute dates or date ranges");
         expect(prompt).toContain('"this month" as { kind: "THIS_MONTH" }');
         expect(prompt).toContain('"next month" as { kind: "NEXT_MONTH" }');
-        expect(prompt).toContain('Use YEARS_FROM_NOW or YEARS_AGO for offsets relative to the same calendar date in another year.');
+        expect(prompt).toContain("Use YEARS_FROM_NOW or YEARS_AGO for offsets relative to the same calendar date in another year.");
         expect(prompt).toContain('"This date last year" and "one year ago" mean YEARS_AGO; "last year" and "during the previous calendar year" mean LAST_YEAR.');
         expect(prompt).toContain("Never use 23:59:59 as an end boundary.");
         expect(prompt).toContain("Timezone: America/Toronto.");
@@ -131,72 +131,72 @@ describe("GeminiSearchInterpreter", () => {
         expect(prompt).toContain('startTime: "22:00" and endTime: "02:00"');
 
         expect(prompt).toContain("start-inclusive and end-exclusive boundaries");
-        expect(prompt).toContain("backend will intersect the timeRange with the union of the selected periods.",);
+        expect(prompt).toContain("backend will intersect the timeRange with the union of the selected periods.");
         expect(prompt).toContain("Omit timeOfDay and timeRange when the user expresses no time preference.");
     });
 
     it("should return a structured relative-date plan for a relative-date request", async () => {
         const plan = {
             intent: "Coffee events",
-            relativeDate: { kind: "THIS_WEEKEND" },
+            relativeDate: { kind: "THIS_WEEKEND" }
         };
 
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: JSON.stringify(plan),
+            text: JSON.stringify(plan)
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
             { models: { generateContent } },
-            () => new Date("2026-10-23T16:00:00.000Z"),
+            () => new Date("2026-10-23T16:00:00.000Z")
         );
 
         await expect(
-            interpreter.interpret("Find coffee events this weekend"),
+            interpreter.interpret("Find coffee events this weekend")
         ).resolves.toEqual(plan);
 
         expect(generateContent).toHaveBeenCalledTimes(1);
         expect(generateContent.mock.calls[0][0].contents).toContain(
-            "Find coffee events this weekend",
+            "Find coffee events this weekend"
         );
     });
 
     it("should allow relative-date-only requests without an intent", async () => {
         const plan = {
-            relativeDate: { kind: "THIS_WEEKEND" },
+            relativeDate: { kind: "THIS_WEEKEND" }
         };
 
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: JSON.stringify(plan),
+            text: JSON.stringify(plan)
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret("Show me events this weekend"),
+            interpreter.interpret("Show me events this weekend")
         ).resolves.toEqual(plan);
     });
 
     it("should preserve absolute date boundaries for explicit dates", async () => {
         const plan = {
             startAfter: "2026-10-24T00:00:00-04:00",
-            startBefore: "2026-10-27T00:00:00-04:00",
+            startBefore: "2026-10-27T00:00:00-04:00"
         };
 
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: JSON.stringify(plan),
+            text: JSON.stringify(plan)
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret("Show me events from October 24 to October 26"),
+            interpreter.interpret("Show me events from October 24 to October 26")
         ).resolves.toEqual(plan);
     });
 });

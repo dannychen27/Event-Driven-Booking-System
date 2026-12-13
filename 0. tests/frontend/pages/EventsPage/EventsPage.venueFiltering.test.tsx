@@ -11,21 +11,21 @@ import type { Venue } from "../../../../3. frontend/src/types/venues/Venue";
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/venues", () => ({
-    getVenues: vi.fn(),
+    getVenues: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({ event }: { event: Event }) => (
         <div>Mock Event Card: {event.name}</div>
-    ),
+    )
 }));
 
 const eventsFixture: Event[] = [
@@ -38,7 +38,7 @@ const eventsFixture: Event[] = [
         start_time: "2026-11-25T18:00:00Z",
         end_time: "2026-11-25T19:00:00Z",
         capacity: 10,
-        image_url: null,
+        image_url: null
     },
     {
         id: 2,
@@ -49,21 +49,21 @@ const eventsFixture: Event[] = [
         start_time: "2026-11-26T18:00:00Z",
         end_time: "2026-11-26T19:00:00Z",
         capacity: 20,
-        image_url: null,
-    },
+        image_url: null
+    }
 ];
 
 const venuesFixture: Venue[] = [
     {
         id: 1,
         name: "Moss Park Espresso",
-        address: "185 Queen St E",
+        address: "185 Queen St E"
     },
     {
         id: 2,
         name: "Bahen Center",
-        address: "40 St George St",
-    },
+        address: "40 St George St"
+    }
 ];
 
 function setPageUrl(search: string) {
@@ -89,15 +89,15 @@ describe("Venue filtering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Showing events at Moss Park Espresso"),
+            await screen.findByText("Showing events at Moss Park Espresso")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Moss Park Meetup"),
+            screen.getByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         expect(
-            screen.queryByText("Mock Event Card: Bahen Workshop"),
+            screen.queryByText("Mock Event Card: Bahen Workshop")
         ).not.toBeInTheDocument();
 
         expect(getEvents).toHaveBeenCalledOnce();
@@ -110,15 +110,15 @@ describe("Venue filtering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByRole("heading", { name: "No upcoming events" }),
+            await screen.findByRole("heading", { name: "No upcoming events" })
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("No upcoming events are listed at Moss Park Espresso."),
+            screen.getByText("No upcoming events are listed at Moss Park Espresso.")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByRole("button", { name: "Clear venue filter" }),
+            screen.getByRole("button", { name: "Clear venue filter" })
         ).toBeInTheDocument();
     });
 
@@ -128,41 +128,41 @@ describe("Venue filtering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Moss Park Meetup"),
+            await screen.findByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Clear venue filter" }),
+            screen.getByRole("button", { name: "Clear venue filter" })
         );
 
         expect(window.location.search).toBe("?source=venues");
 
         expect(
-            screen.getByText("Mock Event Card: Moss Park Meetup"),
+            screen.getByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Bahen Workshop"),
+            screen.getByText("Mock Event Card: Bahen Workshop")
         ).toBeInTheDocument();
 
         expect(
-            screen.queryByRole("button", { name: "Clear venue filter" }),
+            screen.queryByRole("button", { name: "Clear venue filter" })
         ).not.toBeInTheDocument();
     });
 
     it("shows a readable fallback if venue details cannot be retrieved", async () => {
         vi.mocked(getVenues).mockRejectedValue(
-            new Error("Venue lookup unavailable"),
+            new Error("Venue lookup unavailable")
         );
 
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Showing events at Venue #1"),
+            await screen.findByText("Showing events at Venue #1")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Moss Park Meetup"),
+            screen.getByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
     });
 
@@ -172,11 +172,11 @@ describe("Venue filtering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Moss Park Meetup"),
+            await screen.findByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Bahen Workshop"),
+            screen.getByText("Mock Event Card: Bahen Workshop")
         ).toBeInTheDocument();
 
         expect(getVenues).not.toHaveBeenCalled();
@@ -186,30 +186,30 @@ describe("Venue filtering", () => {
         window.history.replaceState(
             {},
             "",
-            "/events?source=venues&venueId=1#results",
+            "/events?source=venues&venueId=1#results"
         );
 
         render(<EventsPage />);
 
         fireEvent.click(
             await screen.findByRole("button", {
-                name: "Remove Venue filter: Moss Park Espresso",
-            }),
+                name: "Remove Venue filter: Moss Park Espresso"
+            })
         );
 
         expect(window.location.search).toBe("?source=venues");
         expect(window.location.hash).toBe("#results");
 
         expect(
-            screen.getByText("Mock Event Card: Moss Park Meetup"),
+            screen.getByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Bahen Workshop"),
+            screen.getByText("Mock Event Card: Bahen Workshop")
         ).toBeInTheDocument();
 
         expect(
-            screen.queryByRole("region", { name: "Active filters" }),
+            screen.queryByRole("region", { name: "Active filters" })
         ).not.toBeInTheDocument();
     });
 
@@ -217,15 +217,15 @@ describe("Venue filtering", () => {
         window.history.replaceState(
             {},
             "",
-            "/events?source=venues&venueId=1#results",
+            "/events?source=venues&venueId=1#results"
         );
 
         render(<EventsPage />);
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove Venue filter: Moss Park Espresso",
-            }),
+                name: "Remove Venue filter: Moss Park Espresso"
+            })
         ).toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
@@ -233,7 +233,7 @@ describe("Venue filtering", () => {
         await waitFor(() => {
             expect(getEvents).toHaveBeenCalledTimes(2);
             expect(
-                screen.queryByRole("region", { name: "Active filters" }),
+                screen.queryByRole("region", { name: "Active filters" })
             ).not.toBeInTheDocument();
         });
 
@@ -241,11 +241,11 @@ describe("Venue filtering", () => {
         expect(window.location.hash).toBe("#results");
 
         expect(
-            screen.getByText("Mock Event Card: Moss Park Meetup"),
+            screen.getByText("Mock Event Card: Moss Park Meetup")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Bahen Workshop"),
+            screen.getByText("Mock Event Card: Bahen Workshop")
         ).toBeInTheDocument();
     });
 

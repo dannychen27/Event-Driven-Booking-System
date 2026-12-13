@@ -25,7 +25,7 @@ describe("CompactTimePicker", () => {
                 format={format}
                 disabled={disabled}
                 onChange={onChange}
-            />,
+            />
         );
 
         return { ...result, onChange };
@@ -41,7 +41,7 @@ describe("CompactTimePicker", () => {
             expect(screen.getByRole("button", { name: "PM" })).toBeInTheDocument();
             expect(screen.getByRole("button", { name: "PM" })).toHaveAttribute(
                 "aria-pressed",
-                "true",
+                "true"
             );
         });
 
@@ -58,7 +58,7 @@ describe("CompactTimePicker", () => {
             renderPicker();
 
             expect(
-                screen.queryByRole("button", { name: /increase|decrease/i }),
+                screen.queryByRole("button", { name: /increase|decrease/i })
             ).not.toBeInTheDocument();
         });
     });
@@ -113,7 +113,7 @@ describe("CompactTimePicker", () => {
         it("clamps an entered hour above 23 to 23", () => {
             const { onChange } = renderPicker({
                 value: "20:00",
-                format: "24h",
+                format: "24h"
             });
             const hour = screen.getByLabelText("After hour");
 
@@ -127,7 +127,7 @@ describe("CompactTimePicker", () => {
         it("supports midnight as 00:00", () => {
             const { onChange } = renderPicker({
                 value: "00:00",
-                format: "24h",
+                format: "24h"
             });
 
             expect(screen.getByLabelText("After hour")).toHaveValue("00");
@@ -148,7 +148,7 @@ describe("CompactTimePicker", () => {
             expect(onChange).toHaveBeenLastCalledWith("18:30");
             expect(screen.getByRole("button", { name: "PM" })).toHaveAttribute(
                 "aria-pressed",
-                "true",
+                "true"
             );
         });
 
@@ -178,7 +178,7 @@ describe("CompactTimePicker", () => {
             expect(screen.getByRole("button", { name: "AM" })).toBeDisabled();
             expect(screen.getByRole("button", { name: "PM" })).toBeDisabled();
             expect(
-                screen.getByRole("button", { name: "Clear After time" }),
+                screen.getByRole("button", { name: "Clear After time" })
             ).toBeDisabled();
         });
 
@@ -186,7 +186,7 @@ describe("CompactTimePicker", () => {
             const { onChange } = renderPicker({ value: "06:30" });
 
             fireEvent.click(
-                screen.getByRole("button", { name: "Clear After time" }),
+                screen.getByRole("button", { name: "Clear After time" })
             );
 
             expect(onChange).toHaveBeenCalledWith(undefined);
@@ -196,7 +196,7 @@ describe("CompactTimePicker", () => {
             renderPicker({ value: undefined });
 
             expect(
-                screen.getByRole("button", { name: "Clear After time" }),
+                screen.getByRole("button", { name: "Clear After time" })
             ).toBeDisabled();
         });
     });
@@ -212,13 +212,13 @@ describe("CompactTimePicker", () => {
                     format="12h"
                     disabled={false}
                     onChange={onChange}
-                />,
+                />
             );
 
             expect(screen.getByLabelText("After hour")).toHaveValue("06");
             expect(screen.getByRole("button", { name: "PM" })).toHaveAttribute(
                 "aria-pressed",
-                "true",
+                "true"
             );
 
             rerender(
@@ -228,7 +228,7 @@ describe("CompactTimePicker", () => {
                     format="24h"
                     disabled={false}
                     onChange={onChange}
-                />,
+                />
             );
 
             expect(screen.getByLabelText("After hour")).toHaveValue("09");
@@ -242,13 +242,13 @@ describe("CompactTimePicker", () => {
                     format="12h"
                     disabled={false}
                     onChange={onChange}
-                />,
+                />
             );
 
             expect(screen.getByLabelText("After hour")).toHaveValue("12");
             expect(screen.getByRole("button", { name: "PM" })).toHaveAttribute(
                 "aria-pressed",
-                "true",
+                "true"
             );
         });
     });

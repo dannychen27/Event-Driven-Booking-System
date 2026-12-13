@@ -6,7 +6,7 @@ import BookingForm from "../../../3. frontend/src/components/forms/BookingForm";
 
 export function renderBookingForm({
     onCancel = () => {},
-    onBookingCreated = () => {},
+    onBookingCreated = () => {}
 }: {
     onCancel?: () => void;
     onBookingCreated?: () => void | Promise<void>;
@@ -15,7 +15,7 @@ export function renderBookingForm({
         <BookingForm
             onCancel={onCancel}
             onBookingCreated={onBookingCreated}
-        />,
+        />
     );
 }
 

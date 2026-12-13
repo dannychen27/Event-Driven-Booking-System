@@ -5,18 +5,18 @@ import { AppModule } from "../../4. backend/src/app.module";
 import {
     BOOKING_CREATE_RESPONSE_KEYS,
     BOOKING_HISTORY_RESPONSE_KEYS,
-    expectExactKeys,
+    expectExactKeys
 } from "./helpers/responseShapeAssertions";
 
 import {
     E2E_CONFLICTING_EVENT_FIXTURE,
     E2E_FULL_EVENT_FIXTURE, E2E_NONEXISTENT_EVENT_ID,
-    E2E_TEST_EVENT_FIXTURE,
+    E2E_TEST_EVENT_FIXTURE
 } from "./fixtures/events/eventFixtures";
 import {
     E2E_NONEXISTENT_USER_ID,
     E2E_OTHER_USER_FIXTURE,
-    E2E_TEST_USER_FIXTURE,
+    E2E_TEST_USER_FIXTURE
 } from "./fixtures/users/userFixtures";
 
 describe("Booking flow (E2E)", () => {
@@ -25,7 +25,7 @@ describe("Booking flow (E2E)", () => {
     beforeAll(async () => {
         const moduleFixture: TestingModule =
             await Test.createTestingModule({
-                imports: [AppModule],
+                imports: [AppModule]
             }).compile();
 
         app = moduleFixture.createNestApplication();
@@ -45,7 +45,7 @@ describe("Booking flow (E2E)", () => {
         const bookingResponse = await request(app.getHttpServer())
             .post(`/events/${event.id}/book`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(201);
 
@@ -55,7 +55,7 @@ describe("Booking flow (E2E)", () => {
 
         expect(booking).toMatchObject({
             user_id: user.id,
-            event_id: event.id,
+            event_id: event.id
         });
 
         const historyResponse = await request(app.getHttpServer())
@@ -63,7 +63,7 @@ describe("Booking flow (E2E)", () => {
             .expect(200);
 
         const historyEntry = historyResponse.body.find(
-            (entry: { id: number }) => entry.id === booking.id,
+            (entry: { id: number }) => entry.id === booking.id
         );
         expect(historyEntry).toBeDefined();
         expectExactKeys(historyEntry, BOOKING_HISTORY_RESPONSE_KEYS);
@@ -73,15 +73,15 @@ describe("Booking flow (E2E)", () => {
                 expect.objectContaining({
                     id: booking.id,
                     user_id: user.id,
-                    event_id: event.id,
-                }),
-            ]),
+                    event_id: event.id
+                })
+            ])
         );
 
         await request(app.getHttpServer())
             .delete(`/bookings/${booking.id}`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(200);
 
@@ -90,7 +90,7 @@ describe("Booking flow (E2E)", () => {
             .expect(200);
 
         const cancelledHistoryEntry = finalHistoryResponse.body.find(
-            (entry: { id: number }) => entry.id === booking.id,
+            (entry: { id: number }) => entry.id === booking.id
         );
         expect(cancelledHistoryEntry).toBeDefined();
         expectExactKeys(cancelledHistoryEntry, BOOKING_HISTORY_RESPONSE_KEYS);
@@ -102,9 +102,9 @@ describe("Booking flow (E2E)", () => {
                     user_id: user.id,
                     event_id: event.id,
                     status: "cancelled",
-                    cancelled_at: expect.any(String),
-                }),
-            ]),
+                    cancelled_at: expect.any(String)
+                })
+            ])
         );
     });
 
@@ -112,7 +112,7 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .post(`/events/${E2E_TEST_EVENT_FIXTURE.id}/book`)
             .send({
-                user_id: E2E_NONEXISTENT_USER_ID,
+                user_id: E2E_NONEXISTENT_USER_ID
             })
             .expect(404);
     });
@@ -121,7 +121,7 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .post(`/events/${E2E_NONEXISTENT_EVENT_ID}/book`)
             .send({
-                user_id: E2E_TEST_USER_FIXTURE.id,
+                user_id: E2E_TEST_USER_FIXTURE.id
             })
             .expect(404);
     });
@@ -133,7 +133,7 @@ describe("Booking flow (E2E)", () => {
         const bookingResponse = await request(app.getHttpServer())
             .post(`/events/${E2E_TEST_EVENT_FIXTURE.id}/book`)
             .send({
-                user_id: owner.id,
+                user_id: owner.id
             })
             .expect(201);
 
@@ -142,14 +142,14 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .delete(`/bookings/${booking.id}`)
             .send({
-                user_id: otherUser.id,
+                user_id: otherUser.id
             })
             .expect(403);
 
         await request(app.getHttpServer())
             .delete(`/bookings/${booking.id}`)
             .send({
-                user_id: owner.id,
+                user_id: owner.id
             })
             .expect(200);
     });
@@ -161,7 +161,7 @@ describe("Booking flow (E2E)", () => {
         const firstBookingResponse = await request(app.getHttpServer())
             .post(`/events/${event.id}/book`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(201);
 
@@ -170,14 +170,14 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .post(`/events/${event.id}/book`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(409);
 
         await request(app.getHttpServer())
             .delete(`/bookings/${booking.id}`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(200);
     });
@@ -190,7 +190,7 @@ describe("Booking flow (E2E)", () => {
         const firstBookingResponse = await request(app.getHttpServer())
             .post(`/events/${firstEvent.id}/book`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(201);
 
@@ -199,14 +199,14 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .post(`/events/${conflictingEvent.id}/book`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(409);
 
         await request(app.getHttpServer())
             .delete(`/bookings/${booking.id}`)
             .send({
-                user_id: user.id,
+                user_id: user.id
             })
             .expect(200);
     });
@@ -215,7 +215,7 @@ describe("Booking flow (E2E)", () => {
         await request(app.getHttpServer())
             .post(`/events/${E2E_FULL_EVENT_FIXTURE.id}/book`)
             .send({
-                user_id: E2E_OTHER_USER_FIXTURE.id,
+                user_id: E2E_OTHER_USER_FIXTURE.id
             })
             .expect(409);
     });

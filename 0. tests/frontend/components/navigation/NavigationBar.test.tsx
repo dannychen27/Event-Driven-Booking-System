@@ -11,20 +11,20 @@ describe("NavigationBar", () => {
 
         expect(
             screen.getByRole("link", {
-                name: "Events",
-            }),
+                name: "Events"
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("link", {
-                name: "Venues",
-            }),
+                name: "Venues"
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("link", {
-                name: "My Bookings",
-            }),
+                name: "My Bookings"
+            })
         ).toBeInTheDocument();
     });
 
@@ -33,8 +33,8 @@ describe("NavigationBar", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Switch to dark mode",
-            }),
+                name: "Switch to dark mode"
+            })
         ).toBeInTheDocument();
     });
 
@@ -43,8 +43,8 @@ describe("NavigationBar", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Switch to light mode",
-            }),
+                name: "Switch to light mode"
+            })
         ).toBeInTheDocument();
     });
 
@@ -56,8 +56,8 @@ describe("NavigationBar", () => {
 
         await user.click(
             screen.getByRole("button", {
-                name: "Switch to dark mode",
-            }),
+                name: "Switch to dark mode"
+            })
         );
 
         expect(onToggleDarkMode).toHaveBeenCalled();

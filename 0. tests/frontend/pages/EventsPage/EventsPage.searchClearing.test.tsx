@@ -18,17 +18,17 @@ import {
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({ event }: { event: Event }) => (
         <div>Mock Event Card: {event.name}</div>
-    ),
+    )
 }));
 
 beforeEach(() => {
@@ -78,7 +78,7 @@ describe("Clearing search", () => {
         vi.mocked(searchEventsNaturalLanguage).mockResolvedValue({
             status: "success",
             events: [],
-            appliedFilters: {},
+            appliedFilters: {}
         });
 
         render(<EventsPage />);

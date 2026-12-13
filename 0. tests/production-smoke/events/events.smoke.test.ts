@@ -107,7 +107,7 @@ smokeTestDescribe("Production smoke tests: events", () => {
     expect(Date.parse(event.start_time)).not.toBeNaN();
     expect(Date.parse(event.end_time)).not.toBeNaN();
     expect(Date.parse(event.end_time)).toBeGreaterThan(
-      Date.parse(event.start_time),
+      Date.parse(event.start_time)
     );
   });
 
@@ -116,7 +116,7 @@ smokeTestDescribe("Production smoke tests: events", () => {
     const event = events[0];
 
     const response = await getJson<EventAvailability>(
-      `/events/${eventId}/availability`,
+      `/events/${eventId}/availability`
     );
 
     expect(response.status).toBe(200);
@@ -132,7 +132,7 @@ smokeTestDescribe("Production smoke tests: events", () => {
     expect(availability.capacity).toBe(event.capacity);
 
     expect(availability.available + availability.booked).toBe(
-      availability.capacity,
+      availability.capacity
     );
   });
 
@@ -142,13 +142,13 @@ smokeTestDescribe("Production smoke tests: events", () => {
     expect(response.status).toBe(400);
     expect(response.body.statusCode).toBe(400);
     expect(response.body.message).toContain(
-      "Route ID must be a positive integer",
+      "Route ID must be a positive integer"
     );
   });
 
   it("rejects an empty search keyword", async () => {
     const response = await getJson<ApiError>(
-      "/events/search?keyword=%20%20",
+      "/events/search?keyword=%20%20"
     );
 
     expect(response.status).toBe(400);
@@ -158,13 +158,13 @@ smokeTestDescribe("Production smoke tests: events", () => {
 
   it("rejects malformed search filters", async () => {
     const response = await getJson<ApiError>(
-      "/events/search?filters=%7Binvalid",
+      "/events/search?filters=%7Binvalid"
     );
 
     expect(response.status).toBe(400);
     expect(response.body.statusCode).toBe(400);
     expect(response.body.message).toContain(
-      "filters must contain valid JSON",
+      "filters must contain valid JSON"
     );
   });
 });

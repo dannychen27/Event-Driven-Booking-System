@@ -8,21 +8,21 @@ const viewportProfiles = [
   { name: "breakpoint", width: 1000, height: 800, layout: "stacked" },
   { name: "tablet landscape", width: 1024, height: 768, layout: "columns" },
   { name: "desktop", width: 1440, height: 900, layout: "columns" },
-  { name: "large desktop", width: 1920, height: 1080, layout: "columns" },
+  { name: "large desktop", width: 1920, height: 1080, layout: "columns" }
 ] as const;
 
 for (const viewport of viewportProfiles) {
   test(`${viewport.name} (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     await page.goto("/venues?skeleton=venues");
 
     await expect(page.locator(".venues-page")).toHaveAttribute(
       "aria-busy",
-      "true",
+      "true"
     );
     await expect(page.locator(".venues-page__sidebar")).toBeVisible();
     await expect(page.locator(".venues-page__results")).toBeVisible();
@@ -44,16 +44,16 @@ for (const viewport of viewportProfiles) {
           x: sidebarRect.x,
           y: sidebarRect.y,
           right: sidebarRect.right,
-          bottom: sidebarRect.bottom,
+          bottom: sidebarRect.bottom
         },
         results: {
           x: resultsRect.x,
           y: resultsRect.y,
           right: resultsRect.right,
-          bottom: resultsRect.bottom,
+          bottom: resultsRect.bottom
         },
         viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
+        documentWidth: document.documentElement.scrollWidth
       };
     });
 
@@ -61,25 +61,25 @@ for (const viewport of viewportProfiles) {
     expect(geometry.results.x).toBeGreaterThanOrEqual(0);
 
     expect(geometry.sidebar.right).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
     expect(geometry.results.right).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     if (viewport.layout === "columns") {
       expect(geometry.sidebar.right).toBeLessThanOrEqual(
-        geometry.results.x,
+        geometry.results.x
       );
       expect(Math.abs(geometry.sidebar.y - geometry.results.y))
         .toBeLessThanOrEqual(1);
     } else {
       expect(geometry.results.y).toBeGreaterThanOrEqual(
-        geometry.sidebar.bottom,
+        geometry.sidebar.bottom
       );
     }
   });

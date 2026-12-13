@@ -4,14 +4,14 @@ import type { DatabaseService } from "../../../4. backend/src/database/database.
 export function getFulfilledResults<T>(results: PromiseSettledResult<T>[]): PromiseFulfilledResult<T>[] {
     return results.filter(
         (result): result is PromiseFulfilledResult<T> =>
-            result.status === "fulfilled",
+            result.status === "fulfilled"
     );
 }
 
 export function getRejectedResults<T>(results: PromiseSettledResult<T>[]): PromiseRejectedResult[] {
     return results.filter(
         (result): result is PromiseRejectedResult =>
-            result.status === "rejected",
+            result.status === "rejected"
     );
 }
 
@@ -34,6 +34,6 @@ export async function expireHold(db: DatabaseService, hold_id: number): Promise<
                 expires_at = statement_timestamp() - INTERVAL '1 minute'
             WHERE id = $1;
         `,
-        [hold_id],
+        [hold_id]
     );
 }

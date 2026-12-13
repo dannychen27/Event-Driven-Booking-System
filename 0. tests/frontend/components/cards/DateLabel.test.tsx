@@ -3,13 +3,13 @@ import { describe, expect, it } from "vitest";
 import { DateLabel } from "../../../../3. frontend/src/components/ui/labels/DateLabel";
 import {
     formatBookingDate,
-    formatDate,
+    formatDate
 } from "../../../../3. frontend/src/helpers/shared/DatesHelpers";
 
 const DATE_FORMAT = {
     dateStyle: "medium",
     timeStyle: "short",
-    is12HourFormat: true,
+    is12HourFormat: true
 } as const;
 
 const startDate = "2026-11-10T14:30:00Z";
@@ -27,13 +27,13 @@ describe("DateLabel", () => {
 
         expect(
             screen.getByText("Date & Time", {
-                selector: ".card-metadata-label__label",
-            }),
+                selector: ".card-metadata-label__label"
+            })
         ).toBeInTheDocument();
         expect(
             screen.getByText("Date to be announced", {
-                selector: ".card-metadata-label__value",
-            }),
+                selector: ".card-metadata-label__value"
+            })
         ).toBeInTheDocument();
     });
 
@@ -86,13 +86,13 @@ describe("DateLabel", () => {
 
         expect(
             screen.getByText("Booked at", {
-                selector: ".card-metadata-label__label",
-            }),
+                selector: ".card-metadata-label__label"
+            })
         ).toBeInTheDocument();
         expect(
             screen.getByText("Not set", {
-                selector: ".card-metadata-label__value",
-            }),
+                selector: ".card-metadata-label__value"
+            })
         ).toBeInTheDocument();
     });
 
@@ -101,13 +101,13 @@ describe("DateLabel", () => {
 
         expect(
             screen.getByText("Booked at", {
-                selector: ".card-metadata-label__label",
-            }),
+                selector: ".card-metadata-label__label"
+            })
         ).toBeInTheDocument();
         expect(
             screen.getByText(formatBookingDate(startDate), {
-                selector: ".card-metadata-label__value",
-            }),
+                selector: ".card-metadata-label__value"
+            })
         ).toBeInTheDocument();
     });
 });

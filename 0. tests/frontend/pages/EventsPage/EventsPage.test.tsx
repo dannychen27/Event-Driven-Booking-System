@@ -13,18 +13,18 @@ import { initialRenderEventFixture } from "../../fixtures/events/eventFixtures";
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({
         event,
         isBooked,
-        bookingHistoryStatus,
+        bookingHistoryStatus
     }: {
         event: Event;
         isBooked: boolean;
@@ -36,7 +36,7 @@ vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
                 {isBooked ? "booked" : "not-booked"}:{bookingHistoryStatus}
             </span>
         </div>
-    ),
+    )
 }));
 
 beforeEach(() => {
@@ -54,25 +54,25 @@ describe("Initial loading and rendering", () => {
         expect(screen.getByText("Loading events...")).toBeInTheDocument();
 
         const skeletonGrid = container.querySelector(
-            ".events-page__grid.skeleton-loading__cards",
+            ".events-page__grid.skeleton-loading__cards"
         );
 
         expect(skeletonGrid).not.toBeNull();
         expect(skeletonGrid?.querySelectorAll(".event-card-skeleton")).toHaveLength(3);
 
         const searchDisclosures = container.querySelectorAll(
-            ".events-page__search-row .events-search-disclosure",
+            ".events-page__search-row .events-search-disclosure"
         );
         const calendarDisclosure = container.querySelector(
-            ".calendar-search-disclosure",
+            ".calendar-search-disclosure"
         );
 
         expect(searchDisclosures).toHaveLength(2);
         expect(calendarDisclosure).not.toBeNull();
         expect(
             container.querySelectorAll(
-                ".events-search-disclosure:not([open]), .calendar-search-disclosure:not([open])",
-            ),
+                ".events-search-disclosure:not([open]), .calendar-search-disclosure:not([open])"
+            )
         ).toHaveLength(3);
         expect(container.querySelector(".event-calendar-skeleton")).toBeNull();
     });
@@ -83,11 +83,11 @@ describe("Initial loading and rendering", () => {
         const { container } = render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Mock Event Card: Test Event 2"),
+            screen.getByText("Mock Event Card: Test Event 2")
         ).toBeInTheDocument();
 
         const eventGrid = container.querySelector(".events-page__grid");
@@ -104,7 +104,7 @@ describe("Initial loading and rendering", () => {
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         expect(getBookingHistory).toHaveBeenCalledOnce();
@@ -115,21 +115,21 @@ describe("Initial loading and rendering", () => {
         vi.mocked(getEvents).mockResolvedValue(initialRenderEventFixture);
 
         vi.mocked(getBookingHistory).mockResolvedValue([
-            { event_id: 1, status: "confirmed" } as Booking,
+            { event_id: 1, status: "confirmed" } as Booking
         ]);
 
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         expect(screen.getByTestId("booking-state-1")).toHaveTextContent(
-            "booked:ready",
+            "booked:ready"
         );
 
         expect(screen.getByTestId("booking-state-2")).toHaveTextContent(
-            "not-booked:ready",
+            "not-booked:ready"
         );
     });
 
@@ -137,21 +137,21 @@ describe("Initial loading and rendering", () => {
         vi.mocked(getEvents).mockResolvedValue(initialRenderEventFixture);
 
         vi.mocked(getBookingHistory).mockResolvedValue([
-            { event_id: 1, status: "cancelled" } as Booking,
+            { event_id: 1, status: "cancelled" } as Booking
         ]);
 
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         expect(screen.getByTestId("booking-state-1")).toHaveTextContent(
-            "not-booked:ready",
+            "not-booked:ready"
         );
 
         expect(screen.getByTestId("booking-state-2")).toHaveTextContent(
-            "not-booked:ready",
+            "not-booked:ready"
         );
     });
 
@@ -161,10 +161,10 @@ describe("Initial loading and rendering", () => {
         render(<EventsPage />);
 
         expect(await screen.findByRole("heading", {
-            name: "No upcoming events",
+            name: "No upcoming events"
         })).toBeInTheDocument();
         expect(screen.getByText(
-            "There are no events available right now. Check back soon for new listings.",
+            "There are no events available right now. Check back soon for new listings."
         )).toBeInTheDocument();
 
         expect(screen.queryByText("Loading events...")).not.toBeInTheDocument();
@@ -174,35 +174,35 @@ describe("Initial loading and rendering", () => {
 describe("Events API failure and recovery", () => {
     it("shows a full-page error state when fetching events fails", async () => {
         vi.mocked(getEvents).mockRejectedValue(
-            new Error("Internal network error"),
+            new Error("Internal network error")
         );
 
         render(<EventsPage />);
 
         expect(
             await screen.findByRole("heading", {
-                name: "We couldn't load the events.",
-            }),
+                name: "We couldn't load the events."
+            })
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("You can try the following:"),
+            screen.getByText("You can try the following:")
         ).toBeInTheDocument();
 
         expect(screen.getAllByRole("listitem")).toHaveLength(3);
 
         expect(
-            screen.getByText("Check your internet connection and try again."),
+            screen.getByText("Check your internet connection and try again.")
         ).toBeInTheDocument();
 
         expect(screen.getByText("Refresh the page.")).toBeInTheDocument();
 
         expect(
-            screen.getByText("Wait a moment and try again."),
+            screen.getByText("Wait a moment and try again.")
         ).toBeInTheDocument();
 
         expect(
-            screen.getByRole("button", { name: "Try again" }),
+            screen.getByRole("button", { name: "Try again" })
         ).toBeInTheDocument();
 
         expect(screen.queryByText("Internal network error")).not.toBeInTheDocument();
@@ -256,17 +256,17 @@ describe("Booking history loading and recovery", () => {
         vi.mocked(getEvents).mockResolvedValue(initialRenderEventFixture);
 
         vi.mocked(getBookingHistory).mockReturnValue(
-            new Promise<Booking[]>(() => {}),
+            new Promise<Booking[]>(() => {})
         );
 
         render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         expect(screen.getByTestId("booking-state-1")).toHaveTextContent(
-            "not-booked:loading",
+            "not-booked:loading"
         );
     });
 
@@ -326,11 +326,11 @@ describe("Independent search disclosures", () => {
         const { container } = render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         const disclosures = container.querySelectorAll(
-            ".events-search-disclosure",
+            ".events-search-disclosure"
         );
 
         expect(disclosures).toHaveLength(2);
@@ -338,7 +338,7 @@ describe("Independent search disclosures", () => {
         expect(disclosures[1]).not.toHaveAttribute("open");
 
         const calendarDisclosure = container.querySelector(
-            ".calendar-search-disclosure",
+            ".calendar-search-disclosure"
         );
 
         expect(calendarDisclosure).not.toHaveAttribute("open");
@@ -372,22 +372,22 @@ describe("Independent search disclosures", () => {
         const { container } = render(<EventsPage />);
 
         expect(
-            await screen.findByText("Mock Event Card: Test Event 1"),
+            await screen.findByText("Mock Event Card: Test Event 1")
         ).toBeInTheDocument();
 
         const disclosures = container.querySelectorAll(
-            ".events-search-disclosure",
+            ".events-search-disclosure"
         );
 
         await user.click(screen.getByText("Keyword search"));
         await user.click(screen.getByText("Search with AI", { selector: "summary" }));
 
         const keywordInput = screen.getByRole("textbox", {
-            name: "Search events",
+            name: "Search events"
         });
 
         const aiInput = screen.getByRole("textbox", {
-            name: "Describe events to search for",
+            name: "Describe events to search for"
         });
 
         await user.type(keywordInput, "Meet and Greet");

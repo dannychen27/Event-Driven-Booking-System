@@ -3,13 +3,13 @@ import type { Venue } from "../../../../3. frontend/src/types/venues/Venue";
 export const firstVenueFixture: Venue = {
     id: 1,
     name: "Test Venue 1",
-    address: "123 Test Street",
+    address: "123 Test Street"
 };
 
 export const secondVenueFixture: Venue = {
     id: 2,
     name: "Test Venue 2",
-    address: "456 Test Avenue",
+    address: "456 Test Avenue"
 };
 
 export const venueCardFixture: Venue = {
@@ -21,10 +21,10 @@ export const venueCardFixture: Venue = {
     image_url: "https://example.com/venue.jpg",
     amenities: ["Wi-Fi", "Projector"],
     accessibility_features: ["Step-free entrance"],
-    transit_info: "A short walk from the test station.",
+    transit_info: "A short walk from the test station."
 };
 
 export const venueListFixture: Venue[] = [
     firstVenueFixture,
-    secondVenueFixture,
+    secondVenueFixture
 ];

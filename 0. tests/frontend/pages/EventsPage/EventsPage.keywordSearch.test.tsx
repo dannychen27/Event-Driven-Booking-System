@@ -19,17 +19,17 @@ import { getBookingHistory } from "../../../../3. frontend/src/api/bookings";
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({ event }: { event: Event }) => (
         <div>Mock Event Card: {event.name}</div>
-    ),
+    )
 }));
 
 beforeEach(() => {
@@ -108,15 +108,15 @@ describe("Keyword search", () => {
                 state: "selected",
                 value: {
                     startDate: "2026-11-10",
-                    endDate: "2026-11-10",
-                },
+                    endDate: "2026-11-10"
+                }
             },
             time: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING"],
-                },
-            },
+                    timeOfDay: ["MORNING"]
+                }
+            }
         });
 
         expect(searchEventsNaturalLanguage).not.toHaveBeenCalled();
@@ -140,14 +140,14 @@ describe("Keyword search", () => {
         fireEvent.change(keywordInput, { target: { value: "Coffee" } });
 
         fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-10" },
+            target: { value: "2026-11-10" }
         });
         fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
 
         await vi.waitFor(() => {
             expect(searchEvents).toHaveBeenCalledTimes(2);
             expect(
-                screen.getByRole("button", { name: "Clear date" }),
+                screen.getByRole("button", { name: "Clear date" })
             ).toBeEnabled();
         });
 
@@ -156,9 +156,9 @@ describe("Keyword search", () => {
                 state: "selected",
                 value: {
                     startDate: "2026-11-10",
-                    endDate: "2026-11-10",
-                },
-            },
+                    endDate: "2026-11-10"
+                }
+            }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Clear date" }));
@@ -169,7 +169,7 @@ describe("Keyword search", () => {
         });
 
         expect(searchEvents).toHaveBeenLastCalledWith("Meet", {
-            date: { state: "cleared" },
+            date: { state: "cleared" }
         });
         expect(searchEventsNaturalLanguage).not.toHaveBeenCalled();
         expect(keywordInput).toHaveValue("Coffee");

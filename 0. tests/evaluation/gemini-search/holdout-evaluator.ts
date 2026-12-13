@@ -1,21 +1,21 @@
-import { evaluatePlan } from './evaluate-plan';
-import { BenchmarkCase, BenchmarkCategory } from './benchmark-types';
-import { HoldoutCase, HoldoutResult } from './holdout-types';
+import { evaluatePlan } from "./evaluate-plan";
+import { BenchmarkCase, BenchmarkCategory } from "./benchmark-types";
+import { HoldoutCase, HoldoutResult } from "./holdout-types";
 
-const CATEGORY_MAP: Record<HoldoutCase['category'], BenchmarkCategory> = {
-  'temporal-paraphrase': 'relative-date',
-  ambiguous: 'semantic-intent',
-  'combined-constraints': 'combined-constraints',
-  contradictory: 'combined-constraints',
-  'semantic-intent': 'semantic-intent',
-  'out-of-scope': 'semantic-intent',
+const CATEGORY_MAP: Record<HoldoutCase["category"], BenchmarkCategory> = {
+  "temporal-paraphrase": "relative-date",
+  ambiguous: "semantic-intent",
+  "combined-constraints": "combined-constraints",
+  contradictory: "combined-constraints",
+  "semantic-intent": "semantic-intent",
+  "out-of-scope": "semantic-intent"
 };
 
 export function evaluateHoldoutPlan(
   testCase: HoldoutCase,
-  actual: NonNullable<HoldoutResult['actual']>,
+  actual: NonNullable<HoldoutResult["actual"]>
 ): HoldoutResult {
-  if (testCase.scoring === 'manual') {
+  if (testCase.scoring === "manual") {
     return {
       testCase,
       actual,
@@ -23,7 +23,7 @@ export function evaluateHoldoutPlan(
       structuralCorrect: null,
       temporalCorrect: null,
       resolutionCorrect: null,
-      errors: [],
+      errors: []
     };
   }
 
@@ -35,7 +35,7 @@ export function evaluateHoldoutPlan(
     referenceDate: testCase.referenceDate,
     expected: testCase.expected,
     expectedResolvedRange: testCase.expectedResolvedRange,
-    reviewIntent: true,
+    reviewIntent: true
   };
 
   const result = evaluatePlan(benchmarkCase, actual);
@@ -47,6 +47,6 @@ export function evaluateHoldoutPlan(
     structuralCorrect: result.structuralCorrect,
     temporalCorrect: result.temporalCorrect,
     resolutionCorrect: result.resolutionCorrect,
-    errors: result.errors,
+    errors: result.errors
   };
 }

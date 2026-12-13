@@ -12,7 +12,7 @@ const events = [
     start_time: "2026-12-05T15:00:00.000Z",
     end_time: "2026-12-05T17:00:00.000Z",
     capacity: 30,
-    attendee_count: 12,
+    attendee_count: 12
   },
   {
     id: 202,
@@ -25,8 +25,8 @@ const events = [
     start_time: "2026-12-08T18:00:00.000Z",
     end_time: "2026-12-08T20:00:00.000Z",
     capacity: 20,
-    attendee_count: 8,
-  },
+    attendee_count: 8
+  }
 ];
 
 const venues = [
@@ -38,7 +38,7 @@ const venues = [
     image_url: null,
     amenities: [],
     accessibility_features: [],
-    transit_info: "",
+    transit_info: ""
   },
   {
     id: 2,
@@ -48,8 +48,8 @@ const venues = [
     image_url: null,
     amenities: [],
     accessibility_features: [],
-    transit_info: "",
-  },
+    transit_info: ""
+  }
 ];
 
 interface MockOptions {
@@ -62,7 +62,7 @@ interface MockOptions {
 
 async function mockEventsApi(
   page: Page,
-  options: MockOptions = {},
+  options: MockOptions = {}
 ) {
   let initialLoadFailures = options.initialLoadFailures ?? 0;
 
@@ -78,7 +78,7 @@ async function mockEventsApi(
         await route.fulfill({
           status: 500,
           contentType: "application/json",
-          body: JSON.stringify({ message: "Events unavailable" }),
+          body: JSON.stringify({ message: "Events unavailable" })
         });
 
         return;
@@ -87,7 +87,7 @@ async function mockEventsApi(
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(events),
+        body: JSON.stringify(events)
       });
 
       return;
@@ -100,7 +100,7 @@ async function mockEventsApi(
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify([]),
+        body: JSON.stringify([])
       });
 
       return;
@@ -110,7 +110,7 @@ async function mockEventsApi(
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(venues),
+        body: JSON.stringify(venues)
       });
 
       return;
@@ -124,8 +124,8 @@ async function mockEventsApi(
         status: options.keywordSearchStatus ?? 200,
         contentType: "application/json",
         body: JSON.stringify(
-          options.keywordSearchEvents ?? [events[0]],
-        ),
+          options.keywordSearchEvents ?? [events[0]]
+        )
       });
 
       return;
@@ -140,8 +140,8 @@ async function mockEventsApi(
         contentType: "application/json",
         body: JSON.stringify({
           status: "success",
-          events: options.naturalLanguageEvents ?? [events[0]],
-        }),
+          events: options.naturalLanguageEvents ?? [events[0]]
+        })
       });
 
       return;
@@ -150,7 +150,7 @@ async function mockEventsApi(
     await route.fulfill({
       status: 404,
       contentType: "application/json",
-      body: JSON.stringify({ message: "Unexpected API request" }),
+      body: JSON.stringify({ message: "Unexpected API request" })
     });
   });
 }
@@ -160,7 +160,7 @@ test("renders event cards and their metadata", async ({ page }) => {
   await page.goto("/events");
 
   await expect(
-    page.getByRole("heading", { name: "Events", exact: true }),
+    page.getByRole("heading", { name: "Events", exact: true })
   ).toBeVisible();
 
   await expect(page.locator(".event-card")).toHaveCount(2);
@@ -171,24 +171,24 @@ test("renders event cards and their metadata", async ({ page }) => {
 
   await expect(
     coffeeCard.getByText(
-      "Connect with local technology professionals.",
-    ),
+      "Connect with local technology professionals."
+    )
   ).toBeVisible();
 
   await expect(
-    coffeeCard.getByText("Moss Park Espresso"),
+    coffeeCard.getByText("Moss Park Espresso")
   ).toBeVisible();
 
   await expect(
-    coffeeCard.getByText("185 Queen Street East"),
+    coffeeCard.getByText("185 Queen Street East")
   ).toBeVisible();
 
   await expect(
-    coffeeCard.getByText("12 / 30 attendees"),
+    coffeeCard.getByText("12 / 30 attendees")
   ).toBeVisible();
 
   await expect(
-    coffeeCard.getByRole("button", { name: "Create Booking" }),
+    coffeeCard.getByRole("button", { name: "Create Booking" })
   ).toBeVisible();
 });
 
@@ -211,22 +211,22 @@ test("applies keyword search only after submission", async ({ page }) => {
 
   await expect(
     page.getByRole("heading", {
-      name: "Coffee & Careers Meetup",
-    }),
+      name: "Coffee & Careers Meetup"
+    })
   ).toBeVisible();
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Keyword filter: Coffee",
-    }),
+      name: "Remove Keyword filter: Coffee"
+    })
   ).toBeVisible();
 });
 
 test("shows an empty state when keyword search returns no events", async ({
-  page,
+  page
 }) => {
   await mockEventsApi(page, {
-    keywordSearchEvents: [],
+    keywordSearchEvents: []
   });
 
   await page.goto("/events");
@@ -241,13 +241,13 @@ test("shows an empty state when keyword search returns no events", async ({
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Keyword filter: Nonexistent event",
-    }),
+      name: "Remove Keyword filter: Nonexistent event"
+    })
   ).toBeVisible();
 });
 
 test("submits a natural-language search and displays its results", async ({
-  page,
+  page
 }) => {
   await mockEventsApi(page);
   let submittedBody: Record<string, unknown> | undefined;
@@ -262,10 +262,10 @@ test("submits a natural-language search and displays its results", async ({
         contentType: "application/json",
         body: JSON.stringify({
           status: "success",
-          events: [events[1]],
-        }),
+          events: [events[1]]
+        })
       });
-    },
+    }
   );
 
   await page.goto("/events");
@@ -282,20 +282,20 @@ test("submits a natural-language search and displays its results", async ({
 
   await expect(
     page.getByRole("heading", {
-      name: "Creative Writing Workshop",
-    }),
+      name: "Creative Writing Workshop"
+    })
   ).toBeVisible();
 
   await expect.poll(() => submittedBody).toEqual({
-    query: "Find a creative writing workshop",
+    query: "Find a creative writing workshop"
   });
 });
 
 test("shows a natural-language search error without removing existing results", async ({
-  page,
+  page
 }) => {
   await mockEventsApi(page, {
-    naturalLanguageStatus: 500,
+    naturalLanguageStatus: 500
   });
 
   await page.goto("/events");
@@ -315,7 +315,7 @@ test("shows a natural-language search error without removing existing results", 
 });
 
 test("applies calendar date filters to the last successful keyword search", async ({
-  page,
+  page
 }) => {
   await mockEventsApi(page);
   let searchRequestUrl = "";
@@ -328,9 +328,9 @@ test("applies calendar date filters to the last successful keyword search", asyn
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify([events[0]]),
+        body: JSON.stringify([events[0]])
       });
-    },
+    }
   );
 
   await page.goto("/events");
@@ -353,7 +353,7 @@ test("applies calendar date filters to the last successful keyword search", asyn
 
   const requestUrl = new URL(searchRequestUrl);
   const filters = JSON.parse(
-    requestUrl.searchParams.get("filters") ?? "{}",
+    requestUrl.searchParams.get("filters") ?? "{}"
   );
 
   expect(requestUrl.searchParams.get("keyword")).toBe("Coffee");
@@ -361,8 +361,8 @@ test("applies calendar date filters to the last successful keyword search", asyn
     state: "selected",
     value: {
       startDate: "2026-12-05",
-      endDate: "2026-12-05",
-    },
+      endDate: "2026-12-05"
+    }
   });
 });
 
@@ -371,21 +371,21 @@ test("filters displayed events by the selected venue", async ({ page }) => {
   await page.goto("/events?venueId=2");
 
   await expect(
-    page.getByRole("region", { name: "Selected venue filter" }),
+    page.getByRole("region", { name: "Selected venue filter" })
   ).toContainText("Toronto Reference Library");
 
   await expect(page.locator(".event-card")).toHaveCount(1);
 
   await expect(
     page.getByRole("heading", {
-      name: "Creative Writing Workshop",
-    }),
+      name: "Creative Writing Workshop"
+    })
   ).toBeVisible();
 
   await expect(
     page.getByRole("heading", {
-      name: "Coffee & Careers Meetup",
-    }),
+      name: "Coffee & Careers Meetup"
+    })
   ).toHaveCount(0);
 
   await page.getByRole("button", { name: "Clear venue filter" }).click();
@@ -394,18 +394,18 @@ test("filters displayed events by the selected venue", async ({ page }) => {
 });
 
 test("recovers from an initial event-loading failure when retry is selected", async ({
-  page,
+  page
 }) => {
   await mockEventsApi(page, {
-    initialLoadFailures: 2,
+    initialLoadFailures: 2
   });
 
   await page.goto("/events");
 
   await expect(
     page.getByRole("heading", {
-      name: "We couldn't load the events.",
-    }),
+      name: "We couldn't load the events."
+    })
   ).toBeVisible();
 
   await page.getByRole("button", { name: "Try again" }).click();
@@ -413,7 +413,7 @@ test("recovers from an initial event-loading failure when retry is selected", as
   await expect(page.locator(".event-card")).toHaveCount(2);
 
   await expect(
-    page.getByRole("heading", { name: "Events", exact: true }),
+    page.getByRole("heading", { name: "Events", exact: true })
   ).toBeVisible();
 });
 
@@ -433,7 +433,7 @@ test("toggles between light and dark themes", async ({ page }) => {
 
   await expect(app).toHaveAttribute("data-theme", "dark");
   await expect(
-    page.getByRole("button", { name: "Switch to light mode" }),
+    page.getByRole("button", { name: "Switch to light mode" })
   ).toBeVisible();
   expect(await app.evaluate((el) => getComputedStyle(el).backgroundColor))
     .toBe("rgb(34, 34, 34)");

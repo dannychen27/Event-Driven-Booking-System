@@ -24,21 +24,21 @@ describe("VenueCard", () => {
     describe("venue information", () => {
         it("renders the venue name, image, description, and location in the intended order", () => {
             const { container } = render(
-                <VenueCard venue={venueCardFixture} />,
+                <VenueCard venue={venueCardFixture} />
             );
 
             expect(
-                screen.getByRole("heading", { name: "E2E Test Venue" }),
+                screen.getByRole("heading", { name: "E2E Test Venue" })
             ).toBeInTheDocument();
 
             expect(
-                screen.getByRole("img", { name: "E2E Test Venue" }),
+                screen.getByRole("img", { name: "E2E Test Venue" })
             ).toHaveAttribute("src", "https://example.com/venue.jpg");
 
             expect(
                 screen.getByText(
-                    "A welcoming space for community events and workshops.",
-                ),
+                    "A welcoming space for community events and workshops."
+                )
             ).toBeInTheDocument();
 
             expect(screen.getByText("Community space")).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("VenueCard", () => {
             expect(screen.getByText("123 Test Street")).toBeInTheDocument();
 
             const content = container.querySelector(
-                ".venue-card__content",
+                ".venue-card__content"
             );
             expect(content).not.toBeNull();
 
@@ -57,14 +57,14 @@ describe("VenueCard", () => {
                             ? "card-metadata-label"
                             : element.classList.contains("venue-card__type")
                                 ? "venue-card__type"
-                                : element.className || element.tagName.toLowerCase(),
-                ),
+                                : element.className || element.tagName.toLowerCase()
+                )
             ).toEqual([
                 "h2",
                 "venue-card__type",
                 "venue-card__description",
                 "card-metadata-label",
-                "venue-card__events-link",
+                "venue-card__events-link"
             ]);
         });
 
@@ -74,15 +74,15 @@ describe("VenueCard", () => {
                     venue={{
                         ...venueCardFixture,
                         venue_type: "  Community space  ",
-                        description: "  A welcoming venue.  ",
+                        description: "  A welcoming venue.  "
                     }}
-                />,
+                />
             );
 
             const categoryLabel = screen.getByText("Community space");
             expect(categoryLabel).toBeInTheDocument();
             expect(categoryLabel).toHaveClass(
-                getVenueTypeColorClass("Community space"),
+                getVenueTypeColorClass("Community space")
             );
             expect(screen.getByText("A welcoming venue.")).toBeInTheDocument();
         });
@@ -92,10 +92,10 @@ describe("VenueCard", () => {
 
             expect(screen.queryByText("Wi-Fi")).not.toBeInTheDocument();
             expect(
-                screen.queryByText("Step-free entrance"),
+                screen.queryByText("Step-free entrance")
             ).not.toBeInTheDocument();
             expect(
-                screen.queryByText(/A short walk from the test station/),
+                screen.queryByText(/A short walk from the test station/)
             ).not.toBeInTheDocument();
         });
 
@@ -104,15 +104,15 @@ describe("VenueCard", () => {
                 <VenueCard
                     venue={{
                         ...venueCardFixture,
-                        image_url: null,
+                        image_url: null
                     }}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("img", {
-                    name: "E2E Test Venue image unavailable",
-                }),
+                    name: "E2E Test Venue image unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(screen.getByText("No image available")).toBeInTheDocument();
@@ -127,15 +127,15 @@ describe("VenueCard", () => {
                         venue_type: null,
                         amenities: [],
                         accessibility_features: [],
-                        transit_info: null,
+                        transit_info: null
                     }}
-                />,
+                />
             );
 
             expect(
                 screen.queryByText(
-                    "A welcoming space for community events and workshops.",
-                ),
+                    "A welcoming space for community events and workshops."
+                )
             ).not.toBeInTheDocument();
 
             expect(screen.queryByText("Community space")).not.toBeInTheDocument();
@@ -148,15 +148,15 @@ describe("VenueCard", () => {
                     venue={{
                         ...venueCardFixture,
                         name: "   ",
-                        address: "   ",
+                        address: "   "
                     }}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Venue details unavailable",
-                }),
+                    name: "Venue details unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(screen.getByText("Address to be announced")).toBeInTheDocument();
@@ -169,8 +169,8 @@ describe("VenueCard", () => {
 
             expect(
                 screen.getByRole("link", {
-                    name: "View events at this venue",
-                }),
+                    name: "View events at this venue"
+                })
             ).toBeInTheDocument();
         });
 
@@ -179,8 +179,8 @@ describe("VenueCard", () => {
 
             expect(
                 screen.getByRole("link", {
-                    name: "View events at this venue",
-                }),
+                    name: "View events at this venue"
+                })
             ).toHaveAttribute("href", `/events?venueId=${venueCardFixture.id}`);
         });
 
@@ -204,19 +204,19 @@ describe("VenueCard", () => {
                             />
                         </Routes>
                     </MemoryRouter>
-                </TimeFormatProvider>,
+                </TimeFormatProvider>
             );
 
             fireEvent.click(screen.getByRole("button", { name: "24h" }));
 
             expect(
-                screen.getByRole("button", { name: "24h" }),
+                screen.getByRole("button", { name: "24h" })
             ).toHaveAttribute("aria-pressed", "true");
 
             fireEvent.click(
                 screen.getByRole("link", {
-                    name: "View events at this venue",
-                }),
+                    name: "View events at this venue"
+                })
             );
 
             expect(screen.getByText("24h")).toBeInTheDocument();

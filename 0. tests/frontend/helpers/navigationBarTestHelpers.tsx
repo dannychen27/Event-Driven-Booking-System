@@ -6,7 +6,7 @@ import NavigationBar from "../../../3. frontend/src/components/navigation/Naviga
 
 export function renderNavigationBar({
     darkMode = false,
-    onToggleDarkMode = () => {},
+    onToggleDarkMode = () => {}
 }: {
     darkMode?: boolean;
     onToggleDarkMode?: () => void;
@@ -17,6 +17,6 @@ export function renderNavigationBar({
                 darkMode={darkMode}
                 onToggleDarkMode={onToggleDarkMode}
             />
-        </MemoryRouter>,
+        </MemoryRouter>
     );
 }

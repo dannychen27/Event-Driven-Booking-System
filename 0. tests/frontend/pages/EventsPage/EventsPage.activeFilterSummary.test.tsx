@@ -4,7 +4,7 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import {
     getEvents,
     searchEvents,
-    searchEventsNaturalLanguage,
+    searchEventsNaturalLanguage
 } from "../../../../3. frontend/src/api/events";
 import { getBookingHistory } from "../../../../3. frontend/src/api/bookings";
 import type { Event } from "../../../../3. frontend/src/types/events/Event";
@@ -13,17 +13,17 @@ import { renderEventsPageWithNoInitialEvents } from "../../helpers/EventsPageTes
 vi.mock("../../../../3. frontend/src/api/events", () => ({
     getEvents: vi.fn(),
     searchEvents: vi.fn(),
-    searchEventsNaturalLanguage: vi.fn(),
+    searchEventsNaturalLanguage: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    getBookingHistory: vi.fn(),
+    getBookingHistory: vi.fn()
 }));
 
 vi.mock("../../../../3. frontend/src/components/cards/EventCard.tsx", () => ({
     default: ({ event }: { event: Event }) => (
         <div>Mock Event Card: {event.name}</div>
-    ),
+    )
 }));
 
 beforeEach(() => {
@@ -43,19 +43,19 @@ describe("Events active-filter summary", () => {
         await renderEventsPageWithNoInitialEvents();
 
         fireEvent.change(screen.getByLabelText("Search events"), {
-            target: { value: "Meet" },
+            target: { value: "Meet" }
         });
 
         expect(
-            screen.queryByRole("region", { name: "Active filters" }),
+            screen.queryByRole("region", { name: "Active filters" })
         ).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         expect(
             await screen.findByRole("button", {
-                name: "Remove Keyword filter: Meet",
-            }),
+                name: "Remove Keyword filter: Meet"
+            })
         ).toBeInTheDocument();
     });
 
@@ -63,51 +63,51 @@ describe("Events active-filter summary", () => {
         vi.mocked(searchEventsNaturalLanguage).mockResolvedValue({
             status: "success",
             events: [],
-            appliedFilters: {},
+            appliedFilters: {}
         });
 
         await renderEventsPageWithNoInitialEvents();
 
         fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-10" },
+            target: { value: "2026-11-10" }
         });
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Morning (8 AM–12 PM)" }),
+            screen.getByRole("button", { name: "Morning (8 AM–12 PM)" })
         );
 
         expect(
-            screen.queryByRole("region", { name: "Active filters" }),
+            screen.queryByRole("region", { name: "Active filters" })
         ).not.toBeInTheDocument();
 
         fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
 
         expect(
             await screen.findByRole("button", {
-                name: /^Remove Date filter:/,
-            }),
+                name: /^Remove Date filter:/
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Remove Time filter: Morning",
-            }),
+                name: "Remove Time filter: Morning"
+            })
         ).toBeInTheDocument();
 
         fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-11" },
+            target: { value: "2026-11-11" }
         });
 
         expect(
             screen.getByRole("button", {
-                name: /Remove Date filter: Nov 10, 2026/,
-            }),
+                name: /Remove Date filter: Nov 10, 2026/
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.queryByRole("button", {
-                name: /Remove Date filter: Nov 11, 2026/,
-            }),
+                name: /Remove Date filter: Nov 11, 2026/
+            })
         ).not.toBeInTheDocument();
     });
 
@@ -115,31 +115,31 @@ describe("Events active-filter summary", () => {
         vi.mocked(searchEventsNaturalLanguage).mockResolvedValue({
             status: "success",
             events: [],
-            appliedFilters: {},
+            appliedFilters: {}
         });
 
         await renderEventsPageWithNoInitialEvents();
 
         fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-10" },
+            target: { value: "2026-11-10" }
         });
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Morning (8 AM–12 PM)" }),
+            screen.getByRole("button", { name: "Morning (8 AM–12 PM)" })
         );
 
         fireEvent.click(screen.getByRole("button", { name: "Apply filters" }));
 
         await screen.findByRole("button", {
-            name: /^Remove Date filter:/,
+            name: /^Remove Date filter:/
         });
 
         fireEvent.change(screen.getByLabelText("From"), {
-            target: { value: "2026-11-11" },
+            target: { value: "2026-11-11" }
         });
 
         fireEvent.click(
-            screen.getByRole("button", { name: /^Remove Date filter:/ }),
+            screen.getByRole("button", { name: /^Remove Date filter:/ })
         );
 
         await waitFor(() => {
@@ -151,19 +151,19 @@ describe("Events active-filter summary", () => {
                 date: { state: "cleared" },
                 time: {
                     state: "selected",
-                    value: { timeOfDay: ["MORNING"] },
-                },
-            },
+                    value: { timeOfDay: ["MORNING"] }
+                }
+            }
         });
 
         expect(
-            screen.queryByRole("button", { name: /^Remove Date filter:/ }),
+            screen.queryByRole("button", { name: /^Remove Date filter:/ })
         ).not.toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Remove Time filter: Morning",
-            }),
+                name: "Remove Time filter: Morning"
+            })
         ).toBeInTheDocument();
     });
 
@@ -173,20 +173,20 @@ describe("Events active-filter summary", () => {
         await renderEventsPageWithNoInitialEvents();
 
         fireEvent.change(screen.getByLabelText("Search events"), {
-            target: { value: "Meet" },
+            target: { value: "Meet" }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         await screen.findByRole("button", {
-            name: "Remove Keyword filter: Meet",
+            name: "Remove Keyword filter: Meet"
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
 
         await waitFor(() => {
             expect(
-                screen.queryByRole("region", { name: "Active filters" }),
+                screen.queryByRole("region", { name: "Active filters" })
             ).not.toBeInTheDocument();
 
             expect(getEvents).toHaveBeenCalledTimes(2);
@@ -201,21 +201,21 @@ describe("Events active-filter summary", () => {
         await renderEventsPageWithNoInitialEvents();
 
         fireEvent.change(screen.getByLabelText("Search events"), {
-            target: { value: "Meet" },
+            target: { value: "Meet" }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "Search" }));
 
         fireEvent.click(
             await screen.findByRole("button", {
-                name: "Remove Keyword filter: Meet",
-            }),
+                name: "Remove Keyword filter: Meet"
+            })
         );
 
         await waitFor(() => {
             expect(getEvents).toHaveBeenCalledTimes(2);
             expect(
-                screen.queryByRole("region", { name: "Active filters" }),
+                screen.queryByRole("region", { name: "Active filters" })
             ).not.toBeInTheDocument();
         });
 

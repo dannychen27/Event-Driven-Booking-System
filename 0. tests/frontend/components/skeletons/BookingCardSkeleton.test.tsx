@@ -11,16 +11,16 @@ describe("BookingCardSkeleton", () => {
             expect(container.querySelector(".booking-card-skeleton"))
                 .toBeInTheDocument();
             expect(
-                container.querySelector(".booking-card__layout"),
+                container.querySelector(".booking-card__layout")
             ).toBeInTheDocument();
             expect(
-                container.querySelector(".booking-card-skeleton__image"),
+                container.querySelector(".booking-card-skeleton__image")
             ).toBeInTheDocument();
             expect(
-                container.querySelectorAll(".booking-card-skeleton__row"),
+                container.querySelectorAll(".booking-card-skeleton__row")
             ).toHaveLength(4);
             expect(
-                container.querySelector(".booking-card__actions .skeleton"),
+                container.querySelector(".booking-card__actions .skeleton")
             ).toBeInTheDocument();
         });
     });

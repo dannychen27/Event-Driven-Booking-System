@@ -25,28 +25,28 @@
  * node dev-tools/fixtures/fix-test-fixture-imports.js --self-test
  */
 
-const fs = require('fs');
-const path = require('path');
+const fs = require("fs");
+const path = require("path");
 
 // =============================================================================
 // Configuration
 // =============================================================================
 
 const ROOT = process.cwd();
-const TESTS_ROOT = path.join(ROOT, '0. tests');
+const TESTS_ROOT = path.join(ROOT, "0. tests");
 
-const APPLY = process.argv.includes('--apply');
-const SELF_TEST = process.argv.includes('--self-test');
+const APPLY = process.argv.includes("--apply");
+const SELF_TEST = process.argv.includes("--self-test");
 
-const SOURCE_EXTENSIONS = ['.ts', '.tsx', '.js', '.jsx'];
+const SOURCE_EXTENSIONS = [".ts", ".tsx", ".js", ".jsx"];
 
 const RESOLUTION_EXTENSIONS = [
     ...SOURCE_EXTENSIONS,
-    '.json',
+    ".json"
 ];
 
 const ts = require(
-    path.join(ROOT, '4. backend/node_modules/typescript'),
+    path.join(ROOT, "4. backend/node_modules/typescript")
 );
 
 // =============================================================================
@@ -75,7 +75,7 @@ function isSourceFile(file) {
 function isFixtureFile(file, testsRoot = TESTS_ROOT) {
     const relative = path.relative(testsRoot, file);
 
-    return relative.split(path.sep).includes('fixtures') &&
+    return relative.split(path.sep).includes("fixtures") &&
         /\.(ts|tsx)$/.test(file);
 }
 
@@ -85,7 +85,7 @@ function getTestFiles(testsRoot = TESTS_ROOT) {
 
 function getFixtureFiles(testsRoot = TESTS_ROOT) {
     return walk(testsRoot).filter(
-        (file) => isFixtureFile(file, testsRoot),
+        (file) => isFixtureFile(file, testsRoot)
     );
 }
 
@@ -101,10 +101,10 @@ function createSourceFile(file, source) {
     const extension = path.extname(file);
 
     const scriptKind = {
-        '.ts': ts.ScriptKind.TS,
-        '.tsx': ts.ScriptKind.TSX,
-        '.js': ts.ScriptKind.JS,
-        '.jsx': ts.ScriptKind.JSX,
+        ".ts": ts.ScriptKind.TS,
+        ".tsx": ts.ScriptKind.TSX,
+        ".js": ts.ScriptKind.JS,
+        ".jsx": ts.ScriptKind.JSX
     }[extension];
 
     return ts.createSourceFile(
@@ -112,7 +112,7 @@ function createSourceFile(file, source) {
         source,
         ts.ScriptTarget.Latest,
         true,
-        scriptKind,
+        scriptKind
     );
 }
 
@@ -122,17 +122,17 @@ function getParseDiagnostics(sourceFile) {
             diagnostic.file &&
             diagnostic.start !== undefined
                 ? diagnostic.file.getLineAndCharacterOfPosition(
-                    diagnostic.start,
+                    diagnostic.start
                 )
                 : null;
 
         return {
             message: ts.flattenDiagnosticMessageText(
                 diagnostic.messageText,
-                '\n',
+                "\n"
             ),
             line: position ? position.line + 1 : null,
-            column: position ? position.character + 1 : null,
+            column: position ? position.character + 1 : null
         };
     });
 }
@@ -149,7 +149,7 @@ function collectModuleSpecifiers(sourceFile) {
         ) {
             results.push({
                 node: node.moduleSpecifier,
-                specifier: node.moduleSpecifier.text,
+                specifier: node.moduleSpecifier.text
             });
         }
 
@@ -161,7 +161,7 @@ function collectModuleSpecifiers(sourceFile) {
         ) {
             results.push({
                 node: node.arguments[0],
-                specifier: node.arguments[0].text,
+                specifier: node.arguments[0].text
             });
         }
 
@@ -180,28 +180,28 @@ function collectModuleSpecifiers(sourceFile) {
 function resolveLocalImport(importer, specifier) {
     const base = path.resolve(
         path.dirname(importer),
-        specifier,
+        specifier
     );
 
     const candidates = [
         base,
         ...RESOLUTION_EXTENSIONS.map(
-            (extension) => base + extension,
+            (extension) => base + extension
         ),
         ...RESOLUTION_EXTENSIONS.map(
-            (extension) => path.join(base, 'index' + extension),
-        ),
+            (extension) => path.join(base, "index" + extension)
+        )
     ];
 
     return candidates.find((candidate) =>
         fs.existsSync(candidate) &&
-        fs.statSync(candidate).isFile(),
+        fs.statSync(candidate).isFile()
     );
 }
 
 function findMatchingFixtures(specifier, fixtureFiles) {
     const basename = path.basename(specifier);
-    const hasExtension = path.extname(basename) !== '';
+    const hasExtension = path.extname(basename) !== "";
 
     return fixtureFiles.filter((file) => {
         const name = path.basename(file);
@@ -211,7 +211,7 @@ function findMatchingFixtures(specifier, fixtureFiles) {
         }
 
         return SOURCE_EXTENSIONS.some(
-            (extension) => name === basename + extension,
+            (extension) => name === basename + extension
         );
     });
 }
@@ -219,16 +219,16 @@ function findMatchingFixtures(specifier, fixtureFiles) {
 function relativeSpecifier(importer, target) {
     let result = path.relative(
         path.dirname(importer),
-        target,
+        target
     );
 
-    result = result.split(path.sep).join('/');
+    result = result.split(path.sep).join("/");
 
-    if (!result.startsWith('.')) {
-        result = './' + result;
+    if (!result.startsWith(".")) {
+        result = "./" + result;
     }
 
-    return result.replace(/\.(tsx?|jsx?)$/, '');
+    return result.replace(/\.(tsx?|jsx?)$/, "");
 }
 
 // =============================================================================
@@ -240,15 +240,15 @@ function createReplacement(item, sourceFile, importer, target) {
         start: item.node.getStart(sourceFile) + 1,
         end: item.node.getEnd() - 1,
         expected: item.specifier,
-        value: relativeSpecifier(importer, target),
+        value: relativeSpecifier(importer, target)
     };
 }
 
 function inspectImport(item, sourceFile, importer, fixtureFiles) {
     const { specifier } = item;
 
-    if (!specifier.startsWith('.')) {
-        return { status: 'skipped' };
+    if (!specifier.startsWith(".")) {
+        return { status: "skipped" };
     }
 
     const resolved = resolveLocalImport(importer, specifier);
@@ -257,28 +257,28 @@ function inspectImport(item, sourceFile, importer, fixtureFiles) {
         resolved &&
         path.resolve(resolved) !== path.resolve(importer)
     ) {
-        return { status: 'valid' };
+        return { status: "valid" };
     }
 
     const targets = findMatchingFixtures(
         specifier,
-        fixtureFiles,
+        fixtureFiles
     ).filter((target) =>
-        path.resolve(target) !== path.resolve(importer),
+        path.resolve(target) !== path.resolve(importer)
     );
 
     if (targets.length > 1) {
         return {
-            status: 'ambiguous',
+            status: "ambiguous",
             specifier,
-            targets,
+            targets
         };
     }
 
     if (targets.length === 0) {
         return {
-            status: 'unresolved',
-            specifier,
+            status: "unresolved",
+            specifier
         };
     }
 
@@ -286,17 +286,17 @@ function inspectImport(item, sourceFile, importer, fixtureFiles) {
         item,
         sourceFile,
         importer,
-        targets[0],
+        targets[0]
     );
 
     if (replacement.value === specifier) {
-        return { status: 'valid' };
+        return { status: "valid" };
     }
 
     return {
-        status: 'repair',
+        status: "repair",
         specifier,
-        replacement,
+        replacement
     };
 }
 
@@ -309,12 +309,12 @@ function createFileResult(file, source) {
         checked: 0,
         ambiguous: [],
         unresolved: [],
-        parseErrors: [],
+        parseErrors: []
     };
 }
 
 function inspectFile(file, fixtureFiles) {
-    const source = fs.readFileSync(file, 'utf8');
+    const source = fs.readFileSync(file, "utf8");
     const sourceFile = createSourceFile(file, source);
     const result = createFileResult(file, source);
 
@@ -327,7 +327,7 @@ function inspectFile(file, fixtureFiles) {
     const imports = collectModuleSpecifiers(sourceFile);
 
     for (const item of imports) {
-        if (!item.specifier.startsWith('.')) continue;
+        if (!item.specifier.startsWith(".")) continue;
 
         result.checked++;
 
@@ -335,23 +335,23 @@ function inspectFile(file, fixtureFiles) {
             item,
             sourceFile,
             file,
-            fixtureFiles,
+            fixtureFiles
         );
 
         switch (inspection.status) {
-            case 'valid':
+            case "valid":
                 result.valid++;
                 break;
 
-            case 'repair':
+            case "repair":
                 result.replacements.push(inspection.replacement);
                 break;
 
-            case 'ambiguous':
+            case "ambiguous":
                 result.ambiguous.push(inspection);
                 break;
 
-            case 'unresolved':
+            case "unresolved":
                 result.unresolved.push(inspection);
                 break;
         }
@@ -362,7 +362,7 @@ function inspectFile(file, fixtureFiles) {
 
 function inspectFiles(testFiles, fixtureFiles) {
     return testFiles.map((file) =>
-        inspectFile(file, fixtureFiles),
+        inspectFile(file, fixtureFiles)
     );
 }
 
@@ -372,7 +372,7 @@ function inspectFiles(testFiles, fixtureFiles) {
 
 function validateReplacementRanges(source, replacements) {
     const sorted = [...replacements].sort(
-        (a, b) => a.start - b.start,
+        (a, b) => a.start - b.start
     );
 
     for (let i = 0; i < sorted.length; i++) {
@@ -385,17 +385,17 @@ function validateReplacementRanges(source, replacements) {
             current.end < current.start ||
             current.end > source.length
         ) {
-            throw new Error('Invalid replacement range.');
+            throw new Error("Invalid replacement range.");
         }
 
         const actual = source.slice(
             current.start,
-            current.end,
+            current.end
         );
 
         if (actual !== current.expected) {
             throw new Error(
-                `Replacement source mismatch: expected "${current.expected}", found "${actual}".`,
+                `Replacement source mismatch: expected "${current.expected}", found "${actual}".`
             );
         }
 
@@ -404,7 +404,7 @@ function validateReplacementRanges(source, replacements) {
             sorted[i - 1].end > current.start
         ) {
             throw new Error(
-                'Overlapping replacement ranges detected.',
+                "Overlapping replacement ranges detected."
             );
         }
     }
@@ -416,7 +416,7 @@ function verifyReplacements(updatedSource, replacements, file) {
 
     if (parseErrors.length > 0) {
         throw new Error(
-            `Updated file failed parsing: ${parseErrors[0].message}`,
+            `Updated file failed parsing: ${parseErrors[0].message}`
         );
     }
 
@@ -428,7 +428,7 @@ function verifyReplacements(updatedSource, replacements, file) {
     for (const replacement of replacements) {
         requiredCounts.set(
             replacement.value,
-            (requiredCounts.get(replacement.value) ?? 0) + 1,
+            (requiredCounts.get(replacement.value) ?? 0) + 1
         );
     }
 
@@ -437,7 +437,7 @@ function verifyReplacements(updatedSource, replacements, file) {
     for (const specifier of actualSpecifiers) {
         actualCounts.set(
             specifier,
-            (actualCounts.get(specifier) ?? 0) + 1,
+            (actualCounts.get(specifier) ?? 0) + 1
         );
     }
 
@@ -446,7 +446,7 @@ function verifyReplacements(updatedSource, replacements, file) {
             (actualCounts.get(specifier) ?? 0) < requiredCount
         ) {
             throw new Error(
-                `Replacement verification failed for "${specifier}".`,
+                `Replacement verification failed for "${specifier}".`
             );
         }
     }
@@ -456,7 +456,7 @@ function applyReplacements(source, replacements, file) {
     validateReplacementRanges(source, replacements);
 
     const sorted = [...replacements].sort(
-        (a, b) => b.start - a.start,
+        (a, b) => b.start - a.start
     );
 
     let updatedSource = source;
@@ -482,8 +482,8 @@ function prepareRepairs(results) {
             updatedSource: applyReplacements(
                 result.source,
                 result.replacements,
-                result.file,
-            ),
+                result.file
+            )
         }));
 }
 
@@ -508,10 +508,10 @@ function printAmbiguousImports(results) {
             console.log(
                 `\nAMBIGUOUS: ${getRelativePath(result.file)}\n` +
                 `  Import: ${item.specifier}\n` +
-                `  Candidates:\n` +
+                "  Candidates:\n" +
                 item.targets.map((target) =>
-                    `    ${getRelativePath(target)}`,
-                ).join('\n'),
+                    `    ${getRelativePath(target)}`
+                ).join("\n")
             );
         }
     }
@@ -522,7 +522,7 @@ function printUnresolvedImports(results) {
         for (const item of result.unresolved) {
             console.log(
                 `\nNO FIXTURE MATCH: ${getRelativePath(result.file)}\n` +
-                `  Import: ${item.specifier}`,
+                `  Import: ${item.specifier}`
             );
         }
     }
@@ -533,11 +533,11 @@ function printParseErrors(results) {
         for (const error of result.parseErrors) {
             const location = error.line
                 ? `:${error.line}:${error.column}`
-                : '';
+                : "";
 
             console.log(
                 `\nPARSE ERROR: ${getRelativePath(result.file)}${location}\n` +
-                `  ${error.message}`,
+                `  ${error.message}`
             );
         }
     }
@@ -564,7 +564,7 @@ function calculateSummary(results) {
             parseErrors: summary.parseErrors + result.parseErrors.length,
             filesWithParseErrors:
                 summary.filesWithParseErrors +
-                (result.parseErrors.length > 0 ? 1 : 0),
+                (result.parseErrors.length > 0 ? 1 : 0)
         }),
         {
             checked: 0,
@@ -573,15 +573,15 @@ function calculateSummary(results) {
             ambiguous: 0,
             unresolved: 0,
             parseErrors: 0,
-            filesWithParseErrors: 0,
-        },
+            filesWithParseErrors: 0
+        }
     );
 }
 
 function printSummary(results) {
     const totals = calculateSummary(results);
 
-    console.log('\n===== SUMMARY =====');
+    console.log("\n===== SUMMARY =====");
     console.log(`Test source files scanned: ${results.length}`);
     console.log(`Relative imports checked: ${totals.checked}`);
     console.log(`Already valid imports: ${totals.valid}`);
@@ -601,19 +601,19 @@ function isApplyBlocked(totals) {
 function printFinalStatus(totals, blocked) {
     if (blocked) {
         console.error(
-            '\nApply blocked: resolve ambiguous imports and parse errors first.',
+            "\nApply blocked: resolve ambiguous imports and parse errors first."
         );
     } else if (APPLY && totals.repairs > 0) {
         console.log(
-            '\nChanges applied. Review the Git diff and run tests.',
+            "\nChanges applied. Review the Git diff and run tests."
         );
     } else if (!APPLY && totals.repairs > 0) {
         console.log(
-            '\nDry run only. Review the proposed changes, then run with --apply.',
+            "\nDry run only. Review the proposed changes, then run with --apply."
         );
     } else {
         console.log(
-            '\nNo unambiguous fixture import repairs were found.',
+            "\nNo unambiguous fixture import repairs were found."
         );
     }
 }
@@ -631,12 +631,12 @@ function assert(condition, message) {
 function assertEqual(actual, expected, message) {
     if (actual !== expected) {
         throw new Error(
-            `${message}\nExpected: ${JSON.stringify(expected)}\nActual: ${JSON.stringify(actual)}`,
+            `${message}\nExpected: ${JSON.stringify(expected)}\nActual: ${JSON.stringify(actual)}`
         );
     }
 }
 
-function writeTestFile(file, content = '') {
+function writeTestFile(file, content = "") {
     fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, content);
 }
@@ -654,7 +654,7 @@ function runSelfTest(name, testFunction) {
 }
 
 function runSelfTests() {
-    console.log('===== FIXTURE IMPORT REPAIR SELF-TESTS =====');
+    console.log("===== FIXTURE IMPORT REPAIR SELF-TESTS =====");
 
     if (!fs.existsSync(TESTS_ROOT)) {
         console.error("Error: Could not find '0. tests'.");
@@ -663,7 +663,7 @@ function runSelfTests() {
     }
 
     const temporaryRoot = fs.mkdtempSync(
-        path.join(TESTS_ROOT, '.fixture-import-self-test-'),
+        path.join(TESTS_ROOT, ".fixture-import-self-test-")
     );
 
     let passed = 0;
@@ -682,26 +682,26 @@ function runSelfTests() {
         // Test 1: Multiple repairs with different replacement lengths
         // ---------------------------------------------------------------------
 
-        const fixtureRoot = path.join(temporaryRoot, 'fixtures');
+        const fixtureRoot = path.join(temporaryRoot, "fixtures");
 
         const alphaFixture = path.join(
             fixtureRoot,
-            'alpha.ts',
+            "alpha.ts"
         );
 
         const longerFixture = path.join(
             fixtureRoot,
-            'longerFixtureName.ts',
+            "longerFixtureName.ts"
         );
 
         const validFixture = path.join(
             fixtureRoot,
-            'validFixture.ts',
+            "validFixture.ts"
         );
 
         const repairSource = path.join(
             temporaryRoot,
-            'repair.test.ts',
+            "repair.test.ts"
         );
 
         writeTestFile(alphaFixture);
@@ -712,69 +712,69 @@ function runSelfTests() {
             "import { alpha } from './missing/alpha';",
             "import { longer } from './missing/deeply/nested/longerFixtureName';",
             "import { valid } from './fixtures/validFixture';",
-            '',
-        ].join('\n');
+            ""
+        ].join("\n");
 
         writeTestFile(repairSource, originalRepairSource);
 
         test(
-            'Detects two broken imports and preserves an existing valid import',
+            "Detects two broken imports and preserves an existing valid import",
             () => {
                 const fixtureFiles = [
                     alphaFixture,
                     longerFixture,
-                    validFixture,
+                    validFixture
                 ];
 
                 const result = inspectFile(
                     repairSource,
-                    fixtureFiles,
+                    fixtureFiles
                 );
 
                 assertEqual(
                     result.checked,
                     3,
-                    'Expected three relative imports to be checked.',
+                    "Expected three relative imports to be checked."
                 );
 
                 assertEqual(
                     result.replacements.length,
                     2,
-                    'Expected two proposed repairs.',
+                    "Expected two proposed repairs."
                 );
 
                 assertEqual(
                     result.valid,
                     1,
-                    'Expected one already-valid import.',
+                    "Expected one already-valid import."
                 );
 
                 assertEqual(
                     result.ambiguous.length,
                     0,
-                    'Did not expect ambiguous imports.',
+                    "Did not expect ambiguous imports."
                 );
 
                 assertEqual(
                     result.unresolved.length,
                     0,
-                    'Did not expect unresolved imports.',
+                    "Did not expect unresolved imports."
                 );
-            },
+            }
         );
 
         test(
-            'Applies multiple replacements safely when replacement lengths differ',
+            "Applies multiple replacements safely when replacement lengths differ",
             () => {
                 const fixtureFiles = [
                     alphaFixture,
                     longerFixture,
-                    validFixture,
+                    validFixture
                 ];
 
                 const results = inspectFiles(
                     [repairSource],
-                    fixtureFiles,
+                    fixtureFiles
                 );
 
                 const repairs = prepareRepairs(results);
@@ -782,29 +782,29 @@ function runSelfTests() {
                 assertEqual(
                     repairs.length,
                     1,
-                    'Expected one file to be prepared for repair.',
+                    "Expected one file to be prepared for repair."
                 );
 
                 writeRepairs(repairs);
 
                 const updatedSource = fs.readFileSync(
                     repairSource,
-                    'utf8',
+                    "utf8"
                 );
 
                 const expectedSource = [
                     "import { alpha } from './fixtures/alpha';",
                     "import { longer } from './fixtures/longerFixtureName';",
                     "import { valid } from './fixtures/validFixture';",
-                    '',
-                ].join('\n');
+                    ""
+                ].join("\n");
 
                 assertEqual(
                     updatedSource,
                     expectedSource,
-                    'Updated source did not match the expected imports.',
+                    "Updated source did not match the expected imports."
                 );
-            },
+            }
         );
 
         // ---------------------------------------------------------------------
@@ -813,26 +813,26 @@ function runSelfTests() {
 
         const duplicateFixtureOne = path.join(
             fixtureRoot,
-            'ambiguous-one',
-            'duplicateFixture.ts',
+            "ambiguous-one",
+            "duplicateFixture.ts"
         );
 
         const duplicateFixtureTwo = path.join(
             fixtureRoot,
-            'ambiguous-two',
-            'duplicateFixture.ts',
+            "ambiguous-two",
+            "duplicateFixture.ts"
         );
 
         const ambiguousSource = path.join(
             temporaryRoot,
-            'ambiguous.test.ts',
+            "ambiguous.test.ts"
         );
 
         const originalAmbiguousSource = [
             "import { duplicate } from './missing/duplicateFixture';",
             "import { missing } from './missing/noSuchFixture';",
-            '',
-        ].join('\n');
+            ""
+        ].join("\n");
 
         writeTestFile(duplicateFixtureOne);
         writeTestFile(duplicateFixtureTwo);
@@ -841,19 +841,19 @@ function runSelfTests() {
         let ambiguousResults;
 
         test(
-            'Detects ambiguous fixture matches and unresolved imports',
+            "Detects ambiguous fixture matches and unresolved imports",
             () => {
                 const fixtureFiles = [
                     alphaFixture,
                     longerFixture,
                     validFixture,
                     duplicateFixtureOne,
-                    duplicateFixtureTwo,
+                    duplicateFixtureTwo
                 ];
 
                 ambiguousResults = inspectFiles(
                     [ambiguousSource],
-                    fixtureFiles,
+                    fixtureFiles
                 );
 
                 const totals = calculateSummary(ambiguousResults);
@@ -861,36 +861,36 @@ function runSelfTests() {
                 assertEqual(
                     totals.ambiguous,
                     1,
-                    'Expected one ambiguous import.',
+                    "Expected one ambiguous import."
                 );
 
                 assertEqual(
                     totals.unresolved,
                     1,
-                    'Expected one unresolved import.',
+                    "Expected one unresolved import."
                 );
 
                 assertEqual(
                     totals.repairs,
                     0,
-                    'Did not expect any proposed repairs.',
+                    "Did not expect any proposed repairs."
                 );
-            },
+            }
         );
 
         test(
-            'Blocks apply when ambiguous imports are present',
+            "Blocks apply when ambiguous imports are present",
             () => {
                 assert(
                     ambiguousResults,
-                    'Ambiguous inspection results were not available.',
+                    "Ambiguous inspection results were not available."
                 );
 
                 const totals = calculateSummary(ambiguousResults);
 
                 assert(
                     isApplyBlocked(totals),
-                    'Apply should be blocked when ambiguous imports exist.',
+                    "Apply should be blocked when ambiguous imports exist."
                 );
 
                 // Use the same blocking condition as normal --apply execution.
@@ -900,57 +900,57 @@ function runSelfTests() {
 
                 const actualSource = fs.readFileSync(
                     ambiguousSource,
-                    'utf8',
+                    "utf8"
                 );
 
                 assertEqual(
                     actualSource,
                     originalAmbiguousSource,
-                    'The ambiguous source file was unexpectedly modified.',
+                    "The ambiguous source file was unexpectedly modified."
                 );
-            },
+            }
         );
 
         test(
-            'Leaves the original ambiguous and unresolved imports unchanged',
+            "Leaves the original ambiguous and unresolved imports unchanged",
             () => {
                 const actualSource = fs.readFileSync(
                     ambiguousSource,
-                    'utf8',
+                    "utf8"
                 );
 
                 assert(
                     actualSource.includes(
-                        "from './missing/duplicateFixture'",
+                        "from './missing/duplicateFixture'"
                     ),
-                    'The ambiguous import was unexpectedly changed.',
+                    "The ambiguous import was unexpectedly changed."
                 );
 
                 assert(
                     actualSource.includes(
-                        "from './missing/noSuchFixture'",
+                        "from './missing/noSuchFixture'"
                     ),
-                    'The unresolved import was unexpectedly changed.',
+                    "The unresolved import was unexpectedly changed."
                 );
-            },
+            }
         );
     } finally {
         fs.rmSync(temporaryRoot, {
             recursive: true,
-            force: true,
+            force: true
         });
     }
 
-    console.log('\n===== SELF-TEST SUMMARY =====');
+    console.log("\n===== SELF-TEST SUMMARY =====");
     console.log(`Passed: ${passed}`);
     console.log(`Failed: ${failed}`);
-    console.log('Temporary test files cleaned up.');
+    console.log("Temporary test files cleaned up.");
 
     if (failed > 0) {
-        console.error('\nSelf-tests failed.');
+        console.error("\nSelf-tests failed.");
         process.exitCode = 1;
     } else {
-        console.log('\nAll fixture import repair self-tests passed.');
+        console.log("\nAll fixture import repair self-tests passed.");
     }
 }
 
@@ -968,8 +968,8 @@ function main() {
     const testFiles = getTestFiles();
     const fixtureFiles = getFixtureFiles();
 
-    console.log('===== TEST FIXTURE IMPORT CHECK =====');
-    console.log(`Mode: ${APPLY ? 'APPLY CHANGES' : 'DRY RUN'}`);
+    console.log("===== TEST FIXTURE IMPORT CHECK =====");
+    console.log(`Mode: ${APPLY ? "APPLY CHANGES" : "DRY RUN"}`);
     printFileCounts(testFiles, fixtureFiles);
 
     const results = inspectFiles(testFiles, fixtureFiles);
@@ -981,7 +981,7 @@ function main() {
     const totals = printSummary(results);
 
     if (totals.repairs > 0) {
-        console.log('\n===== PROPOSED CHANGES =====');
+        console.log("\n===== PROPOSED CHANGES =====");
         printProposedChanges(results);
     }
 
@@ -1023,7 +1023,7 @@ function main() {
 
 if (SELF_TEST && APPLY) {
     console.error(
-        'Error: Use either --self-test or --apply, not both.',
+        "Error: Use either --self-test or --apply, not both."
     );
     process.exitCode = 1;
 } else if (SELF_TEST) {

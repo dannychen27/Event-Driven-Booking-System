@@ -12,7 +12,7 @@ import { useTimeFormat } from "../../../../3. frontend/src/contexts/TimeFormat";
 
 
 vi.mock("../../../../3. frontend/src/api/bookings", () => ({
-    cancelBooking: vi.fn(),
+    cancelBooking: vi.fn()
 }));
 
 function TimeFormatTestControl() {
@@ -32,13 +32,13 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Toronto Tech Meetup",
-                }),
+                    name: "Toronto Tech Meetup"
+                })
             ).toBeInTheDocument();
 
             expect(screen.getByText("Confirmed", { exact: true }))
@@ -46,32 +46,32 @@ describe("BookingCard", () => {
 
             expect(
                 screen.getByText("Venue", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).toBeInTheDocument();
             expect(screen.getByText("Innovation Hub", { exact: true })).toBeInTheDocument();
             expect(
                 screen.getByText("Location", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).toBeInTheDocument();
             expect(
-                screen.getByText("100 King Street West", { exact: true }),
+                screen.getByText("100 King Street West", { exact: true })
             ).toBeInTheDocument();
 
             expect(
                 screen.getByText("Date & Time", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).toBeInTheDocument();
             expect(
                 screen.getByText("Booked at", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).toBeInTheDocument();
 
             expect(
-                screen.getByRole("button", { name: "Cancel Booking" }),
+                screen.getByRole("button", { name: "Cancel Booking" })
             ).toBeInTheDocument();
         });
 
@@ -85,17 +85,17 @@ describe("BookingCard", () => {
                         booking={bookingCardFixture}
                         onBookingCancelled={() => {}}
                     />
-                </TimeFormatProvider>,
+                </TimeFormatProvider>
             );
 
             await user.click(
-                screen.getByRole("button", { name: "Switch to 24-hour time" }),
+                screen.getByRole("button", { name: "Switch to 24-hour time" })
             );
 
             expect(
                 screen.getByText(
-                    formatBookingDate(bookingCardFixture.created_at, false),
-                ),
+                    formatBookingDate(bookingCardFixture.created_at, false)
+                )
             ).toBeInTheDocument();
         });
 
@@ -107,19 +107,19 @@ describe("BookingCard", () => {
                     booking={{
                         ...bookingCardFixture,
                         status: "cancelled",
-                        cancelled_at: cancelledAt,
+                        cancelled_at: cancelledAt
                     }}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(
                 screen.getByText("Cancelled at", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).toBeInTheDocument();
             expect(
-                screen.getByText(formatBookingDate(cancelledAt, true)),
+                screen.getByText(formatBookingDate(cancelledAt, true))
             ).toBeInTheDocument();
         });
 
@@ -128,13 +128,13 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={{ ...bookingCardFixture, status: "cancelled" }}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(
                 screen.queryByText("Cancelled at", {
-                    selector: ".card-metadata-label__label",
-                }),
+                    selector: ".card-metadata-label__label"
+                })
             ).not.toBeInTheDocument();
         });
 
@@ -143,7 +143,7 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={{ ...bookingCardFixture, status: "cancelled" }}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(screen.getByText("Cancelled", { exact: true }))
@@ -157,7 +157,7 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(screen.queryByText(/Booking Id:/)).not.toBeInTheDocument();
@@ -175,24 +175,24 @@ describe("BookingCard", () => {
                         venue_address: null,
                         start_time: null,
                         end_time: null,
-                        image_url: null,
+                        image_url: null
                     }}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Event details unavailable",
-                }),
+                    name: "Event details unavailable"
+                })
             ).toBeInTheDocument();
 
             expect(
-                screen.getByText("Venue details unavailable", { exact: true }),
+                screen.getByText("Venue details unavailable", { exact: true })
             ).toBeInTheDocument();
 
             expect(
-                screen.getByText("Location to be announced", { exact: true }),
+                screen.getByText("Location to be announced", { exact: true })
             ).toBeInTheDocument();
 
             expect(screen.getByText("Date to be announced")).toBeInTheDocument();
@@ -205,21 +205,21 @@ describe("BookingCard", () => {
                         ...bookingCardFixture,
                         event_name: "  Toronto Tech Meetup  ",
                         venue_name: "  Innovation Hub  ",
-                        venue_address: "  100 King Street West  ",
+                        venue_address: "  100 King Street West  "
                     }}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Toronto Tech Meetup",
-                }),
+                    name: "Toronto Tech Meetup"
+                })
             ).toBeInTheDocument();
 
             expect(screen.getByText("Innovation Hub", { exact: true })).toBeInTheDocument();
             expect(
-                screen.getByText("100 King Street West", { exact: true }),
+                screen.getByText("100 King Street West", { exact: true })
             ).toBeInTheDocument();
         });
     });
@@ -232,29 +232,29 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Cancel Booking",
-                }),
+                    name: "Cancel Booking"
+                })
             );
 
             expect(
                 await screen.findByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).toBeInTheDocument();
 
             expect(
-                screen.getByText("This action cannot be undone."),
+                screen.getByText("This action cannot be undone.")
             ).toBeInTheDocument();
 
             expect(
                 screen.getByRole("button", {
-                    name: "Keep Booking",
-                }),
+                    name: "Keep Booking"
+                })
             ).toBeInTheDocument();
         });
 
@@ -265,31 +265,31 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Cancel Booking",
-                }),
+                    name: "Cancel Booking"
+                })
             );
 
             expect(
                 await screen.findByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).toBeInTheDocument();
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Keep Booking",
-                }),
+                    name: "Keep Booking"
+                })
             );
 
             expect(
                 screen.queryByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).not.toBeInTheDocument();
         });
 
@@ -301,7 +301,7 @@ describe("BookingCard", () => {
             vi.mocked(cancelBooking).mockReturnValue(
                 new Promise<Awaited<ReturnType<typeof cancelBooking>>>((resolve) => {
                     resolveCancellation = resolve;
-                }),
+                })
             );
 
             const user = userEvent.setup();
@@ -310,23 +310,23 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             await user.click(
-                screen.getByRole("button", { name: "Cancel Booking" }),
+                screen.getByRole("button", { name: "Cancel Booking" })
             );
 
             await user.click(
-                screen.getAllByRole("button", { name: "Cancel Booking" })[1],
+                screen.getAllByRole("button", { name: "Cancel Booking" })[1]
             );
 
             expect(
-                screen.getByRole("button", { name: "Cancelling..." }),
+                screen.getByRole("button", { name: "Cancelling..." })
             ).toBeDisabled();
 
             expect(
-                screen.getByRole("button", { name: "Keep Booking" }),
+                screen.getByRole("button", { name: "Keep Booking" })
             ).toBeDisabled();
 
             expect(cancelBooking).toHaveBeenCalledTimes(1);
@@ -334,11 +334,11 @@ describe("BookingCard", () => {
             resolveCancellation({
                 id: bookingCardFixture.id,
                 status: "cancelled",
-                cancelled_at: "2026-09-06T12:34:56.000Z",
+                cancelled_at: "2026-09-06T12:34:56.000Z"
             });
 
             expect(
-                await screen.findByRole("button", { name: "Cancel Booking" }),
+                await screen.findByRole("button", { name: "Cancel Booking" })
             ).toBeInTheDocument();
 
             expect(cancelBooking).toHaveBeenCalledTimes(1);
@@ -348,7 +348,7 @@ describe("BookingCard", () => {
             vi.mocked(cancelBooking).mockResolvedValue({
                 id: bookingCardFixture.id,
                 status: "cancelled",
-                cancelled_at: "2026-09-06T12:34:56.000Z",
+                cancelled_at: "2026-09-06T12:34:56.000Z"
             });
 
             const onBookingCancelled = vi.fn();
@@ -358,36 +358,36 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={onBookingCancelled}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Cancel Booking",
-                }),
+                    name: "Cancel Booking"
+                })
             );
 
             expect(
                 await screen.findByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).toBeInTheDocument();
 
             const cancelButtons = screen.getAllByRole("button", {
-                name: "Cancel Booking",
+                name: "Cancel Booking"
             });
 
             await user.click(cancelButtons[1]);
 
             expect(cancelBooking).toHaveBeenCalledWith(
                 bookingCardFixture.user_id,
-                bookingCardFixture.id,
+                bookingCardFixture.id
             );
 
             expect(
                 screen.queryByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).not.toBeInTheDocument();
 
             expect(onBookingCancelled).toHaveBeenCalled();
@@ -395,7 +395,7 @@ describe("BookingCard", () => {
 
         it("shows an error when booking cancellation fails", async () => {
             vi.mocked(cancelBooking).mockRejectedValue(
-                new Error("Failed to cancel booking."),
+                new Error("Failed to cancel booking.")
             );
 
             const user = userEvent.setup();
@@ -404,35 +404,35 @@ describe("BookingCard", () => {
                 <BookingCard
                     booking={bookingCardFixture}
                     onBookingCancelled={() => {}}
-                />,
+                />
             );
 
             await user.click(
                 screen.getByRole("button", {
-                    name: "Cancel Booking",
-                }),
+                    name: "Cancel Booking"
+                })
             );
 
             expect(
                 await screen.findByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).toBeInTheDocument();
 
             const cancelButtons = screen.getAllByRole("button", {
-                name: "Cancel Booking",
+                name: "Cancel Booking"
             });
 
             await user.click(cancelButtons[1]);
 
             expect(
-                await screen.findByText("Failed to cancel booking."),
+                await screen.findByText("Failed to cancel booking.")
             ).toBeInTheDocument();
 
             expect(
                 screen.getByRole("heading", {
-                    name: "Cancel Booking?",
-                }),
+                    name: "Cancel Booking?"
+                })
             ).toBeInTheDocument();
         });
     });

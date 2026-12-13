@@ -11,12 +11,12 @@ export interface HttpResponse<T = unknown> {
 function getBaseUrl(): URL {
   if (process.env.RUN_PRODUCTION_SMOKE !== "true") {
     throw new Error(
-      "Smoke tests are disabled. Set RUN_PRODUCTION_SMOKE=true to opt in.",
+      "Smoke tests are disabled. Set RUN_PRODUCTION_SMOKE=true to opt in."
     );
   }
 
   const baseUrl = new URL(
-    process.env.SMOKE_TEST_BASE_URL ?? DEFAULT_BASE_URL,
+    process.env.SMOKE_TEST_BASE_URL ?? DEFAULT_BASE_URL
   );
 
   const isLocal =
@@ -37,7 +37,7 @@ function getBaseUrl(): URL {
     baseUrl.hash
   ) {
     throw new Error(
-      "Smoke-test base URL must contain only an origin, without a path, query, or fragment.",
+      "Smoke-test base URL must contain only an origin, without a path, query, or fragment."
     );
   }
 
@@ -45,7 +45,7 @@ function getBaseUrl(): URL {
 }
 
 export async function getJson<T = unknown>(
-  path: string,
+  path: string
 ): Promise<HttpResponse<T>> {
   if (!path.startsWith("/")) {
     throw new Error(`Expected an absolute API path beginning with '/': ${path}`);
@@ -61,9 +61,9 @@ export async function getJson<T = unknown>(
   const response = await fetch(url, {
     method: "GET",
     headers: {
-      Accept: "application/json",
+      Accept: "application/json"
     },
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS)
   });
 
   const rawBody = await response.text();
@@ -74,12 +74,12 @@ export async function getJson<T = unknown>(
     body = rawBody ? (JSON.parse(rawBody) as T) : (null as T);
   } catch {
     throw new Error(
-      `Expected JSON from ${path}; received HTTP ${response.status}: ${rawBody.slice(0, 200)}`,
+      `Expected JSON from ${path}; received HTTP ${response.status}: ${rawBody.slice(0, 200)}`
     );
   }
 
   return {
     status: response.status,
-    body,
+    body
   };
 }

@@ -23,9 +23,9 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
                     "MORNING",
                     "AFTERNOON",
                     "EVENING",
-                    "NIGHT",
-                ],
-            },
+                    "NIGHT"
+                ]
+            }
         });
     });
 
@@ -34,9 +34,9 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
             type: "object",
             properties: {
                 startTime: { type: "string" },
-                endTime: { type: "string" },
+                endTime: { type: "string" }
             },
-            propertyOrdering: ["startTime", "endTime"],
+            propertyOrdering: ["startTime", "endTime"]
         });
     });
 
@@ -64,7 +64,7 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
             "YEARS_FROM_NOW", "YEARS_AGO",
             "WEEKDAY",
             "NEXT_BUSINESS_DAY", "PREVIOUS_BUSINESS_DAY",
-            "BUSINESS_DAYS_FROM_NOW", "BUSINESS_DAYS_AGO",
+            "BUSINESS_DAYS_FROM_NOW", "BUSINESS_DAYS_AGO"
         ]));
 
         expect(kinds).toHaveLength(44);
@@ -82,7 +82,7 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
             ["DAYS_FROM_NOW", "DAYS_AGO", "BUSINESS_DAYS_FROM_NOW", "BUSINESS_DAYS_AGO", "days"],
             ["WEEKS_FROM_NOW", "WEEKS_AGO", "weeks"],
             ["MONTHS_FROM_NOW", "MONTHS_AGO", "months"],
-            ["YEARS_FROM_NOW", "YEARS_AGO", "years"],
+            ["YEARS_FROM_NOW", "YEARS_AGO", "years"]
         ];
 
         for (const testCase of numericCases) {
@@ -97,7 +97,7 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
             }
 
             expect(variant).toHaveProperty(`properties.${field}`, {
-                type: "integer",
+                type: "integer"
             });
             expect(variant.required).toEqual(["kind", field]);
             expect(variant.additionalProperties).toBe(false);
@@ -122,15 +122,15 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
                 type: "string",
                 enum: [
                     "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY",
-                    "FRIDAY", "SATURDAY", "SUNDAY",
-                ],
+                    "FRIDAY", "SATURDAY", "SUNDAY"
+                ]
             },
             occurrence: {
                 type: "string",
                 description:
                     'THIS for "this [weekday]", NEXT for "next [weekday]", LAST for "last [weekday]".',
-                enum: ["THIS", "NEXT", "LAST"],
-            },
+                enum: ["THIS", "NEXT", "LAST"]
+            }
         });
         expect(weekday.required).toEqual(["kind", "weekday", "occurrence"]);
         expect(weekday.additionalProperties).toBe(false);
@@ -154,7 +154,7 @@ describe("NATURAL_LANGUAGE_SEARCH_SCHEMA", () => {
             "includePastEvents",
             "includeFutureEvents",
             "timeOfDay",
-            "timeRange",
+            "timeRange"
         ]);
     });
 });

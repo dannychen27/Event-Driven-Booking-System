@@ -18,26 +18,26 @@ describe("AiSearchForm", () => {
         expect(screen.getByLabelText("Describe events to search for")).toBeInTheDocument();
         expect(
             screen.getByText(
-                "Describe the events you’re looking for in plain English.",
-            ),
+                "Describe the events you’re looking for in plain English."
+            )
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Find coffee meetups this weekend",
-            }),
+                name: "Find coffee meetups this weekend"
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Show me tech networking events",
-            }),
+                name: "Show me tech networking events"
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Find relaxed events next week",
-            }),
+                name: "Find relaxed events next week"
+            })
         ).toBeInTheDocument();
 
         expect(screen.getByRole("button", { name: "Ask AI" }))
@@ -49,7 +49,7 @@ describe("AiSearchForm", () => {
         expect(screen.getByLabelText("Describe events to search for"))
             .toHaveAttribute(
                 "placeholder",
-                "e.g. Find events happening this weekend",
+                "e.g. Find events happening this weekend"
             );
     });
 
@@ -62,8 +62,8 @@ describe("AiSearchForm", () => {
             vi.fn().mockReturnValue({
                 matches: true,
                 addEventListener,
-                removeEventListener,
-            }),
+                removeEventListener
+            })
         );
 
         const { unmount } = renderAiSearchForm();
@@ -71,19 +71,19 @@ describe("AiSearchForm", () => {
         expect(screen.getByLabelText("Describe events to search for"))
             .toHaveAttribute(
                 "placeholder",
-                "e.g., Friday outdoor events",
+                "e.g., Friday outdoor events"
             );
 
         expect(addEventListener).toHaveBeenCalledWith(
             "change",
-            expect.any(Function),
+            expect.any(Function)
         );
 
         unmount();
 
         expect(removeEventListener).toHaveBeenCalledWith(
             "change",
-            expect.any(Function),
+            expect.any(Function)
         );
     });
 
@@ -91,19 +91,19 @@ describe("AiSearchForm", () => {
         const { onQueryChange, onSearch } = renderAiSearchForm();
 
         fireEvent.change(screen.getByLabelText("Describe events to search for"), {
-            target: { value: "Find concerts" },
+            target: { value: "Find concerts" }
         });
 
         expect(onQueryChange).toHaveBeenCalledWith("Find concerts");
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Find coffee meetups this weekend",
-            }),
+                name: "Find coffee meetups this weekend"
+            })
         );
 
         expect(onQueryChange).toHaveBeenCalledWith(
-            "Find coffee meetups this weekend",
+            "Find coffee meetups this weekend"
         );
         expect(onSearch).not.toHaveBeenCalled();
     });
@@ -125,20 +125,20 @@ describe("AiSearchForm", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Find coffee meetups this weekend",
-            }),
+                name: "Find coffee meetups this weekend"
+            })
         ).toBeDisabled();
 
         expect(
             screen.getByRole("button", {
-                name: "Show me tech networking events",
-            }),
+                name: "Show me tech networking events"
+            })
         ).toBeDisabled();
 
         expect(
             screen.getByRole("button", {
-                name: "Find relaxed events next week",
-            }),
+                name: "Find relaxed events next week"
+            })
         ).toBeDisabled();
 
         expect(screen.getByRole("button", { name: "Clear query" }))

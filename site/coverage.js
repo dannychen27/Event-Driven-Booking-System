@@ -18,7 +18,7 @@ function formatTorontoTimestamp(isoTimestamp) {
         minute: "2-digit",
         second: "2-digit",
         hour12: true,
-        timeZone: "America/Toronto",
+        timeZone: "America/Toronto"
     });
 }
 

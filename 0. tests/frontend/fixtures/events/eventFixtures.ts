@@ -2,13 +2,13 @@ const SEARCH_RESULT_EVENT_BASE_FIXTURE = {
     venue_id: 1,
     venue_name: "Test Venue",
     venue_address: "123 Test Street",
-    capacity: 10,
+    capacity: 10
 };
 
 const INITIAL_EVENT_BASE_FIXTURE = {
     id: 1,
     name: "Initial Event",
-    venue_id: 1,
+    venue_id: 1
 };
 
 export const newerSearchResultFixture = {
@@ -16,7 +16,7 @@ export const newerSearchResultFixture = {
     id: 2,
     name: "Newer Result",
     start_time: "2026-10-25T10:00:00Z",
-    end_time: "2026-10-25T11:00:00Z",
+    end_time: "2026-10-25T11:00:00Z"
 };
 
 export const olderSearchResultFixture = {
@@ -24,14 +24,14 @@ export const olderSearchResultFixture = {
     id: 1,
     name: "Older Result",
     start_time: "2026-10-24T10:00:00Z",
-    end_time: "2026-10-24T11:00:00Z",
+    end_time: "2026-10-24T11:00:00Z"
 };
 
 export const coffeeMeetupEventFixture = {
     name: "Coffee Meetup",
     start_time: "2026-10-24T10:00:00Z",
     end_time: "2026-10-24T11:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const firstInitialRenderEventFixture = {
@@ -40,7 +40,7 @@ export const firstInitialRenderEventFixture = {
     venue_id: 1,
     start_time: "2026-09-10T10:00:00Z",
     end_time: "2026-09-10T11:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const secondInitialRenderEventFixture = {
@@ -49,25 +49,25 @@ export const secondInitialRenderEventFixture = {
     venue_id: 2,
     start_time: "2026-09-11T10:00:00Z",
     end_time: "2026-09-11T11:00:00Z",
-    capacity: 20,
+    capacity: 20
 };
 
 export const initialRenderEventFixture = [
     firstInitialRenderEventFixture,
-    secondInitialRenderEventFixture,
+    secondInitialRenderEventFixture
 ];
 
 export const initialEventFixture = {
     ...INITIAL_EVENT_BASE_FIXTURE,
     start_time: "2026-10-24T10:00:00Z",
     end_time: "2026-10-24T11:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const naturalLanguageSearchResultFixture = {
     id: 3,
     ...coffeeMeetupEventFixture,
-    venue_id: 1,
+    venue_id: 1
 };
 
 export const meetAndGreetSearchResultFixture = {
@@ -78,7 +78,7 @@ export const meetAndGreetSearchResultFixture = {
     venue_address: "185 Queen St E",
     start_time: "2026-08-08T22:00:00Z",
     end_time: "2026-08-09T00:00:00Z",
-    capacity: 1,
+    capacity: 1
 };
 
 export const coffeeMeetupAtMossParkFixture = {
@@ -86,24 +86,24 @@ export const coffeeMeetupAtMossParkFixture = {
     ...coffeeMeetupEventFixture,
     venue_id: 2,
     venue_name: "Moss Park Espresso",
-    venue_address: "185 Queen St E",
+    venue_address: "185 Queen St E"
 };
 
 export const minimalCoffeeMeetupEventFixture = {
     id: 1,
-    name: "Coffee Meetup",
+    name: "Coffee Meetup"
 };
 
 export const minimalTeaMeetupEventFixture = {
     id: 2,
-    name: "Tea Meetup",
+    name: "Tea Meetup"
 };
 
 export const reloadFailureInitialEventFixture = {
     ...INITIAL_EVENT_BASE_FIXTURE,
     description: "An initial event",
     date: "2026-11-01T10:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const eventCardFixture = {
@@ -117,5 +117,5 @@ export const eventCardFixture = {
     start_time: "2026-09-10T10:00:00Z",
     end_time: "2026-09-10T11:00:00Z",
     capacity: 10,
-    attendee_count: 1,
+    attendee_count: 1
 };

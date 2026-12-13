@@ -1,29 +1,29 @@
-import { existsSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { existsSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
-import { DatabaseService } from '../../../4. backend/src/database/database.service';
+import { DatabaseService } from "../../../4. backend/src/database/database.service";
 import {
   GEMINI_EMBEDDING_DIMENSIONS,
-  GEMINI_EMBEDDING_MODEL,
-} from '../../../4. backend/src/ai/gemini/constants/gemini-embedding.constants';
-import { GeminiEmbeddingService } from '../../../4. backend/src/ai/gemini/gemini-embedding.service';
+  GEMINI_EMBEDDING_MODEL
+} from "../../../4. backend/src/ai/gemini/constants/gemini-embedding.constants";
+import { GeminiEmbeddingService } from "../../../4. backend/src/ai/gemini/gemini-embedding.service";
 import {
   getDatabaseTarget,
-  isSafeDatabaseTarget,
-} from '../../../4. backend/scripts/backfill-database-target';
+  isSafeDatabaseTarget
+} from "../../../4. backend/scripts/backfill-database-target";
 
-import { retrievalCases } from './retrieval-cases';
-import { evaluateRetrieval, summarizeRetrieval } from './retrieval-metrics';
+import { retrievalCases } from "./retrieval-cases";
+import { evaluateRetrieval, summarizeRetrieval } from "./retrieval-metrics";
 import type {
   RankedEvent,
   RetrievalCaseResult,
-  RetrievalResultsFile,
-} from './retrieval-types';
+  RetrievalResultsFile
+} from "./retrieval-types";
 
 const MAX_CANDIDATES = 50;
-const STATEMENT_TIMEOUT = '15s';
-const LOCK_TIMEOUT = '3s';
-const IDLE_TRANSACTION_TIMEOUT = '30s';
+const STATEMENT_TIMEOUT = "15s";
+const LOCK_TIMEOUT = "3s";
+const IDLE_TRANSACTION_TIMEOUT = "30s";
 
 const RETRIEVAL_SQL = `
 WITH semantic_matches AS (
@@ -89,7 +89,7 @@ type RetrievalRow = {
   combined_distance: number | string;
   event_distance: number | string | null;
   venue_distance: number | string | null;
-  best_source: 'event' | 'venue' | 'both';
+  best_source: "event" | "venue" | "both";
 };
 
 function printUsage(): void {
@@ -109,19 +109,19 @@ No database writes, migrations, resets, reseeds, or backfills are performed.
 `);
 }
 
-function validateArguments(args: string[]): 'help' | 'run' {
-  if (args.includes('--help')) {
+function validateArguments(args: string[]): "help" | "run" {
+  if (args.includes("--help")) {
     if (args.length !== 1) {
-      throw new Error('--help cannot be combined with other arguments.');
+      throw new Error("--help cannot be combined with other arguments.");
     }
-    return 'help';
+    return "help";
   }
 
   if (args.length > 0) {
-    throw new Error(`Unknown argument(s): ${args.join(', ')}`);
+    throw new Error(`Unknown argument(s): ${args.join(", ")}`);
   }
 
-  return 'run';
+  return "run";
 }
 
 function toNullableNumber(value: number | string | null): number | null {
@@ -134,32 +134,32 @@ function mapRankedEvents(rows: RetrievalRow[]): RankedEvent[] {
     combinedDistance: Number(row.combined_distance),
     eventDistance: toNullableNumber(row.event_distance),
     venueDistance: toNullableNumber(row.venue_distance),
-    bestSource: row.best_source,
+    bestSource: row.best_source
   }));
 }
 
 function formatMetric(value: number | null): string {
-  return value === null ? 'n/a' : value.toFixed(3);
+  return value === null ? "n/a" : value.toFixed(3);
 }
 
 async function runEvaluation(): Promise<void> {
   const root = process.cwd();
 
   if (
-    !existsSync(resolve(root, 'package.json')) ||
-    !existsSync(resolve(root, '4. backend/src/events/events.module.ts')) ||
-    !existsSync(resolve(root, '0. tests/evaluation/semantic-retrieval/retrieval-cases.ts'))
+    !existsSync(resolve(root, "package.json")) ||
+    !existsSync(resolve(root, "4. backend/src/events/events.module.ts")) ||
+    !existsSync(resolve(root, "0. tests/evaluation/semantic-retrieval/retrieval-cases.ts"))
   ) {
-    throw new Error('Run this command from the project root.');
+    throw new Error("Run this command from the project root.");
   }
 
   // Resolve dotenv from the backend installation without exposing its values.
-  const dotenvPath = resolve(root, '4. backend/node_modules/dotenv');
+  const dotenvPath = resolve(root, "4. backend/node_modules/dotenv");
   if (!existsSync(dotenvPath)) {
-    throw new Error('Backend dotenv dependency is unavailable.');
+    throw new Error("Backend dotenv dependency is unavailable.");
   }
 
-  const envPath = resolve(root, '.env');
+  const envPath = resolve(root, ".env");
   if (existsSync(envPath)) {
     const dotenv = require(dotenvPath) as {
       config: (options: { path: string }) => { error?: Error };
@@ -175,28 +175,28 @@ async function runEvaluation(): Promise<void> {
   if (!isSafeDatabaseTarget(target)) {
     throw new Error(
       [
-        'Refusing to connect to an unapproved database target.',
-        'Only the explicitly approved Neon production endpoint is permitted.',
-        'The booking_system_showcase database is never permitted.',
-      ].join(' '),
+        "Refusing to connect to an unapproved database target.",
+        "Only the explicitly approved Neon production endpoint is permitted.",
+        "The booking_system_showcase database is never permitted."
+      ].join(" ")
     );
   }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is required; no API key value will be displayed.');
+    throw new Error("GEMINI_API_KEY is required; no API key value will be displayed.");
   }
 
-  console.log('\nSemantic retrieval evaluation');
+  console.log("\nSemantic retrieval evaluation");
   console.log(`Database target: ${target.display}`);
   console.log(`Configuration source: ${target.configurationSource}`);
-  console.log('Exact production endpoint guard: PASS');
+  console.log("Exact production endpoint guard: PASS");
   console.log(`Embedding model: ${GEMINI_EMBEDDING_MODEL}`);
   console.log(`Embedding dimensions: ${GEMINI_EMBEDDING_DIMENSIONS}`);
   console.log(`Benchmark cases: ${retrievalCases.length}`);
-  console.log('Embedding queries before database connection: yes');
-  console.log('Database writes: none');
-  console.log('Database reset/reseed/migration/backfill: none\n');
+  console.log("Embedding queries before database connection: yes");
+  console.log("Database writes: none");
+  console.log("Database reset/reseed/migration/backfill: none\n");
 
   const embeddingService = new GeminiEmbeddingService(apiKey);
   const queryEmbeddings: number[][] = [];
@@ -207,7 +207,7 @@ async function runEvaluation(): Promise<void> {
     queryEmbeddings.push(await embeddingService.embedQuery(testCase.query));
   }
 
-  console.log('\nAll query embeddings generated. Opening read-only database transaction.');
+  console.log("\nAll query embeddings generated. Opening read-only database transaction.");
 
   const database = new DatabaseService();
   let identity: DatabaseIdentity | undefined;
@@ -218,7 +218,7 @@ async function runEvaluation(): Promise<void> {
       await client.query(`SET LOCAL statement_timeout = '${STATEMENT_TIMEOUT}'`);
       await client.query(`SET LOCAL lock_timeout = '${LOCK_TIMEOUT}'`);
       await client.query(
-        `SET LOCAL idle_in_transaction_session_timeout = '${IDLE_TRANSACTION_TIMEOUT}'`,
+        `SET LOCAL idle_in_transaction_session_timeout = '${IDLE_TRANSACTION_TIMEOUT}'`
       );
 
       const identityResult = await client.query<DatabaseIdentity>(`
@@ -232,37 +232,37 @@ async function runEvaluation(): Promise<void> {
       identity = identityResult.rows[0];
 
       if (!identity) {
-        throw new Error('Database identity query returned no row.');
+        throw new Error("Database identity query returned no row.");
       }
 
-      if (identity.database_name !== 'neondb') {
+      if (identity.database_name !== "neondb") {
         throw new Error(
-          `Connected database identity mismatch: expected neondb, received ${identity.database_name}.`,
+          `Connected database identity mismatch: expected neondb, received ${identity.database_name}.`
         );
       }
 
-      if (identity.transaction_read_only !== 'on') {
-        throw new Error('Database transaction is not read-only; refusing retrieval.');
+      if (identity.transaction_read_only !== "on") {
+        throw new Error("Database transaction is not read-only; refusing retrieval.");
       }
 
-      console.log('\nDatabase identity checks:');
+      console.log("\nDatabase identity checks:");
       console.log(`Database name: ${identity.database_name}`);
       console.log(`Database user: ${identity.database_user}`);
-      console.log(`Server address: ${identity.server_address ?? 'unavailable'}`);
+      console.log(`Server address: ${identity.server_address ?? "unavailable"}`);
       console.log(`Transaction read-only: ${identity.transaction_read_only}`);
       console.log(
-        'Provider branch identity: not independently verified by PostgreSQL database identity.',
+        "Provider branch identity: not independently verified by PostgreSQL database identity."
       );
 
       const results: RetrievalCaseResult[] = [];
 
       for (let index = 0; index < retrievalCases.length; index += 1) {
         const testCase = retrievalCases[index];
-        const vector = `[${queryEmbeddings[index].join(',')}]`;
+        const vector = `[${queryEmbeddings[index].join(",")}]`;
 
         const queryResult = await client.query<RetrievalRow>(
           RETRIEVAL_SQL,
-          [vector, GEMINI_EMBEDDING_MODEL, MAX_CANDIDATES],
+          [vector, GEMINI_EMBEDDING_MODEL, MAX_CANDIDATES]
         );
 
         const rankedEvents = mapRankedEvents(queryResult.rows);
@@ -272,11 +272,11 @@ async function runEvaluation(): Promise<void> {
           testCase,
           rankedEvents,
           metrics: evaluated.metrics,
-          relevantCount: evaluated.relevantCount,
+          relevantCount: evaluated.relevantCount
         });
 
         console.log(
-          `Retrieved ${index + 1}/${retrievalCases.length}: ${testCase.id} (${rankedEvents.length} candidates)`,
+          `Retrieved ${index + 1}/${retrievalCases.length}: ${testCase.id} (${rankedEvents.length} candidates)`
         );
       }
 
@@ -287,14 +287,14 @@ async function runEvaluation(): Promise<void> {
   }
 
   if (!identity) {
-    throw new Error('Database identity was not verified.');
+    throw new Error("Database identity was not verified.");
   }
 
   const summary = summarizeRetrieval(
     caseResults.map((result) => ({
       relevantCount: result.relevantCount,
-      metrics: result.metrics,
-    })),
+      metrics: result.metrics
+    }))
   );
 
   const output: RetrievalResultsFile = {
@@ -303,17 +303,17 @@ async function runEvaluation(): Promise<void> {
     dimensions: GEMINI_EMBEDDING_DIMENSIONS,
     updatedAt: new Date().toISOString(),
     methodology:
-      'Vector retrieval only: Gemini query embeddings against production event and venue document embeddings using cosine distance. Event distance is the minimum of its event and venue embedding distances. Production candidate ordering and tie-breakers are preserved. No Gemini interpreter or ranker is evaluated. No similarity threshold is applied by the production retrieval SQL.',
-    results: caseResults,
+      "Vector retrieval only: Gemini query embeddings against production event and venue document embeddings using cosine distance. Event distance is the minimum of its event and venue embedding distances. Production candidate ordering and tie-breakers are preserved. No Gemini interpreter or ranker is evaluated. No similarity threshold is applied by the production retrieval SQL.",
+    results: caseResults
   };
 
   const outputPath = resolve(
     root,
-    '0. tests/evaluation/semantic-retrieval/results.json',
+    "0. tests/evaluation/semantic-retrieval/results.json"
   );
-  writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`, 'utf8');
+  writeFileSync(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
 
-  console.log('\n=== Retrieval metrics (macro averages) ===');
+  console.log("\n=== Retrieval metrics (macro averages) ===");
   console.log(`Recall@1:       ${formatMetric(summary.recallAt1)}`);
   console.log(`Recall@3:       ${formatMetric(summary.recallAt3)}`);
   console.log(`Recall@5:       ${formatMetric(summary.recallAt5)}`);
@@ -326,48 +326,48 @@ async function runEvaluation(): Promise<void> {
   console.log(`nDCG@5:         ${formatMetric(summary.ndcgAt5)}`);
   console.log(`nDCG@8:         ${formatMetric(summary.ndcgAt8)}`);
 
-  console.log('\n=== Per-query results ===');
+  console.log("\n=== Per-query results ===");
   for (const result of caseResults) {
     const topIds = result.rankedEvents
       .slice(0, 5)
       .map((event) => event.eventId)
-      .join(', ');
+      .join(", ");
 
     console.log(
       `${result.testCase.id}: relevant=${result.relevantCount}, ` +
       `Recall@3=${formatMetric(result.metrics.recallAt3)}, ` +
       `MRR=${formatMetric(result.metrics.reciprocalRank)}, ` +
       `nDCG@5=${formatMetric(result.metrics.ndcgAt5)}, ` +
-      `top event IDs=[${topIds}]`,
+      `top event IDs=[${topIds}]`
     );
   }
 
   console.log(`\nResults written to: ${outputPath}`);
-  console.log('Database transaction: rolled back');
-  console.log('Database pool: closed');
-  console.log('No database writes were performed.');
+  console.log("Database transaction: rolled back");
+  console.log("Database pool: closed");
+  console.log("No database writes were performed.");
   console.log(
-    '\nInterpretation note: negative controls measure vector ranking only. ' +
-    'Production retrieval has no distance threshold; downstream Gemini ranking ' +
-    'is responsible for filtering irrelevant candidates.',
+    "\nInterpretation note: negative controls measure vector ranking only. " +
+    "Production retrieval has no distance threshold; downstream Gemini ranking " +
+    "is responsible for filtering irrelevant candidates."
   );
 }
 
 export async function runRetrievalCli(args: string[]): Promise<void> {
-  let mode: 'help' | 'run';
+  let mode: "help" | "run";
 
   try {
     mode = validateArguments(args);
   } catch (error) {
     console.error(
-      `ERROR: ${error instanceof Error ? error.message : String(error)}`,
+      `ERROR: ${error instanceof Error ? error.message : String(error)}`
     );
     printUsage();
     process.exitCode = 1;
     return;
   }
 
-  if (mode === 'help') {
+  if (mode === "help") {
     printUsage();
     return;
   }
@@ -378,7 +378,7 @@ export async function runRetrievalCli(args: string[]): Promise<void> {
     console.error(
       `Semantic retrieval evaluation failed: ${
         error instanceof Error ? error.message : String(error)
-      }`,
+      }`
     );
     process.exitCode = 1;
   }
@@ -389,7 +389,7 @@ if (require.main === module) {
     console.error(
       `Unexpected evaluator failure: ${
         error instanceof Error ? error.message : String(error)
-      }`,
+      }`
     );
     process.exitCode = 1;
   });

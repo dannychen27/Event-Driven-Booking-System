@@ -12,7 +12,7 @@ const events = [
     start_time: "2026-12-05T15:00:00.000Z",
     end_time: "2026-12-05T17:00:00.000Z",
     capacity: 30,
-    attendee_count: 12,
+    attendee_count: 12
   },
   {
     id: 202,
@@ -25,13 +25,13 @@ const events = [
     start_time: "2026-12-08T18:00:00.000Z",
     end_time: "2026-12-08T20:00:00.000Z",
     capacity: 20,
-    attendee_count: 8,
-  },
+    attendee_count: 8
+  }
 ];
 
 async function mockDelayedEventsApi(
   page: Page,
-  eventsResponseGate: Promise<void>,
+  eventsResponseGate: Promise<void>
 ) {
   await page.route("http://localhost:3000/**", async (route: Route) => {
     const request = route.request();
@@ -45,7 +45,7 @@ async function mockDelayedEventsApi(
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify(events),
+        body: JSON.stringify(events)
       });
 
       return;
@@ -58,7 +58,7 @@ async function mockDelayedEventsApi(
       await route.fulfill({
         status: 200,
         contentType: "application/json",
-        body: JSON.stringify([]),
+        body: JSON.stringify([])
       });
 
       return;
@@ -67,7 +67,7 @@ async function mockDelayedEventsApi(
     await route.fulfill({
       status: 404,
       contentType: "application/json",
-      body: JSON.stringify({ message: "Unexpected API request" }),
+      body: JSON.stringify({ message: "Unexpected API request" })
     });
   });
 }
@@ -75,16 +75,16 @@ async function mockDelayedEventsApi(
 const viewports = [
   { name: "mobile", width: 375, height: 812 },
   { name: "tablet", width: 768, height: 1024 },
-  { name: "desktop", width: 1440, height: 900 },
+  { name: "desktop", width: 1440, height: 900 }
 ];
 
 for (const viewport of viewports) {
   test(`transitions from loading skeletons to event cards at ${viewport.name} (${viewport.width}px)`, async ({
-    page,
+    page
   }) => {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     let releaseEventsResponse!: () => void;
@@ -114,14 +114,14 @@ for (const viewport of viewports) {
 
     await expect(
       page.getByRole("heading", {
-        name: "Coffee & Careers Meetup",
-      }),
+        name: "Coffee & Careers Meetup"
+      })
     ).toBeVisible();
 
     await expect(
       page.getByRole("heading", {
-        name: "Creative Writing Workshop",
-      }),
+        name: "Creative Writing Workshop"
+      })
     ).toBeVisible();
 
     // Check the loaded page and cards for horizontal overflow.
@@ -136,24 +136,24 @@ for (const viewport of viewports) {
           return {
             left: rect.left,
             right: rect.right,
-            width: rect.width,
+            width: rect.width
           };
-        },
-      ),
+        }
+      )
     }));
 
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
     expect(geometry.bodyWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     for (const card of geometry.cards) {
       expect(card.width).toBeGreaterThan(0);
       expect(card.left).toBeGreaterThanOrEqual(-1);
       expect(card.right).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
   });

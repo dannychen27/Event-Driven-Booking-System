@@ -5,7 +5,7 @@ import { TimeFormatProvider } from "../../../../3. frontend/src/contexts/TimeFor
 import type {
     CalendarDateRange,
     CalendarTimeSelection,
-    ExplicitSelection,
+    ExplicitSelection
 } from "../../../../3. frontend/src/types/search/NaturalLanguageSearch.types";
 
 describe("CalendarSearchControls", () => {
@@ -22,7 +22,7 @@ describe("CalendarSearchControls", () => {
         timeSelection,
         disabled = false,
         hasPendingChanges = false,
-        open = true,
+        open = true
     }: {
         dateSelection?: ExplicitSelection<CalendarDateRange>;
         timeSelection?: ExplicitSelection<CalendarTimeSelection>;
@@ -41,7 +41,7 @@ describe("CalendarSearchControls", () => {
                     onTimeSelectionChange={onTimeSelectionChange}
                     onApplyFilters={onApplyFilters}
                 />
-            </TimeFormatProvider>,
+            </TimeFormatProvider>
         );
 
         if (open) {
@@ -53,12 +53,12 @@ describe("CalendarSearchControls", () => {
 
     function getPeriodButton(
         bound: "After" | "Before",
-        period: "AM" | "PM",
+        period: "AM" | "PM"
     ) {
         return within(
             screen.getByRole("group", {
-                name: `${bound} AM or PM`,
-            }),
+                name: `${bound} AM or PM`
+            })
         ).getByRole("button", { name: period });
     }
 
@@ -103,9 +103,9 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING"],
-                },
-            },
+                    timeOfDay: ["MORNING"]
+                }
+            }
         });
 
         const summary = screen.getByText("Date & time filters");
@@ -115,8 +115,8 @@ describe("CalendarSearchControls", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
     });
 
@@ -124,7 +124,7 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         const group = screen.getByRole("group", {
-            name: "Time of day",
+            name: "Time of day"
         });
 
         const options = [
@@ -132,12 +132,12 @@ describe("CalendarSearchControls", () => {
             "Morning (8 AM–12 PM)",
             "Afternoon (12 PM–5 PM)",
             "Evening (5 PM–9 PM)",
-            "Night (9 PM–5 AM)",
+            "Night (9 PM–5 AM)"
         ];
 
         for (const option of options) {
             expect(
-                within(group).getByRole("button", { name: option }),
+                within(group).getByRole("button", { name: option })
             ).toBeInTheDocument();
         }
 
@@ -149,27 +149,27 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING", "EVENING"],
-                },
-            },
+                    timeOfDay: ["MORNING", "EVENING"]
+                }
+            }
         });
 
         expect(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Evening (5 PM–9 PM)",
-            }),
+                name: "Evening (5 PM–9 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Afternoon (12 PM–5 PM)",
-            }),
+                name: "Afternoon (12 PM–5 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "false");
     });
 
@@ -178,15 +178,15 @@ describe("CalendarSearchControls", () => {
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         );
 
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
             value: {
-                timeOfDay: ["MORNING"],
-            },
+                timeOfDay: ["MORNING"]
+            }
         });
 
         // Simulate the parent applying the first selection and rerendering.
@@ -196,26 +196,26 @@ describe("CalendarSearchControls", () => {
                 timeSelection={{
                     state: "selected",
                     value: {
-                        timeOfDay: ["MORNING"],
-                    },
+                        timeOfDay: ["MORNING"]
+                    }
                 }}
                 disabled={false}
                 onDateSelectionChange={onDateSelectionChange}
                 onTimeSelectionChange={onTimeSelectionChange}
-            />,
+            />
         );
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Evening (5 PM–9 PM)",
-            }),
+                name: "Evening (5 PM–9 PM)"
+            })
         );
 
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
             value: {
-                timeOfDay: ["MORNING", "EVENING"],
-            },
+                timeOfDay: ["MORNING", "EVENING"]
+            }
         });
     });
 
@@ -224,22 +224,22 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING", "EVENING"],
-                },
-            },
+                    timeOfDay: ["MORNING", "EVENING"]
+                }
+            }
         });
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         );
 
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
             value: {
-                timeOfDay: ["EVENING"],
-            },
+                timeOfDay: ["EVENING"]
+            }
         });
     });
 
@@ -247,11 +247,11 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         fireEvent.change(screen.getByLabelText("After hour"), {
-            target: { value: "6" },
+            target: { value: "6" }
         });
 
         fireEvent.change(screen.getByLabelText("After minute"), {
-            target: { value: "30" },
+            target: { value: "30" }
         });
 
         fireEvent.click(getPeriodButton("After", "PM"));
@@ -262,9 +262,9 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 timeRange: {
-                    startTime: "18:30",
-                },
-            },
+                    startTime: "18:30"
+                }
+            }
         });
     });
 
@@ -272,11 +272,11 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         fireEvent.change(screen.getByLabelText("Before hour"), {
-            target: { value: "12" },
+            target: { value: "12" }
         });
 
         fireEvent.change(screen.getByLabelText("Before minute"), {
-            target: { value: "15" },
+            target: { value: "15" }
         });
 
         fireEvent.click(getPeriodButton("Before", "AM"));
@@ -287,9 +287,9 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 timeRange: {
-                    endTime: "00:15",
-                },
-            },
+                    endTime: "00:15"
+                }
+            }
         });
     });
 
@@ -297,11 +297,11 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         fireEvent.change(screen.getByLabelText("After hour"), {
-            target: { value: "12" },
+            target: { value: "12" }
         });
 
         fireEvent.change(screen.getByLabelText("After minute"), {
-            target: { value: "00" },
+            target: { value: "00" }
         });
 
         fireEvent.click(getPeriodButton("After", "PM"));
@@ -312,9 +312,9 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 timeRange: {
-                    startTime: "12:00",
-                },
-            },
+                    startTime: "12:00"
+                }
+            }
         });
     });
 
@@ -325,10 +325,10 @@ describe("CalendarSearchControls", () => {
                 value: {
                     timeRange: {
                         startTime: "18:30",
-                        endTime: "22:15",
-                    },
-                },
-            },
+                        endTime: "22:15"
+                    }
+                }
+            }
         });
 
         expect(screen.getByLabelText("After hour")).toHaveValue("06");
@@ -336,7 +336,7 @@ describe("CalendarSearchControls", () => {
 
         expect(getPeriodButton("After", "PM")).toHaveAttribute(
             "aria-pressed",
-            "true",
+            "true"
         );
 
         expect(screen.getByLabelText("Before hour")).toHaveValue("10");
@@ -344,7 +344,7 @@ describe("CalendarSearchControls", () => {
 
         expect(getPeriodButton("Before", "PM")).toHaveAttribute(
             "aria-pressed",
-            "true",
+            "true"
         );
     });
 
@@ -358,7 +358,7 @@ describe("CalendarSearchControls", () => {
         expect(hour).toHaveValue("12");
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
-            value: { timeRange: { startTime: "00:00" } },
+            value: { timeRange: { startTime: "00:00" } }
         });
     });
 
@@ -372,7 +372,7 @@ describe("CalendarSearchControls", () => {
         expect(hour).toHaveValue("01");
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
-            value: { timeRange: { startTime: "01:00" } },
+            value: { timeRange: { startTime: "01:00" } }
         });
     });
 
@@ -386,7 +386,7 @@ describe("CalendarSearchControls", () => {
         expect(minute).toHaveValue("59");
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
-            value: { timeRange: { startTime: "00:59" } },
+            value: { timeRange: { startTime: "00:59" } }
         });
     });
 
@@ -400,7 +400,7 @@ describe("CalendarSearchControls", () => {
         expect(minute).toHaveValue("00");
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
-            value: { timeRange: { startTime: "00:00" } },
+            value: { timeRange: { startTime: "00:00" } }
         });
     });
 
@@ -412,8 +412,8 @@ describe("CalendarSearchControls", () => {
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
             value: {
-                timeRange: { startTime: "00:00" },
-            },
+                timeRange: { startTime: "00:00" }
+            }
         });
     });
 
@@ -425,8 +425,8 @@ describe("CalendarSearchControls", () => {
         expect(onTimeSelectionChange).toHaveBeenLastCalledWith({
             state: "selected",
             value: {
-                timeRange: { startTime: "12:00" },
-            },
+                timeRange: { startTime: "12:00" }
+            }
         });
     });
 
@@ -435,17 +435,17 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING", "EVENING"],
-                },
-            },
+                    timeOfDay: ["MORNING", "EVENING"]
+                }
+            }
         });
 
         fireEvent.change(screen.getByLabelText("After hour"), {
-            target: { value: "08" },
+            target: { value: "08" }
         });
 
         fireEvent.change(screen.getByLabelText("After minute"), {
-            target: { value: "00" },
+            target: { value: "00" }
         });
 
         fireEvent.blur(screen.getByLabelText("After minute"));
@@ -455,9 +455,9 @@ describe("CalendarSearchControls", () => {
             value: {
                 timeOfDay: ["MORNING", "EVENING"],
                 timeRange: {
-                    startTime: "08:00",
-                },
-            },
+                    startTime: "08:00"
+                }
+            }
         });
     });
 
@@ -468,18 +468,18 @@ describe("CalendarSearchControls", () => {
                 value: {
                     timeRange: {
                         startTime: "18:30",
-                        endTime: "22:15",
-                    },
-                },
-            },
+                        endTime: "22:15"
+                    }
+                }
+            }
         });
 
         fireEvent.change(screen.getByLabelText("After hour"), {
-            target: { value: "07" },
+            target: { value: "07" }
         });
 
         fireEvent.change(screen.getByLabelText("After minute"), {
-            target: { value: "00" },
+            target: { value: "00" }
         });
 
         fireEvent.click(getPeriodButton("After", "PM"));
@@ -491,9 +491,9 @@ describe("CalendarSearchControls", () => {
             value: {
                 timeRange: {
                     startTime: "19:00",
-                    endTime: "22:15",
-                },
-            },
+                    endTime: "22:15"
+                }
+            }
         });
     });
 
@@ -502,17 +502,17 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING"],
-                },
-            },
+                    timeOfDay: ["MORNING"]
+                }
+            }
         });
 
         fireEvent.click(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         );
 
         expect(onTimeSelectionChange).toHaveBeenCalledWith({
-            state: "cleared",
+            state: "cleared"
         });
     });
 
@@ -521,8 +521,8 @@ describe("CalendarSearchControls", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         ).toBeDisabled();
 
         expect(screen.getByLabelText("After hour")).toBeDisabled();
@@ -531,7 +531,7 @@ describe("CalendarSearchControls", () => {
         expect(screen.getByLabelText("Before minute")).toBeDisabled();
 
         expect(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         ).toBeDisabled();
     });
 
@@ -539,11 +539,11 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         expect(
-            screen.getByRole("group", { name: "After date calendar" }),
+            screen.getByRole("group", { name: "After date calendar" })
         ).toBeInTheDocument();
 
         expect(
-            screen.getByRole("group", { name: "Before date calendar" }),
+            screen.getByRole("group", { name: "Before date calendar" })
         ).toBeInTheDocument();
 
         expect(screen.getByLabelText("From")).toHaveAttribute("type", "date");
@@ -554,7 +554,7 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         const dateButton = screen.getAllByRole("button", {
-            name: /^Select After date /,
+            name: /^Select After date /
         }).find((button) => !button.hasAttribute("disabled"));
 
         expect(dateButton).toBeDefined();
@@ -567,8 +567,8 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 startDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-                endDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
-            },
+                endDate: expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/)
+            }
         });
 
         expect(lastCall.value.startDate).toBe(lastCall.value.endDate);
@@ -580,21 +580,21 @@ describe("CalendarSearchControls", () => {
                 state: "selected",
                 value: {
                     startDate: "2026-11-10",
-                    endDate: "2026-11-12",
-                },
-            },
+                    endDate: "2026-11-12"
+                }
+            }
         });
 
         expect(
             screen.getByRole("button", {
-                name: "Select Before date November 9, 2026",
-            }),
+                name: "Select Before date November 9, 2026"
+            })
         ).toBeDisabled();
 
         expect(
             screen.getByRole("button", {
-                name: "Select Before date November 10, 2026",
-            }),
+                name: "Select Before date November 10, 2026"
+            })
         ).toBeEnabled();
     });
 
@@ -602,14 +602,14 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         const monthHeading = screen.getByRole("heading", {
-            name: "After calendar month",
+            name: "After calendar month"
         });
         const initialMonth = monthHeading.textContent;
 
         fireEvent.click(
             screen.getByRole("button", {
-                name: "Next month for After date",
-            }),
+                name: "Next month for After date"
+            })
         );
 
         expect(monthHeading.textContent).not.toBe(initialMonth);
@@ -619,7 +619,7 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         expect(
-            screen.getByRole("button", { name: "Clear date" }),
+            screen.getByRole("button", { name: "Clear date" })
         ).toBeDisabled();
     });
 
@@ -629,13 +629,13 @@ describe("CalendarSearchControls", () => {
                 state: "selected",
                 value: {
                     startDate: "2026-11-10",
-                    endDate: "2026-11-12",
-                },
-            },
+                    endDate: "2026-11-12"
+                }
+            }
         });
 
         expect(
-            screen.getByRole("button", { name: "Clear date" }),
+            screen.getByRole("button", { name: "Clear date" })
         ).toBeEnabled();
     });
 
@@ -643,7 +643,7 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         expect(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         ).toBeDisabled();
     });
 
@@ -652,13 +652,13 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING", "EVENING"],
-                },
-            },
+                    timeOfDay: ["MORNING", "EVENING"]
+                }
+            }
         });
 
         expect(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         ).toBeEnabled();
     });
 
@@ -668,55 +668,55 @@ describe("CalendarSearchControls", () => {
                 state: "selected",
                 value: {
                     timeRange: {
-                        startTime: "18:30",
-                    },
-                },
-            },
+                        startTime: "18:30"
+                    }
+                }
+            }
         });
 
         expect(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         ).toBeEnabled();
     });
 
     it("keeps Clear buttons disabled after their filters are explicitly cleared", () => {
         renderControls({
             dateSelection: {
-                state: "cleared",
+                state: "cleared"
             },
             timeSelection: {
-                state: "cleared",
-            },
+                state: "cleared"
+            }
         });
 
         expect(
-            screen.getByRole("button", { name: "Clear date" }),
+            screen.getByRole("button", { name: "Clear date" })
         ).toBeDisabled();
 
         expect(
-            screen.getByRole("button", { name: "Clear time" }),
+            screen.getByRole("button", { name: "Clear time" })
         ).toBeDisabled();
     });
 
     it("enables Apply filters when the date selection is explicitly cleared", () => {
         renderControls({
             dateSelection: { state: "cleared" },
-            hasPendingChanges: true,
+            hasPendingChanges: true
         });
 
         expect(
-            screen.getByRole("button", { name: "Apply filters" }),
+            screen.getByRole("button", { name: "Apply filters" })
         ).toBeEnabled();
     });
 
     it("enables Apply filters when the time selection is explicitly cleared", () => {
         renderControls({
             timeSelection: { state: "cleared" },
-            hasPendingChanges: true,
+            hasPendingChanges: true
         });
 
         expect(
-            screen.getByRole("button", { name: "Apply filters" }),
+            screen.getByRole("button", { name: "Apply filters" })
         ).toBeEnabled();
     });
 
@@ -724,22 +724,22 @@ describe("CalendarSearchControls", () => {
         renderControls({
             dateSelection: { state: "cleared" },
             timeSelection: { state: "cleared" },
-            hasPendingChanges: true,
+            hasPendingChanges: true
         });
 
         expect(
-            screen.getByRole("button", { name: "Apply filters" }),
+            screen.getByRole("button", { name: "Apply filters" })
         ).toBeEnabled();
     });
 
     it("keeps Apply filters disabled for cleared selections without pending changes", () => {
         renderControls({
             dateSelection: { state: "cleared" },
-            timeSelection: { state: "cleared" },
+            timeSelection: { state: "cleared" }
         });
 
         expect(
-            screen.getByRole("button", { name: "Apply filters" }),
+            screen.getByRole("button", { name: "Apply filters" })
         ).toBeDisabled();
     });
 
@@ -747,7 +747,7 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         expect(
-            screen.getByRole("button", { name: "Apply filters" }),
+            screen.getByRole("button", { name: "Apply filters" })
         ).toBeDisabled();
     });
 
@@ -755,11 +755,11 @@ describe("CalendarSearchControls", () => {
         renderControls();
 
         expect(
-            screen.getByRole("button", { name: "12h" }),
+            screen.getByRole("button", { name: "12h" })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
-            screen.getByRole("button", { name: "24h" }),
+            screen.getByRole("button", { name: "24h" })
         ).toHaveAttribute("aria-pressed", "false");
 
         expect(screen.getByLabelText("After hour")).toHaveValue("12");
@@ -772,8 +772,8 @@ describe("CalendarSearchControls", () => {
         // Default 12-hour labels.
         expect(
             screen.getByRole("button", {
-                name: "Early morning (5 AM–8 AM)",
-            }),
+                name: "Early morning (5 AM–8 AM)"
+            })
         ).toBeInTheDocument();
 
         // Switch to 24-hour labels.
@@ -784,19 +784,19 @@ describe("CalendarSearchControls", () => {
             "Morning (08:00–12:00)",
             "Afternoon (12:00–17:00)",
             "Evening (17:00–21:00)",
-            "Night (21:00–05:00)",
+            "Night (21:00–05:00)"
         ];
 
         for (const label of twentyFourHourLabels) {
             expect(
-                screen.getByRole("button", { name: label }),
+                screen.getByRole("button", { name: label })
             ).toBeInTheDocument();
         }
 
         expect(
             screen.queryByRole("button", {
-                name: "Early morning (5 AM–8 AM)",
-            }),
+                name: "Early morning (5 AM–8 AM)"
+            })
         ).not.toBeInTheDocument();
 
         // Switch back to 12-hour labels.
@@ -804,14 +804,14 @@ describe("CalendarSearchControls", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Early morning (5 AM–8 AM)",
-            }),
+                name: "Early morning (5 AM–8 AM)"
+            })
         ).toBeInTheDocument();
 
         expect(
             screen.queryByRole("button", {
-                name: "Early morning (05:00–08:00)",
-            }),
+                name: "Early morning (05:00–08:00)"
+            })
         ).not.toBeInTheDocument();
     });
 
@@ -820,29 +820,29 @@ describe("CalendarSearchControls", () => {
             timeSelection: {
                 state: "selected",
                 value: {
-                    timeOfDay: ["MORNING", "EVENING"],
-                },
-            },
+                    timeOfDay: ["MORNING", "EVENING"]
+                }
+            }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "24h" }));
 
         expect(
             screen.getByRole("button", {
-                name: "Morning (08:00–12:00)",
-            }),
+                name: "Morning (08:00–12:00)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Evening (17:00–21:00)",
-            }),
+                name: "Evening (17:00–21:00)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Afternoon (12:00–17:00)",
-            }),
+                name: "Afternoon (12:00–17:00)"
+            })
         ).toHaveAttribute("aria-pressed", "false");
 
         // Display-format changes must not update the underlying selection.
@@ -852,14 +852,14 @@ describe("CalendarSearchControls", () => {
 
         expect(
             screen.getByRole("button", {
-                name: "Morning (8 AM–12 PM)",
-            }),
+                name: "Morning (8 AM–12 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(
             screen.getByRole("button", {
-                name: "Evening (5 PM–9 PM)",
-            }),
+                name: "Evening (5 PM–9 PM)"
+            })
         ).toHaveAttribute("aria-pressed", "true");
 
         expect(onTimeSelectionChange).not.toHaveBeenCalled();
@@ -872,10 +872,10 @@ describe("CalendarSearchControls", () => {
                 value: {
                     timeRange: {
                         startTime: "18:30",
-                        endTime: "00:15",
-                    },
-                },
-            },
+                        endTime: "00:15"
+                    }
+                }
+            }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "24h" }));
@@ -886,11 +886,11 @@ describe("CalendarSearchControls", () => {
         expect(screen.getByLabelText("Before minute")).toHaveValue("15");
 
         expect(
-            screen.queryByRole("group", { name: "After AM or PM" }),
+            screen.queryByRole("group", { name: "After AM or PM" })
         ).not.toBeInTheDocument();
 
         expect(
-            screen.queryByRole("group", { name: "Before AM or PM" }),
+            screen.queryByRole("group", { name: "Before AM or PM" })
         ).not.toBeInTheDocument();
 
         expect(onTimeSelectionChange).not.toHaveBeenCalled();
@@ -902,10 +902,10 @@ describe("CalendarSearchControls", () => {
                 state: "selected",
                 value: {
                     timeRange: {
-                        startTime: "18:30",
-                    },
-                },
-            },
+                        startTime: "18:30"
+                    }
+                }
+            }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "24h" }));
@@ -916,7 +916,7 @@ describe("CalendarSearchControls", () => {
 
         expect(getPeriodButton("After", "PM")).toHaveAttribute(
             "aria-pressed",
-            "true",
+            "true"
         );
 
         expect(onTimeSelectionChange).not.toHaveBeenCalled();
@@ -928,11 +928,11 @@ describe("CalendarSearchControls", () => {
         fireEvent.click(screen.getByRole("button", { name: "24h" }));
 
         fireEvent.change(screen.getByLabelText("After hour"), {
-            target: { value: "18" },
+            target: { value: "18" }
         });
 
         fireEvent.change(screen.getByLabelText("After minute"), {
-            target: { value: "45" },
+            target: { value: "45" }
         });
 
         fireEvent.blur(screen.getByLabelText("After minute"));
@@ -941,9 +941,9 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 timeRange: {
-                    startTime: "18:45",
-                },
-            },
+                    startTime: "18:45"
+                }
+            }
         });
     });
 
@@ -953,10 +953,10 @@ describe("CalendarSearchControls", () => {
                 state: "selected",
                 value: {
                     timeRange: {
-                        startTime: "00:00",
-                    },
-                },
-            },
+                        startTime: "00:00"
+                    }
+                }
+            }
         });
 
         fireEvent.click(screen.getByRole("button", { name: "24h" }));
@@ -972,9 +972,9 @@ describe("CalendarSearchControls", () => {
             state: "selected",
             value: {
                 timeRange: {
-                    startTime: "23:00",
-                },
-            },
+                    startTime: "23:00"
+                }
+            }
         });
     });
 
@@ -982,11 +982,11 @@ describe("CalendarSearchControls", () => {
         renderControls({ disabled: true });
 
         expect(
-            screen.getByRole("button", { name: "12h" }),
+            screen.getByRole("button", { name: "12h" })
         ).toBeDisabled();
 
         expect(
-            screen.getByRole("button", { name: "24h" }),
+            screen.getByRole("button", { name: "24h" })
         ).toBeDisabled();
     });
 });

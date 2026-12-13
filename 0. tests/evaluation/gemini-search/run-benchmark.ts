@@ -2,29 +2,29 @@ import {
   existsSync,
   readFileSync,
   renameSync,
-  writeFileSync,
-} from 'node:fs';
-import { dirname, resolve } from 'node:path';
-import { mkdirSync } from 'node:fs';
-import { GeminiEventSearchInterpreter } from '../../../4. backend/src/events/search/gemini-event-search-interpreter';
-import { InvalidGeminiSearchPlanError } from '../../../4. backend/src/events/search/InvalidGeminiSearchPlanError';
-import { GEMINI_MODEL } from '../../../4. backend/src/ai/gemini/constants/gemini.constants';
-import { benchmarkCases } from './benchmark-cases';
-import { evaluatePlan } from './evaluate-plan';
-import { NaturalLanguageSearchPlan } from '../../../4. backend/src/types/search/natural-language-search.types';
+  writeFileSync
+} from "node:fs";
+import { dirname, resolve } from "node:path";
+import { mkdirSync } from "node:fs";
+import { GeminiEventSearchInterpreter } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
+import { InvalidGeminiSearchPlanError } from "../../../4. backend/src/events/search/InvalidGeminiSearchPlanError";
+import { GEMINI_MODEL } from "../../../4. backend/src/ai/gemini/constants/gemini.constants";
+import { benchmarkCases } from "./benchmark-cases";
+import { evaluatePlan } from "./evaluate-plan";
+import { NaturalLanguageSearchPlan } from "../../../4. backend/src/types/search/natural-language-search.types";
 import {
   BenchmarkCase,
   BenchmarkCategory,
-  BenchmarkResult,
-} from './benchmark-types';
+  BenchmarkResult
+} from "./benchmark-types";
 
 const CATEGORIES: BenchmarkCategory[] = [
-  'semantic-intent',
-  'relative-date',
-  'weekday-business-day',
-  'time-constraint',
-  'absolute-date',
-  'combined-constraints',
+  "semantic-intent",
+  "relative-date",
+  "weekday-business-day",
+  "time-constraint",
+  "absolute-date",
+  "combined-constraints"
 ];
 
 const DEFAULT_DELAY_MS = 5000;
@@ -39,13 +39,13 @@ type ResultsFile = {
 };
 
 function percentage(numerator: number, denominator: number): string {
-  if (denominator === 0) return 'N/A';
+  if (denominator === 0) return "N/A";
   return `${((numerator / denominator) * 100).toFixed(1)}%`;
 }
 
 function countTrue(
   results: BenchmarkResult[],
-  field: 'schemaValid' | 'structuralCorrect' | 'temporalCorrect' | 'resolutionCorrect',
+  field: "schemaValid" | "structuralCorrect" | "temporalCorrect" | "resolutionCorrect"
 ): number {
   return results.filter((result) => result[field] === true).length;
 }
@@ -68,9 +68,9 @@ export function isRateLimitError(error: unknown): boolean {
   return (
     candidate?.status === 429 ||
     candidate?.code === 429 ||
-    candidate?.code === '429' ||
+    candidate?.code === "429" ||
     /RESOURCE_EXHAUSTED|quota exceeded|rate.?limit|HTTP 429/i.test(
-      errorMessage(error),
+      errorMessage(error)
     )
   );
 }
@@ -98,7 +98,7 @@ export function isCompleted(result: BenchmarkResult | undefined): boolean {
 
 function sameCase(
   saved: BenchmarkResult,
-  current: (typeof benchmarkCases)[number],
+  current: (typeof benchmarkCases)[number]
 ): boolean {
   return (
     saved.testCase.id === current.id &&
@@ -117,23 +117,23 @@ export function loadResults(resultsPath: string): Map<string, BenchmarkResult> {
   if (!existsSync(resultsPath)) return new Map();
 
   const parsed = JSON.parse(
-    readFileSync(resultsPath, 'utf8'),
+    readFileSync(resultsPath, "utf8")
   ) as ResultsFile;
 
   if (parsed.version !== 1 || !Array.isArray(parsed.results)) {
     throw new Error(
-      `Unsupported or invalid benchmark results file: ${resultsPath}`,
+      `Unsupported or invalid benchmark results file: ${resultsPath}`
     );
   }
 
   if (parsed.model !== GEMINI_MODEL) {
     throw new Error(
-      `Results file uses model ${parsed.model}, but this run uses ${GEMINI_MODEL}. Use a separate GEMINI_BENCHMARK_RESULTS path to keep model results separate.`,
+      `Results file uses model ${parsed.model}, but this run uses ${GEMINI_MODEL}. Use a separate GEMINI_BENCHMARK_RESULTS path to keep model results separate.`
     );
   }
 
   const currentCases = new Map(
-    benchmarkCases.map((testCase) => [testCase.id, testCase]),
+    benchmarkCases.map((testCase) => [testCase.id, testCase])
   );
   const results = new Map<string, BenchmarkResult>();
 
@@ -147,8 +147,8 @@ export function loadResults(resultsPath: string): Map<string, BenchmarkResult> {
               ...result,
               resolutionCorrect: evaluatePlan(
                 currentCase,
-                result.actual,
-              ).resolutionCorrect,
+                result.actual
+              ).resolutionCorrect
             }
           : result;
 
@@ -161,7 +161,7 @@ export function loadResults(resultsPath: string): Map<string, BenchmarkResult> {
 
 export function saveResults(
   resultsPath: string,
-  results: Map<string, BenchmarkResult>,
+  results: Map<string, BenchmarkResult>
 ): void {
   mkdirSync(dirname(resultsPath), { recursive: true });
 
@@ -171,11 +171,11 @@ export function saveResults(
     updatedAt: new Date().toISOString(),
     results: benchmarkCases
       .filter((testCase) => results.has(testCase.id))
-      .map((testCase) => results.get(testCase.id)!),
+      .map((testCase) => results.get(testCase.id)!)
   };
 
   const temporaryPath = `${resultsPath}.tmp`;
-  writeFileSync(temporaryPath, JSON.stringify(payload, null, 2) + '\n');
+  writeFileSync(temporaryPath, JSON.stringify(payload, null, 2) + "\n");
   renameSync(temporaryPath, resultsPath);
 }
 
@@ -195,7 +195,7 @@ export async function processPendingCases(
   results: Map<string, BenchmarkResult>,
   delayMs: number,
   maxRetries: number,
-  dependencies: PendingCaseDependencies,
+  dependencies: PendingCaseDependencies
 ): Promise<void> {
   let lastRequestAt = 0;
 
@@ -204,7 +204,7 @@ export async function processPendingCases(
     let finished = false;
 
     dependencies.log(
-      `RUNNING ${testCase.id} — ${testCase.description} [${testCase.category}]`,
+      `RUNNING ${testCase.id} — ${testCase.description} [${testCase.category}]`
     );
 
     while (!finished) {
@@ -213,7 +213,7 @@ export async function processPendingCases(
 
       if (waitMs > 0) {
         dependencies.log(
-          `Waiting ${(waitMs / 1000).toFixed(1)}s before next request...`,
+          `Waiting ${(waitMs / 1000).toFixed(1)}s before next request...`
         );
         await dependencies.sleep(waitMs);
       }
@@ -228,13 +228,13 @@ export async function processPendingCases(
 
         const status =
           result.structuralCorrect === null
-            ? 'REVIEW'
+            ? "REVIEW"
             : result.structuralCorrect
-              ? 'PASS'
-              : 'FAIL';
+              ? "PASS"
+              : "FAIL";
 
         dependencies.log(
-          `${status} ${testCase.id} — ${testCase.description} [${testCase.category}]`,
+          `${status} ${testCase.id} — ${testCase.description} [${testCase.category}]`
         );
 
         if (result.structuralCorrect === false) {
@@ -245,7 +245,7 @@ export async function processPendingCases(
 
         if (testCase.reviewIntent) {
           dependencies.log(
-            `  Intent review: ${actual.intent ?? '(no intent returned)'}`,
+            `  Intent review: ${actual.intent ?? "(no intent returned)"}`
           );
         }
 
@@ -256,14 +256,14 @@ export async function processPendingCases(
         if (isRateLimitError(error) && attempt < maxRetries) {
           const exponentialDelay = Math.min(
             delayMs * 2 ** (attempt + 1),
-            MAX_BACKOFF_MS,
+            MAX_BACKOFF_MS
           );
           const serverDelay = suggestedRetryDelay(error) ?? 0;
           const retryDelay = Math.max(exponentialDelay, serverDelay);
 
           attempt += 1;
           dependencies.log(
-            `RATE LIMITED ${testCase.id} — ${testCase.description}; retry ${attempt}/${maxRetries} in ${(retryDelay / 1000).toFixed(1)}s`,
+            `RATE LIMITED ${testCase.id} — ${testCase.description}; retry ${attempt}/${maxRetries} in ${(retryDelay / 1000).toFixed(1)}s`
           );
           await dependencies.sleep(retryDelay);
           continue;
@@ -277,13 +277,13 @@ export async function processPendingCases(
           structuralCorrect: null,
           temporalCorrect: null,
           resolutionCorrect: null,
-          errorType: invalidPlan ? 'invalid-plan' : 'execution',
-          errors: [message],
+          errorType: invalidPlan ? "invalid-plan" : "execution",
+          errors: [message]
         });
         dependencies.save(results);
 
         dependencies.log(
-          `${invalidPlan ? 'INVALID PLAN' : 'EXECUTION ERROR'} ${testCase.id} — ${testCase.description} [${testCase.category}]`,
+          `${invalidPlan ? "INVALID PLAN" : "EXECUTION ERROR"} ${testCase.id} — ${testCase.description} [${testCase.category}]`
         );
         dependencies.log(`  ${message}`);
         finished = true;
@@ -296,61 +296,61 @@ async function main(): Promise<void> {
   const apiKey = process.env.GEMINI_API_KEY;
 
   if (!apiKey) {
-    throw new Error('GEMINI_API_KEY is required to run the Gemini benchmark.');
+    throw new Error("GEMINI_API_KEY is required to run the Gemini benchmark.");
   }
 
   const limitArgument = process.argv.find((argument) =>
-    argument.startsWith('--limit='),
+    argument.startsWith("--limit=")
   );
   const limit = limitArgument
-    ? Number(limitArgument.slice('--limit='.length))
+    ? Number(limitArgument.slice("--limit=".length))
     : benchmarkCases.length;
 
   const startIndexArgument = process.argv.find((argument) =>
-    argument.startsWith('--start-index='),
+    argument.startsWith("--start-index=")
   );
   const startIndex = startIndexArgument
-    ? Number(startIndexArgument.slice('--start-index='.length))
+    ? Number(startIndexArgument.slice("--start-index=".length))
     : 0;
 
   if (!Number.isInteger(limit) || limit < 1) {
-    throw new Error('--limit must be a positive integer.');
+    throw new Error("--limit must be a positive integer.");
   }
   if (!Number.isInteger(startIndex) || startIndex < 0) {
-    throw new Error('--start-index must be a non-negative integer.');
+    throw new Error("--start-index must be a non-negative integer.");
   }
 
   const delayMs = Number(
-    process.env.GEMINI_BENCHMARK_DELAY_MS ?? DEFAULT_DELAY_MS,
+    process.env.GEMINI_BENCHMARK_DELAY_MS ?? DEFAULT_DELAY_MS
   );
   const maxRetries = Number(
-    process.env.GEMINI_BENCHMARK_MAX_RETRIES ?? DEFAULT_MAX_RETRIES,
+    process.env.GEMINI_BENCHMARK_MAX_RETRIES ?? DEFAULT_MAX_RETRIES
   );
 
   if (!Number.isFinite(delayMs) || delayMs < 0) {
-    throw new Error('GEMINI_BENCHMARK_DELAY_MS must be a non-negative number.');
+    throw new Error("GEMINI_BENCHMARK_DELAY_MS must be a non-negative number.");
   }
   if (!Number.isInteger(maxRetries) || maxRetries < 0) {
     throw new Error(
-      'GEMINI_BENCHMARK_MAX_RETRIES must be a non-negative integer.',
+      "GEMINI_BENCHMARK_MAX_RETRIES must be a non-negative integer."
     );
   }
 
   const resultsPath = resolve(
     process.env.GEMINI_BENCHMARK_RESULTS ??
-      '0. tests/evaluation/gemini-search/results.json',
+      "0. tests/evaluation/gemini-search/results.json"
   );
   const cases = benchmarkCases.slice(startIndex, startIndex + limit);
   const results = loadResults(resultsPath);
 
   const alreadyComplete = cases.filter((testCase) =>
-    isCompleted(results.get(testCase.id)),
+    isCompleted(results.get(testCase.id))
   );
   const pendingCases = cases.filter(
-    (testCase) => !isCompleted(results.get(testCase.id)),
+    (testCase) => !isCompleted(results.get(testCase.id))
   );
 
-  console.log('Gemini Natural-Language Search Evaluation');
+  console.log("Gemini Natural-Language Search Evaluation");
   console.log(`Model: ${GEMINI_MODEL}`);
   console.log(`Selected cases: ${cases.length}/${benchmarkCases.length}`);
   console.log(`Starting at case index: ${startIndex}`);
@@ -359,7 +359,7 @@ async function main(): Promise<void> {
   console.log(`Request spacing: ${delayMs}ms`);
   console.log(`Maximum 429 retries: ${maxRetries}`);
   console.log(`Results file: ${resultsPath}`);
-  console.log('');
+  console.log("");
 
   await processPendingCases(
     pendingCases,
@@ -371,15 +371,15 @@ async function main(): Promise<void> {
         const interpreter = new GeminiEventSearchInterpreter(
           apiKey,
           undefined,
-          () => new Date(testCase.referenceDate),
+          () => new Date(testCase.referenceDate)
         );
         return interpreter.interpret(testCase.query);
       },
       now: () => Date.now(),
       sleep,
       save: (currentResults) => saveResults(resultsPath, currentResults),
-      log: (message) => console.log(message),
-    },
+      log: (message) => console.log(message)
+    }
   );
 
   const selectedResults = cases
@@ -387,95 +387,95 @@ async function main(): Promise<void> {
     .filter((result): result is BenchmarkResult => result !== undefined);
 
   const schemaResults = selectedResults.filter(
-    (result) => result.schemaValid !== null,
+    (result) => result.schemaValid !== null
   );
   const structuralResults = selectedResults.filter(
-    (result) => result.structuralCorrect !== null,
+    (result) => result.structuralCorrect !== null
   );
   const temporalResults = selectedResults.filter(
-    (result) => result.temporalCorrect !== null,
+    (result) => result.temporalCorrect !== null
   );
   const resolutionResults = selectedResults.filter(
-    (result) => result.resolutionCorrect !== null,
+    (result) => result.resolutionCorrect !== null
   );
 
-  const schemaValid = countTrue(selectedResults, 'schemaValid');
-  const structuralCorrect = countTrue(selectedResults, 'structuralCorrect');
-  const temporalCorrect = countTrue(selectedResults, 'temporalCorrect');
-  const resolutionCorrect = countTrue(selectedResults, 'resolutionCorrect');
+  const schemaValid = countTrue(selectedResults, "schemaValid");
+  const structuralCorrect = countTrue(selectedResults, "structuralCorrect");
+  const temporalCorrect = countTrue(selectedResults, "temporalCorrect");
+  const resolutionCorrect = countTrue(selectedResults, "resolutionCorrect");
 
   const invalidPlans = selectedResults.filter(
-    (result) => result.errorType === 'invalid-plan',
+    (result) => result.errorType === "invalid-plan"
   );
   const executionErrors = selectedResults.filter(
-    (result) => result.errorType === 'execution',
+    (result) => result.errorType === "execution"
   );
 
-  console.log('\n========== OVERALL RESULTS ==========');
+  console.log("\n========== OVERALL RESULTS ==========");
   console.log(
-    `Schema validity: ${schemaValid}/${schemaResults.length} (${percentage(schemaValid, schemaResults.length)})`,
+    `Schema validity: ${schemaValid}/${schemaResults.length} (${percentage(schemaValid, schemaResults.length)})`
   );
   console.log(
-    `Structured accuracy: ${structuralCorrect}/${structuralResults.length} (${percentage(structuralCorrect, structuralResults.length)})`,
+    `Structured accuracy: ${structuralCorrect}/${structuralResults.length} (${percentage(structuralCorrect, structuralResults.length)})`
   );
   console.log(
-    `Temporal interpretation accuracy: ${temporalCorrect}/${temporalResults.length} (${percentage(temporalCorrect, temporalResults.length)})`,
+    `Temporal interpretation accuracy: ${temporalCorrect}/${temporalResults.length} (${percentage(temporalCorrect, temporalResults.length)})`
   );
   console.log(
-    `Date resolution accuracy: ${resolutionCorrect}/${resolutionResults.length} (${percentage(resolutionCorrect, resolutionResults.length)})`,
+    `Date resolution accuracy: ${resolutionCorrect}/${resolutionResults.length} (${percentage(resolutionCorrect, resolutionResults.length)})`
   );
   console.log(`Invalid plans: ${invalidPlans.length}`);
   console.log(`Execution/API errors: ${executionErrors.length}`);
   console.log(
-    `Not scored (e.g. semantic review): ${selectedResults.filter((result) => result.structuralCorrect === null && !result.errorType).length}`,
+    `Not scored (e.g. semantic review): ${selectedResults.filter((result) => result.structuralCorrect === null && !result.errorType).length}`
   );
 
-  console.log('\n========== CATEGORY RESULTS ==========');
+  console.log("\n========== CATEGORY RESULTS ==========");
 
   for (const category of CATEGORIES) {
     const categoryResults = selectedResults.filter(
-      (result) => result.testCase.category === category,
+      (result) => result.testCase.category === category
     );
     const scored = categoryResults.filter(
-      (result) => result.structuralCorrect !== null,
+      (result) => result.structuralCorrect !== null
     );
-    const correct = countTrue(scored, 'structuralCorrect');
-    const valid = countTrue(categoryResults, 'schemaValid');
+    const correct = countTrue(scored, "structuralCorrect");
+    const valid = countTrue(categoryResults, "schemaValid");
     const knownSchema = categoryResults.filter(
-      (result) => result.schemaValid !== null,
+      (result) => result.schemaValid !== null
     );
 
     if (scored.length === 0) {
       console.log(
-        `${category}: manual review (${categoryResults.length} cases); schema valid ${valid}/${knownSchema.length}`,
+        `${category}: manual review (${categoryResults.length} cases); schema valid ${valid}/${knownSchema.length}`
       );
     } else {
       console.log(
-        `${category}: ${correct}/${scored.length} correct (${percentage(correct, scored.length)}); schema valid ${valid}/${knownSchema.length}`,
+        `${category}: ${correct}/${scored.length} correct (${percentage(correct, scored.length)}); schema valid ${valid}/${knownSchema.length}`
       );
     }
   }
 
-  console.log('\n========== FAILURE SUMMARY ==========');
+  console.log("\n========== FAILURE SUMMARY ==========");
 
   const failures = selectedResults.filter(
     (result) =>
       result.structuralCorrect === false ||
       result.resolutionCorrect === false ||
-      result.errorType !== undefined,
+      result.errorType !== undefined
   );
 
   if (failures.length === 0) {
-    console.log('No scored structural, date-resolution, or execution failures.');
+    console.log("No scored structural, date-resolution, or execution failures.");
   } else {
     for (const failure of failures) {
       console.log(
-        `${failure.testCase.id} — ${failure.testCase.description}: ${failure.testCase.query}`,
+        `${failure.testCase.id} — ${failure.testCase.description}: ${failure.testCase.query}`
       );
       console.log(`  Expected: ${JSON.stringify(failure.testCase.expected)}`);
       if (failure.resolutionCorrect === false) {
         console.log(
-          `  Expected resolved range: ${JSON.stringify(failure.testCase.expectedResolvedRange)}`,
+          `  Expected resolved range: ${JSON.stringify(failure.testCase.expectedResolvedRange)}`
         );
       }
       console.log(`  Actual: ${JSON.stringify(failure.actual ?? failure.errors)}`);
@@ -486,7 +486,7 @@ async function main(): Promise<void> {
   console.log(`\nUntested cases: ${untested.length}`);
   console.log(`Saved results: ${resultsPath}`);
   console.log(
-    '\nSuccessful cases are persisted and skipped on the next run. Failed cases are retried on the next run.',
+    "\nSuccessful cases are persisted and skipped on the next run. Failed cases are retried on the next run."
   );
 
   if (

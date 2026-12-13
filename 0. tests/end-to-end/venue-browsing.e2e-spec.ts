@@ -5,7 +5,7 @@ import { AppModule } from "../../4. backend/src/app.module";
 import { E2E_TEST_VENUE_FIXTURE } from "./fixtures/venues/venueFixtures";
 import {
     expectExactKeys,
-    PUBLIC_VENUE_RESPONSE_KEYS,
+    PUBLIC_VENUE_RESPONSE_KEYS
 } from "./helpers/responseShapeAssertions";
 
 describe("Venue browsing (E2E)", () => {
@@ -14,7 +14,7 @@ describe("Venue browsing (E2E)", () => {
     beforeAll(async () => {
         const moduleFixture: TestingModule =
             await Test.createTestingModule({
-                imports: [AppModule],
+                imports: [AppModule]
             }).compile();
 
         app = moduleFixture.createNestApplication();
@@ -34,8 +34,8 @@ describe("Venue browsing (E2E)", () => {
 
         expect(response.body).toEqual(
             expect.arrayContaining([
-                expect.objectContaining(E2E_TEST_VENUE_FIXTURE),
-            ]),
+                expect.objectContaining(E2E_TEST_VENUE_FIXTURE)
+            ])
         );
 
         for (const venue of response.body) {
@@ -51,7 +51,7 @@ describe("Venue browsing (E2E)", () => {
         expectExactKeys(response.body, PUBLIC_VENUE_RESPONSE_KEYS);
 
         expect(response.body).toMatchObject(
-            E2E_TEST_VENUE_FIXTURE,
+            E2E_TEST_VENUE_FIXTURE
         );
     });
 

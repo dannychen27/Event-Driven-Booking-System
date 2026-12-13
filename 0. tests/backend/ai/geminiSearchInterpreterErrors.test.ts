@@ -1,12 +1,12 @@
-import type { GeminiClient } from '../../../4. backend/src/types/ai/gemini/gemini.types';
+import type { GeminiClient } from "../../../4. backend/src/types/ai/gemini/gemini.types";
 import {
-    GeminiEventSearchInterpreter,
+    GeminiEventSearchInterpreter
 } from "../../../4. backend/src/events/search/gemini-event-search-interpreter";
 import {
     parseNaturalLanguageSearchPlan
 } from "../../../4. backend/src/events/search/ParseNaturalLanguageSearchInterpreterHelpers";
 
-type GenerateContent = GeminiClient['models']['generateContent'];
+type GenerateContent = GeminiClient["models"]["generateContent"];
 
 const createGenerateContentMock = () =>
     jest.fn<
@@ -17,16 +17,16 @@ const createGenerateContentMock = () =>
 describe("GeminiSearchInterpreter errors", () => {
     it("should reject invalid Gemini output", async () => {
         const generateContent = createGenerateContentMock().mockResolvedValue({
-            text: '{"venueCategory":"coffee shop"}',
+            text: '{"venueCategory":"coffee shop"}'
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret("Find coffee events"),
+            interpreter.interpret("Find coffee events")
         ).rejects.toThrow(/unsupported natural-language search field/i);
     });
 
@@ -36,14 +36,14 @@ describe("GeminiSearchInterpreter errors", () => {
                 kind: "WEEKDAY",
                 weekday: "FRIDAY",
                 occurrence: "THIS",
-                days: 1,
-            },
+                days: 1
+            }
         };
 
         expect(() =>
-            parseNaturalLanguageSearchPlan(JSON.stringify(invalidPlan)),
+            parseNaturalLanguageSearchPlan(JSON.stringify(invalidPlan))
         ).toThrow(
-            'Gemini returned an invalid search plan: Invalid fields in relative date range; relativeDate={"kind":"WEEKDAY","weekday":"FRIDAY","occurrence":"THIS","days":1}',
+            'Gemini returned an invalid search plan: Invalid fields in relative date range; relativeDate={"kind":"WEEKDAY","weekday":"FRIDAY","occurrence":"THIS","days":1}'
         );
     });
 
@@ -52,36 +52,36 @@ describe("GeminiSearchInterpreter errors", () => {
             .toThrow("Gemini returned invalid JSON");
     });
 
-    it('should reject Gemini output with reversed date boundaries', async () => {
+    it("should reject Gemini output with reversed date boundaries", async () => {
         const generateContent = createGenerateContentMock().mockResolvedValue({
             text: JSON.stringify({
-                startAfter: '2027-01-01T00:00:00-05:00',
-                startBefore: '2026-12-01T00:00:00-05:00',
-            }),
+                startAfter: "2027-01-01T00:00:00-05:00",
+                startBefore: "2026-12-01T00:00:00-05:00"
+            })
         });
 
         const interpreter = new GeminiEventSearchInterpreter(
-            'test-api-key',
-            { models: { generateContent } },
+            "test-api-key",
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret('Find technology meetups in December'),
+            interpreter.interpret("Find technology meetups in December")
         ).rejects.toThrow(/invalid search plan/i);
     });
 
     it("should propagate Gemini API failures", async () => {
         const generateContent = createGenerateContentMock().mockRejectedValue(
-            new Error("Gemini unavailable"),
+            new Error("Gemini unavailable")
         );
 
         const interpreter = new GeminiEventSearchInterpreter(
             "test-api-key",
-            { models: { generateContent } },
+            { models: { generateContent } }
         );
 
         await expect(
-            interpreter.interpret("Find coffee events"),
+            interpreter.interpret("Find coffee events")
         ).rejects.toThrow("Gemini unavailable");
     });
 });

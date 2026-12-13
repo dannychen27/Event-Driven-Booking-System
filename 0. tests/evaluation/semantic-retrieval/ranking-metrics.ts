@@ -1,4 +1,4 @@
-import type { RelevanceGrade, RetrievalCase } from './retrieval-types';
+import type { RelevanceGrade, RetrievalCase } from "./retrieval-types";
 
 const K_VALUES = [1, 3, 5, 8] as const;
 const BINARY_RELEVANCE_THRESHOLD = 2;
@@ -34,7 +34,7 @@ function discountedGain(grades: number[]): number {
   return grades.reduce(
     (sum, grade, index) =>
       sum + (Math.pow(2, grade) - 1) / Math.log2(index + 2),
-    0,
+    0
   );
 }
 
@@ -42,7 +42,7 @@ function recallAtK(
   testCase: RetrievalCase,
   rankedEventIds: number[],
   k: number,
-  relevantCount: number,
+  relevantCount: number
 ): number | null {
   if (relevantCount === 0) return null;
 
@@ -56,7 +56,7 @@ function recallAtK(
 function precisionAtK(
   testCase: RetrievalCase,
   rankedEventIds: number[],
-  k: number,
+  k: number
 ): number {
   return (
     rankedEventIds
@@ -67,16 +67,16 @@ function precisionAtK(
 
 function reciprocalRank(
   testCase: RetrievalCase,
-  rankedEventIds: number[],
+  rankedEventIds: number[]
 ): number | null {
   const hasRelevantDocuments = Object.values(testCase.relevance).some(
-    (grade) => isRelevant(grade as RelevanceGrade),
+    (grade) => isRelevant(grade as RelevanceGrade)
   );
 
   if (!hasRelevantDocuments) return null;
 
   const index = rankedEventIds.findIndex((id) =>
-    isRelevant(gradeFor(testCase, id)),
+    isRelevant(gradeFor(testCase, id))
   );
 
   return index === -1 ? 0 : 1 / (index + 1);
@@ -85,7 +85,7 @@ function reciprocalRank(
 function ndcgAtK(
   testCase: RetrievalCase,
   rankedEventIds: number[],
-  k: number,
+  k: number
 ): number | null {
   const allGrades = Object.values(testCase.relevance);
   if (!allGrades.some((grade) => grade > 0)) {
@@ -107,10 +107,10 @@ function ndcgAtK(
 
 export function evaluateRanking(
   testCase: RetrievalCase,
-  rankedEventIds: number[],
+  rankedEventIds: number[]
 ): RankingEvaluation {
   const relevantCount = Object.values(testCase.relevance).filter(
-    (grade) => grade >= BINARY_RELEVANCE_THRESHOLD,
+    (grade) => grade >= BINARY_RELEVANCE_THRESHOLD
   ).length;
 
   return {
@@ -126,15 +126,15 @@ export function evaluateRanking(
       precisionAt8: precisionAtK(testCase, rankedEventIds, 8),
       reciprocalRank: reciprocalRank(testCase, rankedEventIds),
       ndcgAt5: ndcgAtK(testCase, rankedEventIds, 5),
-      ndcgAt8: ndcgAtK(testCase, rankedEventIds, 8),
-    },
+      ndcgAt8: ndcgAtK(testCase, rankedEventIds, 8)
+    }
   };
 }
 
 export function summarizeRanking(results: RankingEvaluation[]) {
   const average = (values: Array<number | null>): number | null => {
     const valid = values.filter(
-      (value): value is number => value !== null,
+      (value): value is number => value !== null
     );
 
     return valid.length
@@ -143,24 +143,24 @@ export function summarizeRanking(results: RankingEvaluation[]) {
   };
 
   const metricNames = [
-    'recallAt1',
-    'recallAt3',
-    'recallAt5',
-    'recallAt8',
-    'precisionAt1',
-    'precisionAt3',
-    'precisionAt5',
-    'precisionAt8',
-    'reciprocalRank',
-    'ndcgAt5',
-    'ndcgAt8',
+    "recallAt1",
+    "recallAt3",
+    "recallAt5",
+    "recallAt8",
+    "precisionAt1",
+    "precisionAt3",
+    "precisionAt5",
+    "precisionAt8",
+    "reciprocalRank",
+    "ndcgAt5",
+    "ndcgAt8"
   ] as const;
 
   return Object.fromEntries(
     metricNames.map((name) => [
       name,
-      average(results.map((result) => result.metrics[name])),
-    ]),
+      average(results.map((result) => result.metrics[name]))
+    ])
   );
 }
 

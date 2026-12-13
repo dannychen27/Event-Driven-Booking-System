@@ -1,9 +1,9 @@
-import { ArgumentsHost, HttpException } from '@nestjs/common';
-import { BaseExceptionFilter, HttpAdapterHost } from '@nestjs/core';
+import { ArgumentsHost, HttpException } from "@nestjs/common";
+import { BaseExceptionFilter, HttpAdapterHost } from "@nestjs/core";
 
-import { GlobalExceptionFilter } from '../../../4. backend/src/observability/global-exception.filter';
-import { RequestContextService } from '../../../4. backend/src/observability/request-context.service';
-import { StructuredLogger } from '../../../4. backend/src/observability/structured-logger';
+import { GlobalExceptionFilter } from "../../../4. backend/src/observability/global-exception.filter";
+import { RequestContextService } from "../../../4. backend/src/observability/request-context.service";
+import { StructuredLogger } from "../../../4. backend/src/observability/structured-logger";
 
 type ErrorLogPayload = {
     event: string;
@@ -15,7 +15,7 @@ type ErrorLogPayload = {
     stack?: string;
 };
 
-describe('GlobalExceptionFilter', () => {
+describe("GlobalExceptionFilter", () => {
     let filter: GlobalExceptionFilter;
     let logger: StructuredLogger;
     let loggerErrorMock: jest.Mock<void, [ErrorLogPayload]>;
@@ -27,38 +27,38 @@ describe('GlobalExceptionFilter', () => {
     >;
 
     const request = {
-        method: 'GET',
-        path: '/events/123',
+        method: "GET",
+        path: "/events/123"
     };
 
     const host = {
         switchToHttp: () => ({
-            getRequest: () => request,
-        }),
+            getRequest: () => request
+        })
     } as unknown as ArgumentsHost;
 
     beforeEach(() => {
         loggerErrorMock = jest.fn<void, [ErrorLogPayload]>();
         logger = {
-            error: loggerErrorMock,
+            error: loggerErrorMock
         } as unknown as StructuredLogger;
 
         requestContext = new RequestContextService();
 
         const adapterHost = {
-            httpAdapter: {},
+            httpAdapter: {}
         } as HttpAdapterHost;
 
         filter = new GlobalExceptionFilter(
             adapterHost,
             logger,
-            requestContext,
+            requestContext
         );
 
         caughtException = undefined;
 
         baseCatchSpy = jest
-            .spyOn(BaseExceptionFilter.prototype, 'catch')
+            .spyOn(BaseExceptionFilter.prototype, "catch")
             .mockImplementation((exception: unknown) => {
                 caughtException = exception;
             });
@@ -73,7 +73,7 @@ describe('GlobalExceptionFilter', () => {
 
         if (!(caughtException instanceof HttpException)) {
             throw new Error(
-                'Expected BaseExceptionFilter to receive an HttpException',
+                "Expected BaseExceptionFilter to receive an HttpException"
             );
         }
 
@@ -81,102 +81,102 @@ describe('GlobalExceptionFilter', () => {
     };
 
     it.each([400, 403, 404, 409])(
-        'should not log expected HTTP %i exceptions',
+        "should not log expected HTTP %i exceptions",
         (statusCode) => {
             const exception = new HttpException(
-                'Expected client error',
-                statusCode,
+                "Expected client error",
+                statusCode
             );
 
             filter.catch(exception, host);
 
             expect(loggerErrorMock).not.toHaveBeenCalled();
             expect(baseCatchSpy.mock.calls).toContainEqual([exception, host]);
-        },
+        }
     );
 
-    it('should log HTTP 5xx exceptions with request context', () => {
-        requestContext.run('request-500', () => {
+    it("should log HTTP 5xx exceptions with request context", () => {
+        requestContext.run("request-500", () => {
             const exception = new HttpException(
-                'Internal server error',
-                500,
+                "Internal server error",
+                500
             );
 
             filter.catch(exception, host);
 
             expect(loggerErrorMock).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-500',
-                    method: 'GET',
-                    path: '/events/123',
+                    event: "http.request.failed",
+                    requestId: "request-500",
+                    method: "GET",
+                    path: "/events/123",
                     statusCode: 500,
-                    errorName: 'HttpException',
-                }),
+                    errorName: "HttpException"
+                })
             );
             expect(loggerErrorMock.mock.calls[0]?.[0].stack).toEqual(
-                expect.any(String),
+                expect.any(String)
             );
 
             expect(baseCatchSpy.mock.calls).toContainEqual([
                 expect.objectContaining({
-                    message: 'Internal server error',
+                    message: "Internal server error"
                 }),
-                host,
+                host
             ]);
             expectInternalServerError();
         });
     });
 
-    it('should log unexpected errors with their stack trace', () => {
-        requestContext.run('request-unexpected-error', () => {
-            const exception = new Error('Unexpected failure');
+    it("should log unexpected errors with their stack trace", () => {
+        requestContext.run("request-unexpected-error", () => {
+            const exception = new Error("Unexpected failure");
 
             filter.catch(exception, host);
 
             expect(loggerErrorMock).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-unexpected-error',
-                    method: 'GET',
-                    path: '/events/123',
+                    event: "http.request.failed",
+                    requestId: "request-unexpected-error",
+                    method: "GET",
+                    path: "/events/123",
                     statusCode: 500,
-                    errorName: 'Error',
-                    stack: exception.stack,
-                }),
+                    errorName: "Error",
+                    stack: exception.stack
+                })
             );
 
             expect(baseCatchSpy.mock.calls).toContainEqual([
                 expect.objectContaining({
-                    message: 'Internal server error',
+                    message: "Internal server error"
                 }),
-                host,
+                host
             ]);
             expectInternalServerError();
         });
     });
 
-    it('should handle non-Error thrown values safely', () => {
-        requestContext.run('request-unknown-error', () => {
-            filter.catch('unexpected thrown value', host);
+    it("should handle non-Error thrown values safely", () => {
+        requestContext.run("request-unknown-error", () => {
+            filter.catch("unexpected thrown value", host);
 
             expect(loggerErrorMock).toHaveBeenCalledWith(
                 expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-unknown-error',
-                    method: 'GET',
-                    path: '/events/123',
+                    event: "http.request.failed",
+                    requestId: "request-unknown-error",
+                    method: "GET",
+                    path: "/events/123",
                     statusCode: 500,
-                    errorName: 'UnknownError',
-                    stack: undefined,
-                }),
+                    errorName: "UnknownError",
+                    stack: undefined
+                })
             );
 
             expect(baseCatchSpy.mock.calls).toContainEqual([
                 expect.objectContaining({
-                    message: 'Internal server error',
+                    message: "Internal server error"
                 }),
-                host,
+                host
             ]);
             expectInternalServerError();
         });

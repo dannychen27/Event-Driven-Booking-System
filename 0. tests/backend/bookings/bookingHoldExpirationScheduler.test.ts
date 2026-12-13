@@ -11,11 +11,11 @@ describe("BookingHoldExpirationService scheduler registration", () => {
 
     beforeAll(async () => {
         testingModule = await Test.createTestingModule({
-            imports: [AppModule],
+            imports: [AppModule]
         })
             .overrideProvider(DatabaseService)
             .useValue({
-                query: jest.fn().mockResolvedValue({ rows: [] }),
+                query: jest.fn().mockResolvedValue({ rows: [] })
             })
             .compile();
 

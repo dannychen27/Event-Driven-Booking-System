@@ -8,7 +8,7 @@ import {
     BOOKING_SERVICE_INTEGRATION_EVENT_IDS,
     BOOKING_SERVICE_INTEGRATION_EVENT_LIST,
     BOOKING_SERVICE_INTEGRATION_EVENTS,
-    BOOKING_SERVICE_INTEGRATION_USERS,
+    BOOKING_SERVICE_INTEGRATION_USERS
 } from "../fixtures/bookings/bookingServiceFixtures";
 
 
@@ -35,38 +35,38 @@ describe("event availability integration", () => {
                     event.venue_id,
                     event.start_time,
                     event.end_time,
-                    event.capacity,
-                ],
+                    event.capacity
+                ]
             );
         }
     });
 
     afterEach(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
     });
 
     afterAll(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM events WHERE id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.onModuleDestroy();
@@ -80,7 +80,7 @@ describe("event availability integration", () => {
         expect(result).toEqual({
             capacity: 10,
             booked: 0,
-            available: 10,
+            available: 10
         });
     });
 
@@ -95,7 +95,7 @@ describe("event availability integration", () => {
         expect(result).toEqual({
             capacity: 10,
             booked: 0,
-            available: 9,
+            available: 9
         });
     });
 
@@ -114,18 +114,18 @@ describe("event availability integration", () => {
         expect(availabilityBefore).toEqual({
             capacity: 10,
             booked: 0,
-            available: 9,
+            available: 9
         });
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         expect(availabilityAfter).toEqual({
             capacity: 10,
             booked: 1,
-            available: 9,
+            available: 9
         });
     });
 
@@ -147,7 +147,7 @@ describe("event availability integration", () => {
         expect(availabilityAfter).toEqual({
             capacity: 10,
             booked: 0,
-            available: 10,
+            available: 10
         });
     });
 
@@ -164,7 +164,7 @@ describe("event availability integration", () => {
                     expires_at = statement_timestamp() - INTERVAL '1 minute'
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         const holdResult = await db.query(
@@ -173,7 +173,7 @@ describe("event availability integration", () => {
                 FROM booking_holds
                 WHERE id = $1;
             `,
-            [hold.id],
+            [hold.id]
         );
 
         const availability = await eventsService.getAvailability(eventId);
@@ -184,7 +184,7 @@ describe("event availability integration", () => {
         expect(availability).toEqual({
             capacity: 10,
             booked: 0,
-            available: 10,
+            available: 10
         });
     });
 
@@ -203,13 +203,13 @@ describe("event availability integration", () => {
         expect(availabilityBefore).toEqual({
             capacity: 10,
             booked: 1,
-            available: 9,
+            available: 9
         });
 
         expect(availabilityAfter).toEqual({
             capacity: 10,
             booked: 0,
-            available: 10,
+            available: 10
         });
     });
 
@@ -225,11 +225,11 @@ describe("event availability integration", () => {
         expect(availability).toEqual({
             capacity: 1,
             booked: 0,
-            available: 0,
+            available: 0
         });
 
         await expect(
-            bookingsService.createBooking(otherUserId, eventId),
+            bookingsService.createBooking(otherUserId, eventId)
         ).rejects.toBeInstanceOf(ConflictException);
 
         const availabilityAfterRejection =
@@ -238,7 +238,7 @@ describe("event availability integration", () => {
         expect(availabilityAfterRejection).toEqual({
             capacity: 1,
             booked: 0,
-            available: 0,
+            available: 0
         });
     });
 });

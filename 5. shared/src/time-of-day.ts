@@ -1,9 +1,9 @@
 export type TimeOfDay =
-    | 'EARLY_MORNING'
-    | 'MORNING'
-    | 'AFTERNOON'
-    | 'EVENING'
-    | 'NIGHT';
+    | "EARLY_MORNING"
+    | "MORNING"
+    | "AFTERNOON"
+    | "EVENING"
+    | "NIGHT";
 
 export interface TimeOfDayRange {
     startMinute: number;
@@ -21,24 +21,24 @@ export interface TimeInterval {
 export const TIME_OF_DAY_RANGES: Record<TimeOfDay, TimeOfDayRange> = {
     EARLY_MORNING: {
         startMinute: 300,
-        endMinute: 480,
+        endMinute: 480
     },
     MORNING: {
         startMinute: 480,
-        endMinute: 720,
+        endMinute: 720
     },
     AFTERNOON: {
         startMinute: 720,
-        endMinute: 1020,
+        endMinute: 1020
     },
     EVENING: {
         startMinute: 1020,
-        endMinute: 1260,
+        endMinute: 1260
     },
     NIGHT: {
         startMinute: 1260,
-        endMinute: 300,
-    },
+        endMinute: 300
+    }
 };
 
 export function getTimeOfDayIntervals(period: TimeOfDay): TimeInterval[] {
@@ -51,11 +51,11 @@ export function getTimeOfDayIntervals(period: TimeOfDay): TimeInterval[] {
     return [
         {
             startMinute: 0,
-            endMinute,
+            endMinute
         },
         {
             startMinute,
-            endMinute: 1440,
-        },
+            endMinute: 1440
+        }
     ];
 }

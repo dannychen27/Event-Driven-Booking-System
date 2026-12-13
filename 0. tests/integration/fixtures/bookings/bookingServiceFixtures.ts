@@ -4,7 +4,7 @@ export const STANDARD_INTEGRATION_EVENT = {
     venue_id: 1,
     start_time: "2026-09-20T10:00:00Z",
     end_time: "2026-09-20T11:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const CAPACITY_ONE_INTEGRATION_EVENT = {
@@ -13,7 +13,7 @@ export const CAPACITY_ONE_INTEGRATION_EVENT = {
     venue_id: 1,
     start_time: "2026-09-21T10:00:00Z",
     end_time: "2026-09-21T11:00:00Z",
-    capacity: 1,
+    capacity: 1
 };
 
 export const ROLLBACK_INTEGRATION_EVENT = {
@@ -22,7 +22,7 @@ export const ROLLBACK_INTEGRATION_EVENT = {
     venue_id: 1,
     start_time: "2026-09-22T10:00:00Z",
     end_time: "2026-09-22T11:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const OVERLAPPING_INTEGRATION_EVENT_A = {
@@ -31,7 +31,7 @@ export const OVERLAPPING_INTEGRATION_EVENT_A = {
     venue_id: 1,
     start_time: "2026-09-23T10:00:00Z",
     end_time: "2026-09-23T12:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const OVERLAPPING_INTEGRATION_EVENT_B = {
@@ -40,7 +40,7 @@ export const OVERLAPPING_INTEGRATION_EVENT_B = {
     venue_id: 1,
     start_time: "2026-09-23T11:00:00Z",
     end_time: "2026-09-23T13:00:00Z",
-    capacity: 10,
+    capacity: 10
 };
 
 export const BOOKING_SERVICE_INTEGRATION_EVENTS = {
@@ -48,11 +48,11 @@ export const BOOKING_SERVICE_INTEGRATION_EVENTS = {
     capacityOne: CAPACITY_ONE_INTEGRATION_EVENT,
     rollback: ROLLBACK_INTEGRATION_EVENT,
     overlappingA: OVERLAPPING_INTEGRATION_EVENT_A,
-    overlappingB: OVERLAPPING_INTEGRATION_EVENT_B,
+    overlappingB: OVERLAPPING_INTEGRATION_EVENT_B
 };
 
 export const BOOKING_SERVICE_INTEGRATION_EVENT_LIST = Object.values(
-    BOOKING_SERVICE_INTEGRATION_EVENTS,
+    BOOKING_SERVICE_INTEGRATION_EVENTS
 );
 
 export const BOOKING_SERVICE_INTEGRATION_EVENT_IDS =
@@ -60,5 +60,5 @@ export const BOOKING_SERVICE_INTEGRATION_EVENT_IDS =
 
 export const BOOKING_SERVICE_INTEGRATION_USERS = {
     primary: 1,
-    secondary: 2,
+    secondary: 2
 };

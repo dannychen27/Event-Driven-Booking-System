@@ -9,23 +9,23 @@ describe("VenueCardSkeleton", () => {
             const { container } = render(<VenueCardSkeleton />);
 
             expect(
-                container.querySelector(".venue-card-skeleton"),
+                container.querySelector(".venue-card-skeleton")
             ).toBeInTheDocument();
 
             expect(
-                container.querySelector(".venue-card__image"),
+                container.querySelector(".venue-card__image")
             ).toBeInTheDocument();
 
             expect(
-                container.querySelector(".venue-card-skeleton__content"),
+                container.querySelector(".venue-card-skeleton__content")
             ).toBeInTheDocument();
 
             expect(
-                container.querySelector(".venue-card-skeleton__address"),
+                container.querySelector(".venue-card-skeleton__address")
             ).toBeInTheDocument();
 
             expect(
-                container.querySelector(".venue-card-skeleton__amenities"),
+                container.querySelector(".venue-card-skeleton__amenities")
             ).not.toBeInTheDocument();
 
             expect(container.querySelectorAll(".skeleton")).toHaveLength(7);

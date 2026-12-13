@@ -10,7 +10,7 @@ const venues = [
     image_url: null,
     amenities: ["Wi-Fi", "Meeting rooms"],
     accessibility_features: ["Wheelchair accessible"],
-    transit_info: "Near Queen station",
+    transit_info: "Near Queen station"
   },
   {
     id: 102,
@@ -21,7 +21,7 @@ const venues = [
     image_url: null,
     amenities: ["Study rooms"],
     accessibility_features: ["Elevators"],
-    transit_info: "Near Bloor-Yonge station",
+    transit_info: "Near Bloor-Yonge station"
   },
   {
     id: 103,
@@ -32,7 +32,7 @@ const venues = [
     image_url: null,
     amenities: ["Exhibition space"],
     accessibility_features: [],
-    transit_info: "Near King station",
+    transit_info: "Near King station"
   },
   {
     id: 104,
@@ -43,8 +43,8 @@ const venues = [
     image_url: null,
     amenities: ["Stage"],
     accessibility_features: ["Accessible seating"],
-    transit_info: "Near Queen station",
-  },
+    transit_info: "Near Queen station"
+  }
 ];
 
 test.beforeEach(async ({ page }) => {
@@ -57,18 +57,18 @@ test.beforeEach(async ({ page }) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify(venues),
+      body: JSON.stringify(venues)
     });
   });
 });
 
 test("renders venue cards, metadata, and sorted venue types", async ({
-  page,
+  page
 }) => {
   await page.goto("/venues");
 
   await expect(
-    page.getByRole("heading", { name: "Venues", exact: true }),
+    page.getByRole("heading", { name: "Venues", exact: true })
   ).toBeVisible();
 
   await expect(page.locator(".venue-card")).toHaveCount(4);
@@ -78,19 +78,19 @@ test("renders venue cards, metadata, and sorted venue types", async ({
     .filter({ hasText: "Harbour Community Centre" });
 
   await expect(
-    firstCard.getByText("Community Centre", { exact: true }),
+    firstCard.getByText("Community Centre", { exact: true })
   ).toBeVisible();
 
   await expect(
-    firstCard.getByText("Flexible rooms for workshops and community events."),
+    firstCard.getByText("Flexible rooms for workshops and community events.")
   ).toBeVisible();
 
   await expect(
-    firstCard.getByText("25 Queen Street West"),
+    firstCard.getByText("25 Queen Street West")
   ).toBeVisible();
 
   await expect(
-    firstCard.getByRole("link", { name: /View events at this venue/ }),
+    firstCard.getByRole("link", { name: /View events at this venue/ })
   ).toHaveAttribute("href", "/events?venueId=101");
 
   const venueTypeOptions = await page
@@ -102,7 +102,7 @@ test("renders venue cards, metadata, and sorted venue types", async ({
     "Community Centre",
     "Library",
     "Museum",
-    "Theatre",
+    "Theatre"
   ]);
 });
 
@@ -113,17 +113,17 @@ test("filters venues immediately by venue type", async ({ page }) => {
 
   await expect(page.locator(".venue-card")).toHaveCount(1);
   await expect(
-    page.getByRole("heading", { name: "Toronto Reference Library" }),
+    page.getByRole("heading", { name: "Toronto Reference Library" })
   ).toBeVisible();
 
   await expect(
-    page.locator(".venue-card").filter({ hasText: "Community Centre" }),
+    page.locator(".venue-card").filter({ hasText: "Community Centre" })
   ).toHaveCount(0);
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Venue type filter: Library",
-    }),
+      name: "Remove Venue type filter: Library"
+    })
   ).toBeVisible();
 });
 
@@ -141,13 +141,13 @@ test("applies keyword search only after submission", async ({ page }) => {
 
   await expect(page.locator(".venue-card")).toHaveCount(1);
   await expect(
-    page.getByRole("heading", { name: "Harbour Community Centre" }),
+    page.getByRole("heading", { name: "Harbour Community Centre" })
   ).toBeVisible();
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Keyword filter: Harbour",
-    }),
+      name: "Remove Keyword filter: Harbour"
+    })
   ).toBeVisible();
 
   // Clearing the search query also removes the submitted keyword filter.
@@ -155,7 +155,7 @@ test("applies keyword search only after submission", async ({ page }) => {
 
   await expect(page.locator(".venue-card")).toHaveCount(4);
   await expect(
-    page.getByRole("button", { name: "Clear all" }),
+    page.getByRole("button", { name: "Clear all" })
   ).toHaveCount(0);
 });
 
@@ -173,21 +173,21 @@ test("applies location filtering only after submission", async ({ page }) => {
 
   await expect(page.locator(".venue-card")).toHaveCount(2);
   await expect(
-    page.getByRole("heading", { name: "Harbour Community Centre" }),
+    page.getByRole("heading", { name: "Harbour Community Centre" })
   ).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Riverside Theatre" }),
+    page.getByRole("heading", { name: "Riverside Theatre" })
   ).toBeVisible();
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Location filter: Queen Street",
-    }),
+      name: "Remove Location filter: Queen Street"
+    })
   ).toBeVisible();
 });
 
 test("removes individual filters and clears all active filters", async ({
-  page,
+  page
 }) => {
   await page.goto("/venues");
 
@@ -202,24 +202,24 @@ test("removes individual filters and clears all active filters", async ({
   await expect(page.locator(".venue-card")).toHaveCount(1);
 
   await page.getByRole("button", {
-    name: "Remove Keyword filter: Harbour",
+    name: "Remove Keyword filter: Harbour"
   }).click();
 
   await expect(page.locator(".venue-card")).toHaveCount(1);
 
   await page.getByRole("button", {
-    name: "Remove Venue type filter: Community Centre",
+    name: "Remove Venue type filter: Community Centre"
   }).click();
 
   await expect(page.locator(".venue-card")).toHaveCount(2);
 
   await page.getByRole("button", {
-    name: "Remove Location filter: Queen Street",
+    name: "Remove Location filter: Queen Street"
   }).click();
 
   await expect(page.locator(".venue-card")).toHaveCount(4);
   await expect(
-    page.getByRole("button", { name: "Clear all" }),
+    page.getByRole("button", { name: "Clear all" })
   ).toHaveCount(0);
 
   // Verify the bulk-clear action independently.
@@ -234,7 +234,7 @@ test("removes individual filters and clears all active filters", async ({
 });
 
 test("shows an empty state when no venues match the filters", async ({
-  page,
+  page
 }) => {
   await page.goto("/venues");
 
@@ -243,31 +243,31 @@ test("shows an empty state when no venues match the filters", async ({
 
   await expect(page.locator(".venue-card")).toHaveCount(0);
   await expect(
-    page.getByText("No venues match your selected filters. Try changing or clearing your filters."),
+    page.getByText("No venues match your selected filters. Try changing or clearing your filters.")
   ).toBeVisible();
 
   await expect(
     page.getByRole("button", {
-      name: "Remove Keyword filter: Nonexistent Venue",
-    }),
+      name: "Remove Keyword filter: Nonexistent Venue"
+    })
   ).toBeVisible();
 });
 
 test("keeps loaded venue layout within the viewport at common screen sizes", async ({
-  page,
+  page
 }) => {
   const viewports = [
     { width: 375, height: 812, layout: "stacked" },
     { width: 768, height: 1024, layout: "stacked" },
     { width: 1000, height: 800, layout: "stacked" },
     { width: 1024, height: 768, layout: "columns" },
-    { width: 1440, height: 900, layout: "columns" },
+    { width: 1440, height: 900, layout: "columns" }
   ];
 
   for (const viewport of viewports) {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     await page.goto("/venues");
@@ -278,7 +278,7 @@ test("keeps loaded venue layout within the viewport at common screen sizes", asy
       const sidebar = document.querySelector(".venues-page__sidebar");
       const results = document.querySelector(".venues-page__results");
       const cards = Array.from(
-        document.querySelectorAll(".venue-card"),
+        document.querySelectorAll(".venue-card")
       );
 
       if (!sidebar || !results || cards.length === 0) {
@@ -293,12 +293,12 @@ test("keeps loaded venue layout within the viewport at common screen sizes", asy
           x: sidebarRect.x,
           y: sidebarRect.y,
           right: sidebarRect.right,
-          bottom: sidebarRect.bottom,
+          bottom: sidebarRect.bottom
         },
         results: {
           x: resultsRect.x,
           y: resultsRect.y,
-          right: resultsRect.right,
+          right: resultsRect.right
         },
         cards: cards.map((card) => {
           const rect = card.getBoundingClientRect();
@@ -306,11 +306,11 @@ test("keeps loaded venue layout within the viewport at common screen sizes", asy
           return {
             left: rect.left,
             right: rect.right,
-            width: rect.width,
+            width: rect.width
           };
         }),
         viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
+        documentWidth: document.documentElement.scrollWidth
       };
     });
 
@@ -318,34 +318,34 @@ test("keeps loaded venue layout within the viewport at common screen sizes", asy
     expect(geometry.results.x).toBeGreaterThanOrEqual(0);
 
     expect(geometry.sidebar.right).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
     expect(geometry.results.right).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
 
     for (const card of geometry.cards) {
       expect(card.width).toBeGreaterThan(0);
       expect(card.left).toBeGreaterThanOrEqual(0);
       expect(card.right).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
 
     if (viewport.layout === "columns") {
       expect(geometry.sidebar.right).toBeLessThanOrEqual(
-        geometry.results.x,
+        geometry.results.x
       );
       expect(
-        Math.abs(geometry.sidebar.y - geometry.results.y),
+        Math.abs(geometry.sidebar.y - geometry.results.y)
       ).toBeLessThanOrEqual(1);
     } else {
       expect(geometry.results.y).toBeGreaterThanOrEqual(
-        geometry.sidebar.bottom,
+        geometry.sidebar.bottom
       );
     }
   }

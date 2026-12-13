@@ -10,13 +10,13 @@ describe("Skeleton", () => {
 
             expect(container.firstChild).toHaveClass(
                 "skeleton",
-                "skeleton--rectangular",
+                "skeleton--rectangular"
             );
         });
 
         it("supports the text variant", () => {
             const { container } = render(
-                <Skeleton variant="text" />,
+                <Skeleton variant="text" />
             );
 
             expect(container.firstChild).toHaveClass("skeleton--text");
@@ -24,11 +24,11 @@ describe("Skeleton", () => {
 
         it("supports the circular variant", () => {
             const { container } = render(
-                <Skeleton variant="circular" />,
+                <Skeleton variant="circular" />
             );
 
             expect(container.firstChild).toHaveClass(
-                "skeleton--circular",
+                "skeleton--circular"
             );
         });
     });
@@ -36,22 +36,22 @@ describe("Skeleton", () => {
     describe("Dimensions and customization", () => {
         it("applies configurable dimensions", () => {
             const { container } = render(
-                <Skeleton width="75%" height="2rem" />,
+                <Skeleton width="75%" height="2rem" />
             );
 
             expect(container.firstChild).toHaveStyle({
                 width: "75%",
-                height: "32px",
+                height: "32px"
             });
         });
 
         it("applies an additional class name", () => {
             const { container } = render(
-                <Skeleton className="event-skeleton__title" />,
+                <Skeleton className="event-skeleton__title" />
             );
 
             expect(container.firstChild).toHaveClass(
-                "event-skeleton__title",
+                "event-skeleton__title"
             );
         });
     });
@@ -62,7 +62,7 @@ describe("Skeleton", () => {
 
             expect(container.firstChild).toHaveAttribute(
                 "aria-hidden",
-                "true",
+                "true"
             );
         });
     });

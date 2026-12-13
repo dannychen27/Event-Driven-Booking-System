@@ -3,7 +3,7 @@ import type { ConcurrentRaceWinner } from "../../types/bookingHoldRace.types";
 
 export const CONCURRENT_RACE_WINNERS = [
     "cancellation",
-    "confirmation",
+    "confirmation"
 ] as const satisfies readonly ConcurrentRaceWinner[];
 
 export const HOLD_STATUS_UPDATE_MATCHER = (query: string): boolean =>

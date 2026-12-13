@@ -1,7 +1,7 @@
 import { BookingsService } from "../../../4. backend/src/bookings/bookings.service";
 import {
     EVENT_NOT_FOUND_MESSAGE,
-    USER_NOT_FOUND_MESSAGE,
+    USER_NOT_FOUND_MESSAGE
 } from "../fixtures/shared/errorMessageFixtures";
 import { BOOKING_RESULT_FIXTURE } from "../fixtures/shared/sharedTestFixtures"
 import {
@@ -14,11 +14,11 @@ import {
     asDatabaseService,
     createMockQuery,
     expectNthQuery,
-    mockTransaction,
+    mockTransaction
 } from "../../utils/testHelpers";
 import type {
     MockTransactionClient,
-    TransactionDatabase,
+    TransactionDatabase
 } from "../../utils/testHelpers";
 
 
@@ -46,7 +46,7 @@ describe("BookingsService.cancelBooking", () => {
         expect(result).toEqual({
             ...BOOKING_RESULT_FIXTURE,
             cancelled_at: "2026-09-06T12:34:56.000Z",
-            status: "cancelled",
+            status: "cancelled"
         });
 
         expect(db.transaction).toHaveBeenCalledTimes(1);
@@ -114,7 +114,7 @@ describe("BookingsService.cancelBooking", () => {
 
         await expect(service.cancelBooking(2, 123))
             .rejects.toThrow(
-                "User 2 is not authorized to cancel booking 123",
+                "User 2 is not authorized to cancel booking 123"
             );
 
         expect(client.query).toHaveBeenCalledTimes(2);
@@ -125,8 +125,8 @@ describe("BookingsService.cancelBooking", () => {
 
         expect(
             client.query.mock.calls.some(([query]) =>
-                query.includes("DELETE FROM bookings"),
-            ),
+                query.includes("DELETE FROM bookings")
+            )
         ).toBe(false);
     });
 

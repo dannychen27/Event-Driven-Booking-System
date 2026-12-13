@@ -13,28 +13,28 @@ describe("Modal", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Test Modal",
-            }),
+                name: "Test Modal"
+            })
         ).toBeInTheDocument();
 
-        expect(screen.getByText("Test message."),)
+        expect(screen.getByText("Test message."))
             .toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Confirm",
-            }),
+                name: "Confirm"
+            })
         ).toBeInTheDocument();
 
         expect(
-            document.querySelector(".modal-body"),
+            document.querySelector(".modal-body")
         ).toContainElement(
             screen.getByRole("heading", {
-                name: "Test Modal",
-            }),
+                name: "Test Modal"
+            })
         );
 
-        expect(document.querySelector(".modal-actions"),)
+        expect(document.querySelector(".modal-actions"))
             .toBeInTheDocument();
     });
 
@@ -46,8 +46,8 @@ describe("Modal", () => {
 
         await user.click(
             screen.getByRole("button", {
-                name: "Confirm",
-            }),
+                name: "Confirm"
+            })
         );
 
         expect(onClick).toHaveBeenCalledOnce();
@@ -58,11 +58,11 @@ describe("Modal", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Test Modal",
-            }),
+                name: "Test Modal"
+            })
         ).toBeInTheDocument();
 
-        expect(document.querySelector(".modal-actions"),)
+        expect(document.querySelector(".modal-actions"))
             .not.toBeInTheDocument();
     });
 });

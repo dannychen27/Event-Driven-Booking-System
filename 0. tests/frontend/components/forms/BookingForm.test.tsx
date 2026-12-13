@@ -12,24 +12,24 @@ describe("BookingForm", () => {
 
         expect(
             screen.getByRole("heading", {
-                name: "Book This Event",
-            }),
+                name: "Book This Event"
+            })
         ).toBeInTheDocument();
 
         expect(
-            screen.getByText("Are you sure you want to book this event?"),
-        ).toBeInTheDocument();
-
-        expect(
-            screen.getByRole("button", {
-                name: "Cancel",
-            }),
+            screen.getByText("Are you sure you want to book this event?")
         ).toBeInTheDocument();
 
         expect(
             screen.getByRole("button", {
-                name: "Book Event",
-            }),
+                name: "Cancel"
+            })
+        ).toBeInTheDocument();
+
+        expect(
+            screen.getByRole("button", {
+                name: "Book Event"
+            })
         ).toBeInTheDocument();
     });
 
@@ -38,7 +38,7 @@ describe("BookingForm", () => {
 
         expect(screen.queryByLabelText("Name")).not.toBeInTheDocument();
         expect(
-            screen.queryByLabelText("Number of Guests"),
+            screen.queryByLabelText("Number of Guests")
         ).not.toBeInTheDocument();
     });
 
@@ -50,8 +50,8 @@ describe("BookingForm", () => {
 
         await user.click(
             screen.getByRole("button", {
-                name: "Book Event",
-            }),
+                name: "Book Event"
+            })
         );
 
         expect(onBookingCreated).toHaveBeenCalledOnce();
@@ -69,10 +69,10 @@ describe("BookingForm", () => {
         renderBookingForm({ onBookingCreated });
 
         const bookButton = screen.getByRole("button", {
-            name: "Book Event",
+            name: "Book Event"
         });
         const cancelButton = screen.getByRole("button", {
-            name: "Cancel",
+            name: "Cancel"
         });
 
         await user.click(bookButton);
@@ -105,8 +105,8 @@ describe("BookingForm", () => {
 
         await user.click(
             screen.getByRole("button", {
-                name: "Cancel",
-            }),
+                name: "Cancel"
+            })
         );
 
         expect(onCancel).toHaveBeenCalledOnce();
@@ -121,8 +121,8 @@ describe("BookingForm", () => {
 
         await user.click(
             screen.getByRole("button", {
-                name: "Cancel",
-            }),
+                name: "Cancel"
+            })
         );
 
         expect(onCancel).toHaveBeenCalledOnce();

@@ -2,34 +2,34 @@ import { describe, expect, it } from "vitest";
 import type { Booking } from "../../../../3. frontend/src/types/bookings/Booking";
 import {
     aiResearchConferenceBookingFixture,
-    torontoTechMeetupBookingFixture,
+    torontoTechMeetupBookingFixture
 } from "../../../fixtures/bookings/bookingFixtures";
 import { filterBookings } from "../../../../3. frontend/src/helpers/bookings/BookingsPageHelpers";
 
 const now = new Date("2026-11-24T12:00:00.000Z");
 
 const pastBooking: Booking = {
-    ...aiResearchConferenceBookingFixture,
+    ...aiResearchConferenceBookingFixture
 };
 
 const futureBooking: Booking = {
     ...torontoTechMeetupBookingFixture,
     id: 3,
     start_time: "2026-11-25T10:00:00.000Z",
-    end_time: "2026-11-25T12:00:00.000Z",
+    end_time: "2026-11-25T12:00:00.000Z"
 };
 
 const boundaryBooking: Booking = {
     ...futureBooking,
     id: 4,
     start_time: "2026-11-24T11:00:00.000Z",
-    end_time: now.toISOString(),
+    end_time: now.toISOString()
 };
 
 const cancelledBooking: Booking = {
     ...pastBooking,
     id: 5,
-    status: "cancelled",
+    status: "cancelled"
 };
 
 describe("filterBookings", () => {
@@ -37,7 +37,7 @@ describe("filterBookings", () => {
         pastBooking,
         futureBooking,
         boundaryBooking,
-        cancelledBooking,
+        cancelledBooking
     ];
 
     it("returns all bookings, including cancelled bookings, for All", () => {
@@ -48,20 +48,20 @@ describe("filterBookings", () => {
         expect(filterBookings(
             [pastBooking, futureBooking, cancelledBooking],
             "cancelled",
-            now,
+            now
         )).toEqual([cancelledBooking]);
     });
 
     it("excludes events ending exactly at now from Upcoming", () => {
         expect(filterBookings(bookings, "upcoming", now)).toEqual([
-            futureBooking,
+            futureBooking
         ]);
     });
 
     it("includes bookings ending exactly at now under Past", () => {
         expect(filterBookings(bookings, "past", now)).toEqual([
             pastBooking,
-            boundaryBooking,
+            boundaryBooking
         ]);
     });
 
@@ -70,41 +70,41 @@ describe("filterBookings", () => {
             ...futureBooking,
             id: 20,
             start_time: "2026-11-24T11:00:00.000Z",
-            end_time: "2026-11-24T13:00:00.000Z",
+            end_time: "2026-11-24T13:00:00.000Z"
         };
         const startsNowBooking: Booking = {
             ...startedBooking,
             id: 21,
-            start_time: now.toISOString(),
+            start_time: now.toISOString()
         };
         const endsNowBooking: Booking = {
             ...startedBooking,
             id: 22,
-            end_time: now.toISOString(),
+            end_time: now.toISOString()
         };
         const upcomingBooking: Booking = {
             ...futureBooking,
             id: 23,
             start_time: "2026-11-24T13:00:00.000Z",
-            end_time: "2026-11-24T14:00:00.000Z",
+            end_time: "2026-11-24T14:00:00.000Z"
         };
 
         expect(filterBookings(
             [startedBooking, startsNowBooking, endsNowBooking, upcomingBooking],
             "upcoming",
-            now,
+            now
         )).toEqual([upcomingBooking]);
 
         expect(filterBookings(
             [startedBooking, startsNowBooking, endsNowBooking, upcomingBooking],
             "happening-now",
-            now,
+            now
         )).toEqual([startedBooking, startsNowBooking]);
 
         expect(filterBookings(
             [startedBooking, startsNowBooking, endsNowBooking, upcomingBooking],
             "past",
-            now,
+            now
         )).toEqual([endsNowBooking]);
     });
 
@@ -112,19 +112,19 @@ describe("filterBookings", () => {
         const invalidStartBooking: Booking = {
             ...futureBooking,
             id: 24,
-            start_time: "not-a-date",
+            start_time: "not-a-date"
         };
         const missingStartBooking = {
             ...futureBooking,
             id: 25,
-            start_time: null,
+            start_time: null
         };
 
         for (const filter of ["upcoming", "happening-now", "past"] as const) {
             expect(filterBookings(
                 [invalidStartBooking, missingStartBooking],
                 filter,
-                now,
+                now
             )).toEqual([]);
         }
     });
@@ -133,12 +133,12 @@ describe("filterBookings", () => {
         expect(filterBookings(
             [cancelledBooking],
             "upcoming",
-            now,
+            now
         )).toEqual([]);
         expect(filterBookings(
             [cancelledBooking],
             "past",
-            now,
+            now
         )).toEqual([]);
     });
 
@@ -146,23 +146,23 @@ describe("filterBookings", () => {
         const invalidBooking: Booking = {
             ...futureBooking,
             id: 6,
-            end_time: "not-a-date",
+            end_time: "not-a-date"
         };
         const missingEndTimeBooking = {
             ...futureBooking,
             id: 7,
-            end_time: undefined,
+            end_time: undefined
         } as unknown as Booking;
 
         expect(filterBookings(
             [invalidBooking, missingEndTimeBooking],
             "upcoming",
-            now,
+            now
         )).toEqual([]);
         expect(filterBookings(
             [invalidBooking, missingEndTimeBooking],
             "past",
-            now,
+            now
         )).toEqual([]);
     });
 });

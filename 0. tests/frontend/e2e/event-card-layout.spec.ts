@@ -7,7 +7,7 @@ const viewportProfiles = [
   { name: "tablet portrait", width: 768, height: 1024 },
   { name: "tablet landscape", width: 1024, height: 768 },
   { name: "desktop", width: 1440, height: 900 },
-  { name: "large desktop", width: 1920, height: 1080 },
+  { name: "large desktop", width: 1920, height: 1080 }
 ];
 
 const themes = ["light", "dark"] as const;
@@ -22,11 +22,11 @@ function expectWithin(
   description: string,
   first: number,
   second: number,
-  tolerance: number,
+  tolerance: number
 ) {
   expect(
     Math.abs(first - second),
-    `${description}: ${first}px versus ${second}px; tolerance ${tolerance}px`,
+    `${description}: ${first}px versus ${second}px; tolerance ${tolerance}px`
   ).toBeLessThanOrEqual(tolerance);
 }
 
@@ -35,7 +35,7 @@ for (const viewport of viewportProfiles) {
     test(`${viewport.name} (${viewport.width}px), ${theme} theme`, async ({ page }) => {
       await page.setViewportSize({
         width: viewport.width,
-        height: viewport.height,
+        height: viewport.height
       });
 
       await page.goto("/");
@@ -53,7 +53,7 @@ for (const viewport of viewportProfiles) {
         fixture.renderEventCardLayoutFixture(selectedTheme);
 
         const loaded = document.querySelector(
-          ".event-card:not(.event-card-skeleton)",
+          ".event-card:not(.event-card-skeleton)"
         );
 
         const skeleton = document.querySelector(".event-card-skeleton");
@@ -68,7 +68,7 @@ for (const viewport of viewportProfiles) {
         const getRect = (
           card: Element,
           cardRect: DOMRect,
-          selector: string,
+          selector: string
         ): Rect => {
           const element = card.querySelector(selector);
 
@@ -81,17 +81,17 @@ for (const viewport of viewportProfiles) {
           return {
             top: rect.top - cardRect.top,
             width: rect.width,
-            height: rect.height,
+            height: rect.height
           };
         };
 
         const getDirectMetadata = (card: Element, label: string) => {
           const rows = Array.from(card.children).filter((child) =>
-            child.classList.contains("card-metadata-label"),
+            child.classList.contains("card-metadata-label")
           );
 
           const row = rows.find((child) =>
-            child.textContent?.includes(label),
+            child.textContent?.includes(label)
           );
 
           if (!row) {
@@ -106,7 +106,7 @@ for (const viewport of viewportProfiles) {
 
         const loadedAction = loaded.querySelector("button");
         const skeletonAction = skeleton.querySelector(
-          ".event-card-skeleton__action",
+          ".event-card-skeleton__action"
         );
 
         if (!loadedAction || !skeletonAction) {
@@ -115,14 +115,14 @@ for (const viewport of viewportProfiles) {
 
         const getElementRect = (
           element: Element,
-          cardRect: DOMRect,
+          cardRect: DOMRect
         ): Rect => {
           const rect = element.getBoundingClientRect();
 
           return {
             top: rect.top - cardRect.top,
             width: rect.width,
-            height: rect.height,
+            height: rect.height
           };
         };
 
@@ -140,7 +140,7 @@ for (const viewport of viewportProfiles) {
             details: getRect(loaded, loadedCardRect, ".event-card-details"),
             date: getElementRect(loadedDate, loadedCardRect),
             attendance: getElementRect(loadedAttendance, loadedCardRect),
-            action: getElementRect(loadedAction, loadedCardRect),
+            action: getElementRect(loadedAction, loadedCardRect)
           },
 
           skeleton: {
@@ -149,20 +149,20 @@ for (const viewport of viewportProfiles) {
             description: getRect(
               skeleton,
               skeletonCardRect,
-              ".event-card-skeleton__description",
+              ".event-card-skeleton__description"
             ),
             details: getRect(skeleton, skeletonCardRect, ".event-card-details"),
             date: getRect(
               skeleton,
               skeletonCardRect,
-              ".event-card-skeleton__date",
+              ".event-card-skeleton__date"
             ),
             attendance: getRect(
               skeleton,
               skeletonCardRect,
-              ".event-card-skeleton__attendance",
+              ".event-card-skeleton__attendance"
             ),
-            action: getElementRect(skeletonAction, skeletonCardRect),
+            action: getElementRect(skeletonAction, skeletonCardRect)
           },
 
           loadedBackground,
@@ -175,7 +175,7 @@ for (const viewport of viewportProfiles) {
           documentWidth: document.documentElement.scrollWidth,
           viewportWidth: window.innerWidth,
           loadedOverflow: loaded.scrollWidth - loaded.clientWidth,
-          skeletonOverflow: skeleton.scrollWidth - skeleton.clientWidth,
+          skeletonOverflow: skeleton.scrollWidth - skeleton.clientWidth
         };
       }, theme);
 
@@ -183,63 +183,63 @@ for (const viewport of viewportProfiles) {
         "Loaded and skeleton card widths",
         geometry.loadedWidth,
         geometry.skeletonWidth,
-        1,
+        1
       );
 
       expectWithin(
         "Image wrapper width",
         geometry.loaded.image.width,
         geometry.skeleton.image.width,
-        1,
+        1
       );
 
       expectWithin(
         "Image wrapper height",
         geometry.loaded.image.height,
         geometry.skeleton.image.height,
-        1,
+        1
       );
 
       expectWithin(
         "Title/header height",
         geometry.loaded.header.height,
         geometry.skeleton.header.height,
-        32,
+        32
       );
 
       expectWithin(
         "Description height",
         geometry.loaded.description.height,
         geometry.skeleton.description.height,
-        48,
+        48
       );
 
       expectWithin(
         "Venue/location section height",
         geometry.loaded.details.height,
         geometry.skeleton.details.height,
-        32,
+        32
       );
 
       expectWithin(
         "Date section height",
         geometry.loaded.date.height,
         geometry.skeleton.date.height,
-        32,
+        32
       );
 
       expectWithin(
         "Attendance section height",
         geometry.loaded.attendance.height,
         geometry.skeleton.attendance.height,
-        32,
+        32
       );
 
       expectWithin(
         "Booking action height",
         geometry.loaded.action.height,
         geometry.skeleton.action.height,
-        12,
+        12
       );
 
       const sections: Array<keyof typeof geometry.loaded> = [
@@ -249,7 +249,7 @@ for (const viewport of viewportProfiles) {
         "details",
         "date",
         "attendance",
-        "action",
+        "action"
       ];
 
       for (let index = 0; index < sections.length - 1; index += 1) {
@@ -268,7 +268,7 @@ for (const viewport of viewportProfiles) {
           `${current} to ${next} spacing`,
           loadedGap,
           skeletonGap,
-          16,
+          16
         );
       }
 
@@ -276,11 +276,11 @@ for (const viewport of viewportProfiles) {
       expect(geometry.loadedBackground).toBe(geometry.skeletonBackground);
 
       expect(geometry.appWidth).toBeLessThanOrEqual(
-        geometry.appClientWidth + 1,
+        geometry.appClientWidth + 1
       );
 
       expect(geometry.documentWidth).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
 
       expect(geometry.loadedOverflow).toBeLessThanOrEqual(1);

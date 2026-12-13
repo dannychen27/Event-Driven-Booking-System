@@ -1,6 +1,6 @@
 import {
     ConflictException,
-    NotFoundException,
+    NotFoundException
 } from "@nestjs/common";
 import type { PoolClient } from "pg";
 
@@ -10,14 +10,14 @@ import {
     BOOKING_SERVICE_INTEGRATION_EVENT_IDS,
     BOOKING_SERVICE_INTEGRATION_EVENT_LIST,
     BOOKING_SERVICE_INTEGRATION_EVENTS,
-    BOOKING_SERVICE_INTEGRATION_USERS,
+    BOOKING_SERVICE_INTEGRATION_USERS
 } from "../fixtures/bookings/bookingServiceFixtures";
 import {
-    expectOneFulfilledAndOneRejected,
+    expectOneFulfilledAndOneRejected
 } from "../helpers/bookingServiceIntegrationTestHelpers";
 import {
     createConflictCheckBarrier,
-    createSynchronizedClient,
+    createSynchronizedClient
 } from "../helpers/bookingConcurrencyTestHelpers";
 import { failTransactionAfterQuery } from "./helpers/databaseTestHelpers";
 
@@ -43,8 +43,8 @@ describe("booking operations", () => {
                     event.venue_id,
                     event.start_time,
                     event.end_time,
-                    event.capacity,
-                ],
+                    event.capacity
+                ]
             );
         }
     });
@@ -57,34 +57,34 @@ describe("booking operations", () => {
                   AND operation = 'create_booking'
                   AND idempotency_key LIKE 'booking-operations-%';
             `,
-            [BOOKING_SERVICE_INTEGRATION_USERS.primary],
+            [BOOKING_SERVICE_INTEGRATION_USERS.primary]
         );
 
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
     });
 
     afterAll(async () => {
         await db.query(
-            `DELETE FROM booking_holds WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM booking_holds WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM bookings WHERE event_id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM bookings WHERE event_id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.query(
-            `DELETE FROM events WHERE id = ANY($1::int[])`,
-            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS],
+            "DELETE FROM events WHERE id = ANY($1::int[])",
+            [BOOKING_SERVICE_INTEGRATION_EVENT_IDS]
         );
 
         await db.onModuleDestroy();
@@ -98,20 +98,20 @@ describe("booking operations", () => {
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const result = await db.query(
-            `SELECT id, user_id, event_id FROM bookings WHERE id = $1`,
-            [booking.id],
+            "SELECT id, user_id, event_id FROM bookings WHERE id = $1",
+            [booking.id]
         );
 
         expect(result.rows).toEqual([
             expect.objectContaining({
                 id: booking.id,
                 user_id: userId,
-                event_id: eventId,
-            }),
+                event_id: eventId
+            })
         ]);
     });
 
@@ -123,13 +123,13 @@ describe("booking operations", () => {
         const firstBooking = await service.createBooking(
             userId,
             eventId,
-            idempotencyKey,
+            idempotencyKey
         );
 
         const replayedBooking = await service.createBooking(
             userId,
             eventId,
-            idempotencyKey,
+            idempotencyKey
         );
 
         const expectedBooking = JSON.parse(JSON.stringify(firstBooking));
@@ -142,7 +142,7 @@ describe("booking operations", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
@@ -156,13 +156,13 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: expectedBooking,
+            response_body: expectedBooking
         });
     });
 
@@ -184,14 +184,14 @@ describe("booking operations", () => {
             WHERE user_id = $1
               AND event_id = ANY($2::int[]);
         `,
-            [userId, [firstEventId, secondEventId]],
+            [userId, [firstEventId, secondEventId]]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
         expect(bookingResult.rows[0]).toMatchObject({
             id: firstBooking.id,
             user_id: userId,
-            event_id: firstEventId,
+            event_id: firstEventId
         });
 
         const idempotencyResult = await db.query(
@@ -202,13 +202,13 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: JSON.parse(JSON.stringify(firstBooking)),
+            response_body: JSON.parse(JSON.stringify(firstBooking))
         });
     });
 
@@ -233,22 +233,22 @@ describe("booking operations", () => {
                   AND operation = 'create_booking'
                   AND idempotency_key = $2;
             `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(failedRequestResult.rows).toHaveLength(0);
 
         // Free the capacity and retry with the exact same key.
         await db.query(
-            `DELETE FROM bookings WHERE id = $1;`,
-            [blockerBooking.id],
+            "DELETE FROM bookings WHERE id = $1;",
+            [blockerBooking.id]
         );
 
         const booking = await service.createBooking(userId, eventId, idempotencyKey);
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const bookingResult = await db.query(
@@ -258,7 +258,7 @@ describe("booking operations", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
@@ -272,13 +272,13 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: JSON.parse(JSON.stringify(booking)),
+            response_body: JSON.parse(JSON.stringify(booking))
         });
     });
 
@@ -290,7 +290,7 @@ describe("booking operations", () => {
 
         const restoreFailureInjection = failTransactionAfterQuery(db, {
             matches: (query: string) => query.includes("INSERT INTO idempotency_requests"),
-            error: injectedError,
+            error: injectedError
         });
 
         try {
@@ -308,7 +308,7 @@ describe("booking operations", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(0);
@@ -321,7 +321,7 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(0);
@@ -331,7 +331,7 @@ describe("booking operations", () => {
 
         expect(booking).toMatchObject({
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const retryBookingResult = await db.query(
@@ -341,7 +341,7 @@ describe("booking operations", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(retryBookingResult.rows).toHaveLength(1);
@@ -355,7 +355,7 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(retryIdempotencyResult.rows).toHaveLength(1);
@@ -368,7 +368,7 @@ describe("booking operations", () => {
 
         const [firstBooking, secondBooking] = await Promise.all([
             service.createBooking(userId, eventId, idempotencyKey),
-            service.createBooking(userId, eventId, idempotencyKey),
+            service.createBooking(userId, eventId, idempotencyKey)
         ]);
 
         const expectedBooking = JSON.parse(JSON.stringify(firstBooking));
@@ -382,14 +382,14 @@ describe("booking operations", () => {
             WHERE user_id = $1
               AND event_id = $2;
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(bookingResult.rows).toHaveLength(1);
         expect(bookingResult.rows[0]).toMatchObject({
             id: firstBooking.id,
             user_id: userId,
-            event_id: eventId,
+            event_id: eventId
         });
 
         const idempotencyResult = await db.query(
@@ -400,13 +400,13 @@ describe("booking operations", () => {
               AND operation = 'create_booking'
               AND idempotency_key = $2;
         `,
-            [userId, idempotencyKey],
+            [userId, idempotencyKey]
         );
 
         expect(idempotencyResult.rows).toHaveLength(1);
         expect(idempotencyResult.rows[0]).toMatchObject({
             response_status: 201,
-            response_body: expectedBooking,
+            response_body: expectedBooking
         });
     });
 
@@ -419,7 +419,7 @@ describe("booking operations", () => {
             INSERT INTO bookings (user_id, event_id)
             VALUES ($1, $2);
         `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         await expect(
@@ -428,10 +428,10 @@ describe("booking operations", () => {
                 INSERT INTO bookings (user_id, event_id)
                 VALUES ($1, $2);
             `,
-                [userId, eventId],
-            ),
+                [userId, eventId]
+            )
         ).rejects.toMatchObject({
-            code: "23505",
+            code: "23505"
         });
 
         const result = await db.query(
@@ -441,7 +441,7 @@ describe("booking operations", () => {
                 WHERE user_id = $1
                   AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -458,11 +458,11 @@ describe("booking operations", () => {
                         INSERT INTO bookings (user_id, event_id)
                         VALUES ($1, $2);
                     `,
-                    [userId, eventId],
+                    [userId, eventId]
                 );
 
                 throw new Error("forced transaction failure");
-            }),
+            })
         ).rejects.toThrow("forced transaction failure");
 
         const result = await db.query(
@@ -471,7 +471,7 @@ describe("booking operations", () => {
                 FROM bookings
                 WHERE user_id = $1 AND event_id = $2;
             `,
-            [userId, eventId],
+            [userId, eventId]
         );
 
         expect(result.rows).toEqual([]);
@@ -480,29 +480,29 @@ describe("booking operations", () => {
     it("allows only one concurrent booking when capacity is one", async () => {
         const eventId = BOOKING_SERVICE_INTEGRATION_EVENTS.capacityOne.id;
         const [primaryUser, secondaryUser] = Object.values(
-            BOOKING_SERVICE_INTEGRATION_USERS,
+            BOOKING_SERVICE_INTEGRATION_USERS
         );
 
         const results = await Promise.allSettled([
             service.createBooking(primaryUser, eventId),
-            service.createBooking(secondaryUser, eventId),
+            service.createBooking(secondaryUser, eventId)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
 
         const rejectedResult = results.find(
             (result): result is PromiseRejectedResult =>
-                result.status === "rejected",
+                result.status === "rejected"
         );
 
         expect(rejectedResult?.reason).toBeInstanceOf(ConflictException);
         expect(rejectedResult?.reason.message).toBe(
-            `Event ${eventId} is fully booked`,
+            `Event ${eventId} is fully booked`
         );
 
         const result = await db.query(
-            `SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed'`,
-            [eventId],
+            "SELECT id FROM bookings WHERE event_id = $1 AND status = 'confirmed'",
+            [eventId]
         );
 
         expect(result.rows).toHaveLength(1);
@@ -516,7 +516,7 @@ describe("booking operations", () => {
 
         const results = await Promise.allSettled([
             service.cancelBooking(userId, booking.id),
-            service.cancelBooking(userId, booking.id),
+            service.cancelBooking(userId, booking.id)
         ]);
 
         expectOneFulfilledAndOneRejected(results);
@@ -524,21 +524,21 @@ describe("booking operations", () => {
         expect(results.find(result => result.status === "rejected"))
             .toEqual(
                 expect.objectContaining({
-                    reason: expect.any(NotFoundException),
-                }),
+                    reason: expect.any(NotFoundException)
+                })
             );
 
         const result = await db.query(
-            `SELECT id, status, cancelled_at FROM bookings WHERE id = $1`,
-            [booking.id],
+            "SELECT id, status, cancelled_at FROM bookings WHERE id = $1",
+            [booking.id]
         );
 
         expect(result.rows).toEqual([
             {
                 id: booking.id,
                 status: "cancelled",
-                cancelled_at: expect.any(Date),
-            },
+                cancelled_at: expect.any(Date)
+            }
         ]);
     });
 
@@ -555,19 +555,19 @@ describe("booking operations", () => {
 
         transactionSpy.mockImplementation(
             async <T>(
-                callback: (client: PoolClient) => Promise<T>,
+                callback: (client: PoolClient) => Promise<T>
             ): Promise<T> => {
                 return originalTransaction(client =>
-                    callback(createSynchronizedClient(client, waitAtBarrier)),
+                    callback(createSynchronizedClient(client, waitAtBarrier))
                 );
-            },
+            }
         );
 
         let results: PromiseSettledResult<Awaited<ReturnType<typeof service.createBooking>>>[];
         try {
             results = await Promise.allSettled([
                 service.createBooking(userId, eventA.id),
-                service.createBooking(userId, eventB.id),
+                service.createBooking(userId, eventB.id)
             ]);
         } finally {
             transactionSpy.mockRestore();
@@ -577,8 +577,8 @@ describe("booking operations", () => {
 
         expect(results.find(result => result.status === "rejected")).toEqual(
             expect.objectContaining({
-                reason: expect.any(ConflictException),
-            }),
+                reason: expect.any(ConflictException)
+            })
         );
 
         const result = await db.query(
@@ -589,7 +589,7 @@ describe("booking operations", () => {
               AND event_id = ANY($2::int[])
               AND status = 'confirmed';
         `,
-            [userId, [eventA.id, eventB.id]],
+            [userId, [eventA.id, eventB.id]]
         );
 
         expect(result.rows).toHaveLength(1);

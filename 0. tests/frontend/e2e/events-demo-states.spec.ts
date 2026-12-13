@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 async function trackEventsRequests(
-  page: Page,
+  page: Page
 ) {
   let eventsRequests = 0;
 
@@ -27,7 +27,7 @@ test("demoState=loading holds the loading skeleton without fetching events", asy
 
   await expect(page.locator(".events-page")).toHaveAttribute(
     "aria-busy",
-    "true",
+    "true"
   );
   await expect(page.getByText("Loading events...")).toBeVisible();
   await expect(page.locator(".event-card-skeleton")).toHaveCount(3);
@@ -41,13 +41,13 @@ test("demoState=empty renders the empty state without fetching events", async ({
   await page.goto("/events?demoState=empty");
 
   await expect(
-    page.getByText("No upcoming events"),
+    page.getByText("No upcoming events")
   ).toBeVisible();
 
   await expect(
     page.getByText(
-      "Your events are still available, but we couldn't check which ones you've booked.",
-    ),
+      "Your events are still available, but we couldn't check which ones you've booked."
+    )
   ).toHaveCount(0);
 
   expect(getEventsRequests()).toBe(0);
@@ -60,12 +60,12 @@ test("demoState=error renders the full-page error without fetching events", asyn
 
   await expect(
     page.getByRole("heading", {
-      name: "We couldn't load the events.",
-    }),
+      name: "We couldn't load the events."
+    })
   ).toBeVisible();
 
   await expect(
-    page.getByRole("button", { name: "Try again" }),
+    page.getByRole("button", { name: "Try again" })
   ).toBeVisible();
 
   expect(getEventsRequests()).toBe(0);

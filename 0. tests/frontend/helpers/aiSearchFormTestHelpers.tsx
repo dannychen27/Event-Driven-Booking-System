@@ -6,7 +6,7 @@ import AiSearchForm from "../../../3. frontend/src/components/forms/AiSearchForm
 
 export function renderAiSearchForm({
     query = "",
-    searching = false,
+    searching = false
 }: {
     query?: string;
     searching?: boolean;
@@ -22,13 +22,13 @@ export function renderAiSearchForm({
             onQueryChange={onQueryChange}
             onSearch={onSearch}
             onClearQuery={onClearQuery}
-        />,
+        />
     );
 
     return {
         ...renderResult,
         onQueryChange,
         onSearch,
-        onClearQuery,
+        onClearQuery
     };
 }

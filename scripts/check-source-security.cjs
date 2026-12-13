@@ -18,7 +18,7 @@ const PRIVATE_FRONTEND_ENV_NAMES = [
   "PGPASSWORD",
   "PGUSER",
   "AWS_SECRET_ACCESS_KEY",
-  "RENDER_API_KEY",
+  "RENDER_API_KEY"
 ];
 
 const PLACEHOLDER_PATTERN =
@@ -32,8 +32,8 @@ const CREDENTIAL_PATTERNS = [
   ["PEM private key", /-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/],
   [
     "Credential-bearing PostgreSQL URL",
-    /\bpostgres(?:ql)?:\/\/[^/\s:@]+:[^@\s]+@/i,
-  ],
+    /\bpostgres(?:ql)?:\/\/[^/\s:@]+:[^@\s]+@/i
+  ]
 ];
 
 const SECRET_ASSIGNMENT =
@@ -72,7 +72,7 @@ function findSecretAssignments(content) {
 
 function findPrivateFrontendNames(content) {
   return PRIVATE_FRONTEND_ENV_NAMES.filter((name) =>
-    new RegExp(`\\b${name}\\b`).test(content),
+    new RegExp(`\\b${name}\\b`).test(content)
   );
 }
 
@@ -81,61 +81,61 @@ function selfTest() {
     [
       "detects a Google API key",
       () => findCredentialPatterns("const key = AIza" + "A".repeat(35))
-        .includes("Google API key"),
+        .includes("Google API key")
     ],
     [
       "detects a credential-bearing PostgreSQL URL",
       () => findCredentialPatterns(
-        "postgresql://user:" + "real-password@db.example.net/app",
-      ).includes("Credential-bearing PostgreSQL URL"),
+        "postgresql://user:" + "real-password@db.example.net/app"
+      ).includes("Credential-bearing PostgreSQL URL")
     ],
     [
       "detects a hardcoded secret assignment",
       () => findSecretAssignments(
-        'GEMINI_' + 'API_KEY = "' + "real-secret-value-12345" + '"',
-      ).includes("GEMINI_API_KEY"),
+        "GEMINI_" + 'API_KEY = "' + "real-secret-value-12345" + '"'
+      ).includes("GEMINI_API_KEY")
     ],
     [
       "detects a lowercase password assignment",
       () => findSecretAssignments(
-        'password = "' + "real-password-value-12345" + '"',
-      ).includes("password"),
+        'password = "' + "real-password-value-12345" + '"'
+      ).includes("password")
     ],
     [
       "detects an AWS access key",
       () => findCredentialPatterns("AKIA" + "A".repeat(16))
-        .includes("AWS access key"),
+        .includes("AWS access key")
     ],
     [
       "detects a GitHub token",
       () => findCredentialPatterns("ghp_" + "A".repeat(35))
-        .includes("GitHub token"),
+        .includes("GitHub token")
     ],
     [
       "detects a PEM private key header",
       () => findCredentialPatterns(
-        "-----BEGIN " + "PRIVATE KEY-----",
-      ).includes("PEM private key"),
+        "-----BEGIN " + "PRIVATE KEY-----"
+      ).includes("PEM private key")
     ],
     [
       "ignores a placeholder secret assignment",
-      () => findSecretAssignments('GEMINI_TEST_API_KEY = "test-api-key"').length === 0,
+      () => findSecretAssignments('GEMINI_TEST_API_KEY = "test-api-key"').length === 0
     ],
     [
       "detects a real secret containing the substring test",
       () => findSecretAssignments(
-        'GEMINI_' + 'API_KEY = "contest-secret-value-12345"',
-      ).includes("GEMINI_API_KEY"),
+        "GEMINI_" + 'API_KEY = "contest-secret-value-12345"'
+      ).includes("GEMINI_API_KEY")
     ],
     [
       "detects a private frontend environment name",
       () => findPrivateFrontendNames("const url = process.env.DATABASE_URL")
-        .includes("DATABASE_URL"),
+        .includes("DATABASE_URL")
     ],
     [
       "allows public frontend API configuration",
-      () => findPrivateFrontendNames("import.meta.env.VITE_API_BASE_URL").length === 0,
-    ],
+      () => findPrivateFrontendNames("import.meta.env.VITE_API_BASE_URL").length === 0
+    ]
   ];
 
   let failures = 0;
@@ -164,8 +164,8 @@ const trackedFiles = execFileSync(
   ["ls-files", "--cached", "--others", "--exclude-standard", "-z"],
   {
     cwd: root,
-    encoding: "utf8",
-  },
+    encoding: "utf8"
+  }
 ).split("\0").filter(Boolean);
 
 const findings = [];
@@ -200,7 +200,7 @@ for (const relativePath of trackedFiles) {
 
     for (const name of findPrivateFrontendNames(content)) {
       findings.push(
-        `${relativePath}: backend-only environment variable reference (${name})`,
+        `${relativePath}: backend-only environment variable reference (${name})`
       );
     }
   }

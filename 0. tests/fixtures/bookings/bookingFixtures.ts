@@ -9,7 +9,7 @@ export const aiResearchConferenceBookingFixture = {
     start_time: "2026-09-11T14:00:00Z",
     end_time: "2026-09-11T17:00:00Z",
     venue_name: "Toronto Convention Centre",
-    venue_address: "255 Front Street West",
+    venue_address: "255 Front Street West"
 };
 
 export const torontoTechMeetupBookingFixture = {
@@ -23,10 +23,10 @@ export const torontoTechMeetupBookingFixture = {
     start_time: "2026-09-10T18:00:00Z",
     end_time: "2026-09-10T20:00:00Z",
     venue_name: "Innovation Hub",
-    venue_address: "100 King Street West",
+    venue_address: "100 King Street West"
 };
 
 export const bookingHistoryFixture = [
     torontoTechMeetupBookingFixture,
-    aiResearchConferenceBookingFixture,
+    aiResearchConferenceBookingFixture
 ];

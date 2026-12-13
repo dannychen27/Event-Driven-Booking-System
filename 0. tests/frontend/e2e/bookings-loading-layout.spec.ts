@@ -8,35 +8,35 @@ const viewportProfiles = [
   { name: "tablet portrait", width: 768, height: 1024, columns: 2 },
   { name: "tablet landscape", width: 1024, height: 768, columns: 2 },
   { name: "desktop", width: 1440, height: 900, columns: 2 },
-  { name: "large desktop", width: 1920, height: 1080, columns: 2 },
+  { name: "large desktop", width: 1920, height: 1080, columns: 2 }
 ] as const;
 
 for (const viewport of viewportProfiles) {
   test(`${viewport.name} (${viewport.width}px)`, async ({ page }) => {
     await page.setViewportSize({
       width: viewport.width,
-      height: viewport.height,
+      height: viewport.height
     });
 
     await page.goto("/bookings?skeleton=bookings");
 
     await expect(page.locator(".bookings-page")).toHaveAttribute(
       "aria-busy",
-      "true",
+      "true"
     );
     await expect(page.locator(".skeleton-loading__cards")).toBeVisible();
     await expect(page.locator(".booking-card-skeleton")).toHaveCount(3);
     await expect(
-      page.locator(".booking-filters-skeleton__item"),
+      page.locator(".booking-filters-skeleton__item")
     ).toHaveCount(5);
     await expect(
-      page.locator(".booking-time-format-skeleton__item"),
+      page.locator(".booking-time-format-skeleton__item")
     ).toHaveCount(2);
 
     const geometry = await page.evaluate(() => {
       const grid = document.querySelector(".skeleton-loading__cards");
       const cards = Array.from(
-        document.querySelectorAll(".booking-card-skeleton"),
+        document.querySelectorAll(".booking-card-skeleton")
       );
 
       if (!grid || cards.length !== 3) {
@@ -46,16 +46,16 @@ for (const viewport of viewportProfiles) {
       const gridRect = grid.getBoundingClientRect();
       const cardRects = cards.map((card) => card.getBoundingClientRect());
       const filterItems = Array.from(
-        document.querySelectorAll(".booking-filters-skeleton__item"),
+        document.querySelectorAll(".booking-filters-skeleton__item")
       );
       const filterRects = filterItems.map((item) =>
-        item.getBoundingClientRect(),
+        item.getBoundingClientRect()
       );
       const toggleItems = Array.from(
-        document.querySelectorAll(".booking-time-format-skeleton__item"),
+        document.querySelectorAll(".booking-time-format-skeleton__item")
       );
       const toggleRects = toggleItems.map((item) =>
-        item.getBoundingClientRect(),
+        item.getBoundingClientRect()
       );
 
       return {
@@ -68,12 +68,12 @@ for (const viewport of viewportProfiles) {
         cardLefts: cardRects.map((rect) => rect.left),
         cardRights: cardRects.map((rect) => rect.right),
         viewportWidth: window.innerWidth,
-        documentWidth: document.documentElement.scrollWidth,
+        documentWidth: document.documentElement.scrollWidth
       };
     });
 
     const distinctColumns = new Set(
-      geometry.cardLefts.map((left) => Math.round(left)),
+      geometry.cardLefts.map((left) => Math.round(left))
     );
 
     expect(distinctColumns.size).toBe(viewport.columns);
@@ -84,13 +84,13 @@ for (const viewport of viewportProfiles) {
 
     for (const cardRight of geometry.cardRights) {
       expect(cardRight).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
 
     for (const filterRight of geometry.filterRights) {
       expect(filterRight).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
 
@@ -100,7 +100,7 @@ for (const viewport of viewportProfiles) {
 
     for (const toggleRight of geometry.toggleRights) {
       expect(toggleRight).toBeLessThanOrEqual(
-        geometry.viewportWidth + 1,
+        geometry.viewportWidth + 1
       );
     }
 
@@ -109,10 +109,10 @@ for (const viewport of viewportProfiles) {
     }
 
     expect(geometry.gridWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth,
+      geometry.viewportWidth
     );
     expect(geometry.documentWidth).toBeLessThanOrEqual(
-      geometry.viewportWidth + 1,
+      geometry.viewportWidth + 1
     );
   });
 }
