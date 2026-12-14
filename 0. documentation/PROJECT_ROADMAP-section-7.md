@@ -147,15 +147,50 @@ Compared with the recorded `main` lint baseline:
 
 #### Prettier Verification
 
-- [x] Ran `prettier --check .` using the repository's root Prettier configuration and `.prettierignore`.
-- [x] Confirmed that 334 files still report formatting differences.
-- [ ] Repository-wide formatting remediation remains outstanding.
+- [x] Applied repository-wide Prettier formatting in controlled batches.
+- [x] Standardized formatting across backend and frontend source files.
+- [x] Standardized formatting across tests, documentation, API documentation, and shared code.
+- [x] Standardized formatting across developer tooling, configuration, and the coverage dashboard.
+- [x] Reviewed formatting changes separately from functional changes.
+- [x] Removed the obsolete nested frontend testing package.
 
-The remaining findings span documentation, backend and frontend source files, tests, configuration files, and scripts. Formatting changes should be applied in controlled batches and reviewed rather than indiscriminately rewriting the entire repository.
+The initial formatting audit identified 334 files with formatting differences. Remediation was performed in controlled batches rather than through a single repository-wide write. The frontend audit initially identified 131 files, substantially more than the backend audit's 8 files.
+
+#### Shell and SQL Linting
+
+- [x] Ran ShellCheck across shell scripts; no findings were reported.
+- [x] Verified shell formatting with shfmt; no formatting differences remained.
+- [x] Ran SQLFluff against all 15 SQL files using the PostgreSQL dialect; no violations were reported.
+- [x] Added ShellCheck and shfmt to staged-file automation.
+- [x] Added SQLFluff formatting and linting to staged-file automation.
+- [x] Added a reusable SQLFluff wrapper and repository configuration.
+
+#### Pre-Commit Automation
+
+- [x] Configured `.githooks/pre-commit` to invoke `lint-staged`.
+- [x] Added staged shell-script formatting and linting.
+- [x] Added staged SQL formatting and linting.
+- [x] Smoke-tested the actual pre-commit hook with staged shell and SQL files.
+- [x] Verified the hook completes successfully for both file types.
+- [x] Documented tool prerequisites, installation instructions, and configuration in `GIT_HOOKS.md`.
+
+#### Additional Repository Improvements
+
+- [x] Added shared VS Code workspace settings and editor configuration.
+- [x] Improved test type safety and resolved remaining ESLint issues.
+- [x] Reduced unnecessary output from automated tests.
+- [x] Separated integration and E2E database setup scripts.
+- [x] Ran `npm run verify:json` successfully.
+- [x] Verified `git diff --check` passes.
+- [x] Merged the completed repository-wide cleanup through PR #56 on December 13, 2026.
 
 #### Notes
 
-- ESLint verification establishes a clean result for the checked files on this branch; it does not establish repository-wide Prettier compliance.
-- Prettier's 334-file result is a snapshot taken after adding `.prettierignore`.
-- `.editorconfig` and `.prettierignore` were committed and pushed separately from the outstanding formatting remediation.
+- Section 7.3 preserves the initial ESLint baseline of 12,409 errors and zero warnings following the formatting-rule restoration.
+- The earlier `main` baseline of 990 backend errors and 6 frontend warnings is a separate historical measurement.
+- An intermediate ESLint verification reported zero errors and zero warnings across 69 backend files and 91 frontend files; this is not a fresh post-merge repository-wide measurement.
+- The 334-file Prettier result represents the initial formatting audit, not the final repository state.
+- Formatting remediation was completed through controlled batches, with separate commits covering the major repository areas.
+- ShellCheck, shfmt, SQLFluff, and staged-file hook verification results above reflect the completed tooling checks.
+- Record exact final ESLint and repository-wide Prettier totals only after capturing a fresh post-merge verification run.
 - The original ESLint baseline in Section 7.3 remains preserved as a historical measurement.

@@ -64,3 +64,21 @@ This section records project-wide implementation decisions that should guide fut
 - Do not interpret zero results for pricing-constrained queries as evidence of semantic retrieval failure.
 - Defer pricing support until ticket pricing becomes an explicit product requirement.
 - If implemented, introduce the necessary data model, query interpretation, structured filtering, and regression coverage together.
+
+### 6.7 Repository Formatting, Linting, and Developer Tooling
+
+- Use the root Prettier configuration as the shared formatting standard across the repository.
+- Preserve the established formatting conventions, including double quotes, no trailing commas, and a print width of 100 where applicable.
+- Use `.editorconfig` to standardize UTF-8 encoding, LF line endings, final newlines, and tab-based indentation with a width of 2.
+- Keep shared VS Code workspace settings under version control so contributors use consistent editor defaults.
+- Use ESLint for JavaScript and TypeScript static analysis; do not treat formatting alone as a substitute for linting.
+- Use `lint-staged` with the repository's `.githooks/pre-commit` hook to run applicable formatting and linting against staged files, avoiding unnecessary repository-wide checks on every commit.
+- Use Prettier for supported source, documentation, configuration, and style files.
+- Use shfmt for shell-script formatting and ShellCheck for shell-script static analysis.
+- Use SQLFluff with the PostgreSQL dialect for SQL formatting and linting.
+- Keep SQLFluff configuration in `.sqlfluff`; use tab indentation with a width of 2.
+- Use `scripts/sqlfluff.sh` as the shared SQLFluff executable resolver. Support `SQLFLUFF_BIN`, PATH lookup, and the documented user virtual-environment location.
+- Document external tool prerequisites and installation instructions in `0. documentation/GIT_HOOKS.md`.
+- Keep generated files, dependencies, build output, and other excluded artifacts out of routine formatting checks through the appropriate ignore configuration.
+- Apply repository-wide formatting changes in controlled batches and review diffs rather than indiscriminately rewriting files.
+- When adding new file types or tooling, update the staged-file workflow and its documentation together.

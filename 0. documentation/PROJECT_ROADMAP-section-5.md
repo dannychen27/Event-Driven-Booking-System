@@ -1054,3 +1054,43 @@ loading/error-state, persistence, and deployment checks completed for this miles
 - [x] The deployed application uses the intended production database and showcase data.
 - [x] Core browsing, search, booking, cancellation, and persistence workflows pass production smoke testing.
 - [x] Production configuration and deployment instructions are documented.
+
+### 5.39 Repository-Wide Code Quality and Developer Workflow Standardization
+
+**Priority:** Medium
+
+**Status:** Completed
+
+**Related PR:** #56 — `chore: standardize repository tooling, formatting, and linting`
+
+Standardized code quality, formatting, and developer workflows across the repository, replacing inconsistent manual practices with shared configuration and automated staged-file checks.
+
+**Implementation**
+
+- [x] Establish consistent Prettier and ESLint configuration and formatting conventions.
+- [x] Apply standardized formatting across backend and frontend source code.
+- [x] Apply standardized formatting across tests, documentation, API documentation, and shared code.
+- [x] Apply standardized formatting across developer tooling, configuration, and the coverage dashboard.
+- [x] Apply formatting in controlled batches and review changes rather than performing an indiscriminate repository-wide rewrite.
+- [x] Resolve repository ESLint issues and improve automated test type safety.
+- [x] Remove the obsolete nested frontend testing package.
+- [x] Add shared VS Code workspace settings and editor configuration.
+- [x] Add staged-file formatting and linting automation through Git hooks and `lint-staged`.
+- [x] Integrate ESLint and Prettier into the staged-file workflow.
+- [x] Integrate ShellCheck and shfmt for shell scripts.
+- [x] Integrate SQLFluff formatting and PostgreSQL linting for SQL files.
+- [x] Add SQLFluff configuration and a reusable executable wrapper.
+- [x] Document Git hook prerequisites, installation instructions, and tooling configuration.
+- [x] Reduce unnecessary automated test output.
+- [x] Separate integration and E2E database setup scripts.
+- [x] Verify staged shell and SQL files pass the pre-commit workflow.
+
+**Definition of Done**
+
+- [x] Repository formatting conventions are documented and consistently configured.
+- [x] Shared editor settings are tracked in source control.
+- [x] Staged-file checks automatically format and lint supported file types.
+- [x] Shell and SQL linting tools are integrated into the developer workflow.
+- [x] The updated workflow has been smoke-tested.
+- [x] Required GitHub Actions CI checks pass for the merged pull request.
+- [x] Changes are merged into `main` through PR #56.
