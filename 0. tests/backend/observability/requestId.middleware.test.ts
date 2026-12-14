@@ -1,106 +1,158 @@
-import { EventEmitter } from 'node:events';
-import type { NextFunction, Request, Response } from 'express';
+import { EventEmitter } from "node:events";
+import type { NextFunction, Request, Response } from "express";
 
-import { RequestContextService } from '../../../4. backend/src/observability/request-context.service';
-import { RequestIdMiddleware } from '../../../4. backend/src/observability/request-id.middleware';
-import { StructuredLogger } from '../../../4. backend/src/observability/structured-logger';
+import { RequestContextService } from "../../../4. backend/src/observability/request-context.service";
+import { RequestIdMiddleware } from "../../../4. backend/src/observability/request-id.middleware";
+import { StructuredLogger } from "../../../4. backend/src/observability/structured-logger";
 
-describe('RequestIdMiddleware', () => {
-    let middleware: RequestIdMiddleware;
-    let requestContext: RequestContextService;
-    let logger: StructuredLogger;
-    let request: Request;
-    let response: Response;
-    let next: jest.MockedFunction<NextFunction>;
+const getGeneratedRequestId = (
+	setHeaderMock: jest.Mock<ReturnType<Response["setHeader"]>, Parameters<Response["setHeader"]>>
+): string => {
+	const call = setHeaderMock.mock.calls[0];
 
-    beforeEach(() => {
-        requestContext = new RequestContextService();
+	if (!call || typeof call[1] !== "string") {
+		throw new Error("Expected response to receive a string request ID");
+	}
 
-        logger = {
-            log: jest.fn(),
-        } as unknown as StructuredLogger;
+	return call[1];
+};
 
-        middleware = new RequestIdMiddleware(requestContext, logger);
+type RequestCompletionLog = {
+	event: string;
+	requestId: string;
+	method: string;
+	path: string;
+	statusCode: number;
+	durationMs: number;
+};
 
-        request = {
-            get: jest.fn().mockReturnValue(undefined),
-            method: 'GET',
-            path: '/events',
-        } as unknown as Request;
+describe("RequestIdMiddleware", () => {
+	let middleware: RequestIdMiddleware;
+	let requestContext: RequestContextService;
+	let logger: StructuredLogger;
+	let loggerLogMock: jest.Mock<void, [message: RequestCompletionLog]>;
+	let request: Request;
+	let requestGetMock: jest.Mock<ReturnType<Request["get"]>, Parameters<Request["get"]>>;
+	let response: Response;
+	let setHeaderMock: jest.Mock<
+		ReturnType<Response["setHeader"]>,
+		Parameters<Response["setHeader"]>
+	>;
+	let next: jest.MockedFunction<NextFunction>;
+	let originalNodeEnv: string | undefined;
 
-        const responseEmitter = new EventEmitter();
+	beforeEach(() => {
+		originalNodeEnv = process.env.NODE_ENV;
+		requestContext = new RequestContextService();
 
-        response = responseEmitter as unknown as Response;
-        response.statusCode = 200;
-        response.setHeader = jest.fn();
+		loggerLogMock = jest.fn<void, [message: RequestCompletionLog]>();
+		logger = {
+			log: loggerLogMock
+		} as unknown as StructuredLogger;
 
-        next = jest.fn();
-    });
+		middleware = new RequestIdMiddleware(requestContext, logger);
 
-    it('should preserve a valid incoming request ID', () => {
-        (request.get as jest.Mock).mockReturnValue('client-request-123');
+		requestGetMock = jest
+			.fn<ReturnType<Request["get"]>, Parameters<Request["get"]>>()
+			.mockReturnValue(undefined);
+		request = {
+			get: requestGetMock,
+			method: "GET",
+			path: "/events"
+		} as unknown as Request;
 
-        middleware.use(request, response, next);
+		const responseEmitter = new EventEmitter();
 
-        expect(response.setHeader).toHaveBeenCalledWith(
-            'X-Request-ID',
-            'client-request-123',
-        );
-        expect(next).toHaveBeenCalledTimes(1);
-    });
+		response = responseEmitter as unknown as Response;
+		response.statusCode = 200;
+		setHeaderMock = jest.fn<ReturnType<Response["setHeader"]>, Parameters<Response["setHeader"]>>();
+		response.setHeader = setHeaderMock;
 
-    it('should generate a UUID when the request ID is missing', () => {
-        middleware.use(request, response, next);
+		next = jest.fn();
+	});
 
-        const requestId = (response.setHeader as jest.Mock).mock.calls[0][1];
+	afterEach(() => {
+		if (originalNodeEnv === undefined) {
+			delete process.env.NODE_ENV;
+		} else {
+			process.env.NODE_ENV = originalNodeEnv;
+		}
+	});
 
-        expect(requestId).toMatch(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-        );
-    });
+	it("should preserve a valid incoming request ID", () => {
+		requestGetMock.mockReturnValue("client-request-123");
 
-    it('should generate a UUID when the incoming request ID is invalid', () => {
-        (request.get as jest.Mock).mockReturnValue('invalid request ID!');
+		middleware.use(request, response, next);
 
-        middleware.use(request, response, next);
+		expect(setHeaderMock.mock.calls).toContainEqual(["X-Request-ID", "client-request-123"]);
+		expect(next).toHaveBeenCalledTimes(1);
+	});
 
-        const requestId = (response.setHeader as jest.Mock).mock.calls[0][1];
+	it("should generate a UUID when the request ID is missing", () => {
+		middleware.use(request, response, next);
 
-        expect(requestId).not.toBe('invalid request ID!');
-        expect(requestId).toMatch(
-            /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
-        );
-    });
+		const requestId = getGeneratedRequestId(setHeaderMock);
 
-    it('should establish the request context before calling next', () => {
-        (request.get as jest.Mock).mockReturnValue('request-context-123');
+		expect(requestId).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+		);
+	});
 
-        next.mockImplementation(() => {
-            expect(requestContext.getRequestId()).toBe('request-context-123');
-        });
+	it("should generate a UUID when the incoming request ID is invalid", () => {
+		requestGetMock.mockReturnValue("invalid request ID!");
 
-        middleware.use(request, response, next);
+		middleware.use(request, response, next);
 
-        expect(next).toHaveBeenCalledTimes(1);
-    });
+		const requestId = getGeneratedRequestId(setHeaderMock);
 
-    it('should log request completion with the response status and duration', () => {
-        (request.get as jest.Mock).mockReturnValue('request-completion-123');
+		expect(requestId).not.toBe("invalid request ID!");
+		expect(requestId).toMatch(
+			/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
+		);
+	});
 
-        middleware.use(request, response, next);
+	it("should establish the request context before calling next", () => {
+		requestGetMock.mockReturnValue("request-context-123");
 
-        response.statusCode = 201;
-        response.emit('finish');
+		next.mockImplementation(() => {
+			expect(requestContext.getRequestId()).toBe("request-context-123");
+		});
 
-        expect(logger.log).toHaveBeenCalledWith(
-            expect.objectContaining({
-                event: 'http.request.completed',
-                requestId: 'request-completion-123',
-                method: 'GET',
-                path: '/events',
-                statusCode: 201,
-                durationMs: expect.any(Number),
-            }),
-        );
-    });
+		middleware.use(request, response, next);
+
+		expect(next).toHaveBeenCalledTimes(1);
+	});
+
+	it("should log request completion with the response status and duration", () => {
+		process.env.NODE_ENV = "production";
+		requestGetMock.mockReturnValue("request-completion-123");
+
+		middleware.use(request, response, next);
+
+		response.statusCode = 201;
+		response.emit("finish");
+
+		expect(loggerLogMock.mock.calls).toHaveLength(1);
+
+		const completionLog = loggerLogMock.mock.calls[0]?.[0];
+
+		expect(completionLog).toMatchObject({
+			event: "http.request.completed",
+			requestId: "request-completion-123",
+			method: "GET",
+			path: "/events",
+			statusCode: 201
+		});
+
+		expect(completionLog?.durationMs).toEqual(expect.any(Number));
+	});
+
+	it("should suppress request completion logs in test mode", () => {
+		process.env.NODE_ENV = "test";
+
+		middleware.use(request, response, next);
+		response.emit("finish");
+
+		expect(loggerLogMock).not.toHaveBeenCalled();
+	});
 });

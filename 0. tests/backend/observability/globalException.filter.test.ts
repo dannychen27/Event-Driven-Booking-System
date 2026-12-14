@@ -1,153 +1,164 @@
-import { ArgumentsHost, HttpException } from '@nestjs/common';
-import { BaseExceptionFilter, HttpAdapterHost } from '@nestjs/core';
+import { ArgumentsHost, HttpException } from "@nestjs/common";
+import { BaseExceptionFilter, HttpAdapterHost } from "@nestjs/core";
 
-import { GlobalExceptionFilter } from '../../../4. backend/src/observability/global-exception.filter';
-import { RequestContextService } from '../../../4. backend/src/observability/request-context.service';
-import { StructuredLogger } from '../../../4. backend/src/observability/structured-logger';
+import { GlobalExceptionFilter } from "../../../4. backend/src/observability/global-exception.filter";
+import { RequestContextService } from "../../../4. backend/src/observability/request-context.service";
+import { StructuredLogger } from "../../../4. backend/src/observability/structured-logger";
 
-describe('GlobalExceptionFilter', () => {
-    let filter: GlobalExceptionFilter;
-    let logger: StructuredLogger;
-    let requestContext: RequestContextService;
-    let baseCatchSpy: jest.SpyInstance;
+type ErrorLogPayload = {
+	event: string;
+	requestId: string | undefined;
+	method: string;
+	path: string;
+	statusCode: number;
+	errorName: string;
+	stack?: string;
+};
 
-    const request = {
-        method: 'GET',
-        path: '/events/123',
-    };
+describe("GlobalExceptionFilter", () => {
+	let filter: GlobalExceptionFilter;
+	let logger: StructuredLogger;
+	let loggerErrorMock: jest.Mock<void, [ErrorLogPayload]>;
+	let caughtException: unknown;
+	let requestContext: RequestContextService;
+	let baseCatchSpy: jest.SpyInstance<void, [exception: unknown, host: ArgumentsHost]>;
 
-    const host = {
-        switchToHttp: () => ({
-            getRequest: () => request,
-        }),
-    } as unknown as ArgumentsHost;
+	const request = {
+		method: "GET",
+		path: "/events/123"
+	};
 
-    beforeEach(() => {
-        logger = {
-            error: jest.fn(),
-        } as unknown as StructuredLogger;
+	const host = {
+		switchToHttp: () => ({
+			getRequest: () => request
+		})
+	} as unknown as ArgumentsHost;
 
-        requestContext = new RequestContextService();
+	beforeEach(() => {
+		loggerErrorMock = jest.fn<void, [ErrorLogPayload]>();
+		logger = {
+			error: loggerErrorMock
+		} as unknown as StructuredLogger;
 
-        const adapterHost = {
-            httpAdapter: {},
-        } as HttpAdapterHost;
+		requestContext = new RequestContextService();
 
-        filter = new GlobalExceptionFilter(
-            adapterHost,
-            logger,
-            requestContext,
-        );
+		const adapterHost = {
+			httpAdapter: {}
+		} as HttpAdapterHost;
 
-        baseCatchSpy = jest
-            .spyOn(BaseExceptionFilter.prototype, 'catch')
-            .mockImplementation(() => undefined);
-    });
+		filter = new GlobalExceptionFilter(adapterHost, logger, requestContext);
 
-    afterEach(() => {
-        jest.restoreAllMocks();
-    });
+		caughtException = undefined;
 
-    it.each([400, 403, 404, 409])(
-        'should not log expected HTTP %i exceptions',
-        (statusCode) => {
-            const exception = new HttpException(
-                'Expected client error',
-                statusCode,
-            );
+		baseCatchSpy = jest
+			.spyOn(BaseExceptionFilter.prototype, "catch")
+			.mockImplementation((exception: unknown) => {
+				caughtException = exception;
+			});
+	});
 
-            filter.catch(exception, host);
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
 
-            expect(logger.error).not.toHaveBeenCalled();
-            expect(baseCatchSpy).toHaveBeenCalledWith(exception, host);
-        },
-    );
+	const expectInternalServerError = () => {
+		expect(caughtException).toBeInstanceOf(HttpException);
 
-    it('should log HTTP 5xx exceptions with request context', () => {
-        requestContext.run('request-500', () => {
-            const exception = new HttpException(
-                'Internal server error',
-                500,
-            );
+		if (!(caughtException instanceof HttpException)) {
+			throw new Error("Expected BaseExceptionFilter to receive an HttpException");
+		}
 
-            filter.catch(exception, host);
+		expect(caughtException.getStatus()).toBe(500);
+	};
 
-            expect(logger.error).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-500',
-                    method: 'GET',
-                    path: '/events/123',
-                    statusCode: 500,
-                    errorName: 'HttpException',
-                    stack: expect.any(String),
-                }),
-            );
+	it.each([400, 403, 404, 409])("should not log expected HTTP %i exceptions", (statusCode) => {
+		const exception = new HttpException("Expected client error", statusCode);
 
-            expect(baseCatchSpy).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    message: 'Internal server error',
-                }),
-                host,
-            );
-            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
-            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
-        });
-    });
+		filter.catch(exception, host);
 
-    it('should log unexpected errors with their stack trace', () => {
-        requestContext.run('request-unexpected-error', () => {
-            const exception = new Error('Unexpected failure');
+		expect(loggerErrorMock).not.toHaveBeenCalled();
+		expect(baseCatchSpy.mock.calls).toContainEqual([exception, host]);
+	});
 
-            filter.catch(exception, host);
+	it("should log HTTP 5xx exceptions with request context", () => {
+		requestContext.run("request-500", () => {
+			const exception = new HttpException("Internal server error", 500);
 
-            expect(logger.error).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-unexpected-error',
-                    method: 'GET',
-                    path: '/events/123',
-                    statusCode: 500,
-                    errorName: 'Error',
-                    stack: exception.stack,
-                }),
-            );
+			filter.catch(exception, host);
 
-            expect(baseCatchSpy).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    message: 'Internal server error',
-                }),
-                host,
-            );
-            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
-            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
-        });
-    });
+			expect(loggerErrorMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					event: "http.request.failed",
+					requestId: "request-500",
+					method: "GET",
+					path: "/events/123",
+					statusCode: 500,
+					errorName: "HttpException"
+				})
+			);
+			expect(loggerErrorMock.mock.calls[0]?.[0].stack).toEqual(expect.any(String));
 
-    it('should handle non-Error thrown values safely', () => {
-        requestContext.run('request-unknown-error', () => {
-            filter.catch('unexpected thrown value', host);
+			expect(baseCatchSpy.mock.calls).toContainEqual([
+				expect.objectContaining({
+					message: "Internal server error"
+				}),
+				host
+			]);
+			expectInternalServerError();
+		});
+	});
 
-            expect(logger.error).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    event: 'http.request.failed',
-                    requestId: 'request-unknown-error',
-                    method: 'GET',
-                    path: '/events/123',
-                    statusCode: 500,
-                    errorName: 'UnknownError',
-                    stack: undefined,
-                }),
-            );
+	it("should log unexpected errors with their stack trace", () => {
+		requestContext.run("request-unexpected-error", () => {
+			const exception = new Error("Unexpected failure");
 
-            expect(baseCatchSpy).toHaveBeenCalledWith(
-                expect.objectContaining({
-                    message: 'Internal server error',
-                }),
-                host,
-            );
-            expect(baseCatchSpy.mock.calls[0][0]).toBeInstanceOf(HttpException);
-            expect((baseCatchSpy.mock.calls[0][0] as HttpException).getStatus()).toBe(500);
-        });
-    });
+			filter.catch(exception, host);
+
+			expect(loggerErrorMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					event: "http.request.failed",
+					requestId: "request-unexpected-error",
+					method: "GET",
+					path: "/events/123",
+					statusCode: 500,
+					errorName: "Error",
+					stack: exception.stack
+				})
+			);
+
+			expect(baseCatchSpy.mock.calls).toContainEqual([
+				expect.objectContaining({
+					message: "Internal server error"
+				}),
+				host
+			]);
+			expectInternalServerError();
+		});
+	});
+
+	it("should handle non-Error thrown values safely", () => {
+		requestContext.run("request-unknown-error", () => {
+			filter.catch("unexpected thrown value", host);
+
+			expect(loggerErrorMock).toHaveBeenCalledWith(
+				expect.objectContaining({
+					event: "http.request.failed",
+					requestId: "request-unknown-error",
+					method: "GET",
+					path: "/events/123",
+					statusCode: 500,
+					errorName: "UnknownError",
+					stack: undefined
+				})
+			);
+
+			expect(baseCatchSpy.mock.calls).toContainEqual([
+				expect.objectContaining({
+					message: "Internal server error"
+				}),
+				host
+			]);
+			expectInternalServerError();
+		});
+	});
 });

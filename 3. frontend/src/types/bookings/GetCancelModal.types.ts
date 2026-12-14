@@ -1,5 +1,5 @@
 export interface GetCancelModalButtonsParams {
-    isCancelling: boolean;
-    onKeepBooking: () => void;
-    onCancelBooking: () => void;
+	isCancelling: boolean;
+	onKeepBooking: () => void;
+	onCancelBooking: () => void;
 }

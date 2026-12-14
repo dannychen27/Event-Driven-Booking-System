@@ -10,6 +10,5 @@
 
 ### ChatGPT Project Instructions
 
-- [ ] Add the terminal and development workflow conventions documented here to the ChatGPT Project instructions, 
-so they persist across future project conversations.
-
+- [ ] Add the terminal and development workflow conventions documented here to the ChatGPT Project instructions,
+      so they persist across future project conversations.

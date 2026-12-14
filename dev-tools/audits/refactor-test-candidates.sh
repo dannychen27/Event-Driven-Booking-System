@@ -1,4 +1,3 @@
-
 #!/usr/bin/env bash
 set -euo pipefail
 
@@ -17,74 +16,74 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 resolve_backend_root() {
-  local requested_path="$1"
+	local requested_path="$1"
 
-  if [[ "$requested_path" != /* ]]; then
-    requested_path="$REPO_ROOT/$requested_path"
-  fi
+	if [[ "$requested_path" != /* ]]; then
+		requested_path="$REPO_ROOT/$requested_path"
+	fi
 
-  printf '%s\n' "$requested_path"
+	printf '%s\n' "$requested_path"
 }
 
 if [[ "${1:-}" == "--self-test" ]]; then
-  printf '\n=== Shell Path Self-Tests ===\n'
+	printf '\n=== Shell Path Self-Tests ===\n'
 
-  TEST_ROOT="$(mktemp -d)"
-  trap 'rm -rf "$TEST_ROOT"' EXIT
+	TEST_ROOT="$(mktemp -d)"
+	trap 'rm -rf "$TEST_ROOT"' EXIT
 
-  mkdir -p "$TEST_ROOT/0. tests/backend"
+	mkdir -p "$TEST_ROOT/0. tests/backend"
 
-  DEFAULT_ROOT="$(resolve_backend_root "0. tests/backend")"
-  EXPECTED_DEFAULT="$REPO_ROOT/0. tests/backend"
+	DEFAULT_ROOT="$(resolve_backend_root "0. tests/backend")"
+	EXPECTED_DEFAULT="$REPO_ROOT/0. tests/backend"
 
-  if [[ "$DEFAULT_ROOT" == "$EXPECTED_DEFAULT" ]]; then
-    printf 'PASS: Default path resolves from repository root.\n'
-  else
-    printf 'FAIL: Default path resolution.\n' >&2
-    exit 1
-  fi
+	if [[ "$DEFAULT_ROOT" == "$EXPECTED_DEFAULT" ]]; then
+		printf 'PASS: Default path resolves from repository root.\n'
+	else
+		printf 'FAIL: Default path resolution.\n' >&2
+		exit 1
+	fi
 
-  RELATIVE_ROOT="$(resolve_backend_root "0. tests/backend")"
+	RELATIVE_ROOT="$(resolve_backend_root "0. tests/backend")"
 
-  if [[ "$RELATIVE_ROOT" == "$DEFAULT_ROOT" ]]; then
-    printf 'PASS: Explicit relative path resolves from repository root.\n'
-  else
-    printf 'FAIL: Explicit relative path resolution.\n' >&2
-    exit 1
-  fi
+	if [[ "$RELATIVE_ROOT" == "$DEFAULT_ROOT" ]]; then
+		printf 'PASS: Explicit relative path resolves from repository root.\n'
+	else
+		printf 'FAIL: Explicit relative path resolution.\n' >&2
+		exit 1
+	fi
 
-  ABSOLUTE_ROOT="$(resolve_backend_root "$TEST_ROOT/0. tests/backend")"
+	ABSOLUTE_ROOT="$(resolve_backend_root "$TEST_ROOT/0. tests/backend")"
 
-  if [[ "$ABSOLUTE_ROOT" == "$TEST_ROOT/0. tests/backend" ]]; then
-    printf 'PASS: Absolute paths remain unchanged.\n'
-  else
-    printf 'FAIL: Absolute path resolution.\n' >&2
-    exit 1
-  fi
+	if [[ "$ABSOLUTE_ROOT" == "$TEST_ROOT/0. tests/backend" ]]; then
+		printf 'PASS: Absolute paths remain unchanged.\n'
+	else
+		printf 'FAIL: Absolute path resolution.\n' >&2
+		exit 1
+	fi
 
-  INVALID_ROOT="$(resolve_backend_root "$TEST_ROOT/does-not-exist")"
+	INVALID_ROOT="$(resolve_backend_root "$TEST_ROOT/does-not-exist")"
 
-  if [[ ! -d "$INVALID_ROOT" ]]; then
-    printf 'PASS: Nonexistent directories are rejected.\n'
-  else
-    printf 'FAIL: Invalid directory unexpectedly exists.\n' >&2
-    exit 1
-  fi
+	if [[ ! -d "$INVALID_ROOT" ]]; then
+		printf 'PASS: Nonexistent directories are rejected.\n'
+	else
+		printf 'FAIL: Invalid directory unexpectedly exists.\n' >&2
+		exit 1
+	fi
 
-  printf '\nAll shell path tests passed.\n'
-  exit 0
+	printf '\nAll shell path tests passed.\n'
+	exit 0
 fi
 
 if [[ $# -ge 1 ]]; then
-  BACKEND_ROOT="$(resolve_backend_root "$1")"
+	BACKEND_ROOT="$(resolve_backend_root "$1")"
 else
-  BACKEND_ROOT="$(resolve_backend_root "0. tests/backend")"
+	BACKEND_ROOT="$(resolve_backend_root "0. tests/backend")"
 fi
 
 if [[ ! -d "$BACKEND_ROOT" ]]; then
-  printf 'ERROR: Backend test directory not found:\n%s\n' "$BACKEND_ROOT" >&2
-  printf 'Usage: bash refactor-test-candidates.sh "0. tests/backend"\n' >&2
-  exit 1
+	printf 'ERROR: Backend test directory not found:\n%s\n' "$BACKEND_ROOT" >&2
+	printf 'Usage: bash refactor-test-candidates.sh "0. tests/backend"\n' >&2
+	exit 1
 fi
 
 export BACKEND_ROOT

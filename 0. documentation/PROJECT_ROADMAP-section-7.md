@@ -66,7 +66,7 @@ Follow-up work from this audit is tracked in Section 3:
 
 Further observability, prompt-injection testing, and expanded provider-error handling remain tracked as optional follow-up work in Section 3.
 
-### Local development data-loading verification (2026-11-29)
+### 7.2 Local development data-loading verification (2026-11-29)
 
 - [x] Applied migration 005 (`cancelled_at` column) to the local `booking_system_showcase` database.
 - [x] Applied migration 006 (synthetic timestamps for historical cancelled bookings) to the local `booking_system_showcase` database.
@@ -79,7 +79,83 @@ Further observability, prompt-injection testing, and expanded provider-error han
 - [x] Resolved the local data-loading issue caused by the showcase database missing migrations 005 and 006.
 
 Notes:
+
 - These migrations were applied to the local showcase database only. Production Neon was not modified.
 - Backfilled cancellation timestamps for historical records are synthetic estimates, not verified audit timestamps.
 - No application source-code changes were required to resolve this issue.
 - Migrations 005 and 006 were already committed in `e45db21` (`feature: Persist booking cancellation timestamps`).
+
+### 7.3 Initial ESLint Baseline (December 12, 2026)
+
+**Related commit:** `style: standardize Prettier and ESLint formatting rules`
+
+**Scope:** Initial repository-wide ESLint run after restoring consistent double-quote and trailing-comma rules across the root, frontend, and backend configurations.
+
+#### Baseline Results
+
+| Metric                                            | Result |
+| ------------------------------------------------- | -----: |
+| Total ESLint errors                               | 12,409 |
+| Total ESLint warnings                             |      0 |
+| Potentially auto-fixable errors                   | 12,224 |
+| Errors not identified as potentially auto-fixable |    185 |
+
+#### Notable Findings
+
+- The initial run reported 12,409 errors and zero warnings.
+- 12,224 errors were identified by ESLint as potentially fixable using `--fix`.
+- One reported finding was an unexpected trailing comma in `site/coverage.js` at line 21, column 36.
+- These results establish the pre-cleanup lint baseline following restoration of the formatting rules.
+
+**Notes:**
+
+- These figures represent the initial lint run, not the final state of the repository.
+- Potentially auto-fixable findings have not been independently verified as safe to fix.
+- Subsequent lint cleanup and verification should be measured against this baseline.
+
+### 7.4 Repository-Wide Linting and Formatting Audit (December 13, 2026)
+
+**Branch:** `chore/autoformatting-linting`
+
+**Scope:** Verify ESLint compliance across the backend and frontend packages, assess repository-wide Prettier formatting compliance, and compare formatting configuration against `feature/ai-orchestration` to identify missing tooling improvements.
+
+#### Configuration Updates
+
+- [x] Added `.editorconfig` to standardize UTF-8 encoding, LF line endings, final newlines, and tab-based indentation with a width of 2.
+- [x] Added `.prettierignore` to exclude dependencies, generated build output, test artifacts, coverage results, benchmark results, and package-manager lockfiles.
+- [x] Preserved the existing explicit `.prettierrc` settings, including `printWidth: 100`.
+- [x] Preserved the existing ESLint–Prettier integration.
+- [x] Confirmed package-level lint scripts and ESLint/Prettier dependencies were equivalent between the compared branches.
+
+#### ESLint Verification
+
+| Package   | Files Checked | Errors | Warnings |
+| --------- | ------------: | -----: | -------: |
+| Backend   |            69 |      0 |        0 |
+| Frontend  |            91 |      0 |        0 |
+| **Total** |       **160** |  **0** |    **0** |
+
+- [x] Verified backend ESLint with the repository's backend TypeScript file pattern.
+- [x] Verified frontend ESLint across the frontend package.
+- [x] Confirmed both checks ran without `--fix`; no source files were modified.
+
+Compared with the recorded `main` lint baseline:
+
+- Backend errors decreased from 990 to 0.
+- Frontend warnings decreased from 6 to 0.
+- Total recorded errors and warnings decreased from 996 to 0.
+
+#### Prettier Verification
+
+- [x] Ran `prettier --check .` using the repository's root Prettier configuration and `.prettierignore`.
+- [x] Confirmed that 334 files still report formatting differences.
+- [ ] Repository-wide formatting remediation remains outstanding.
+
+The remaining findings span documentation, backend and frontend source files, tests, configuration files, and scripts. Formatting changes should be applied in controlled batches and reviewed rather than indiscriminately rewriting the entire repository.
+
+#### Notes
+
+- ESLint verification establishes a clean result for the checked files on this branch; it does not establish repository-wide Prettier compliance.
+- Prettier's 334-file result is a snapshot taken after adding `.prettierignore`.
+- `.editorconfig` and `.prettierignore` were committed and pushed separately from the outstanding formatting remediation.
+- The original ESLint baseline in Section 7.3 remains preserved as a historical measurement.

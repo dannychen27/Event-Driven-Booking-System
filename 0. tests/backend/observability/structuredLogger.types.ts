@@ -1,5 +1,5 @@
 export type LogOutputSpy = {
-    mock: {
-        calls: unknown[][];
-    };
+	mock: {
+		calls: unknown[][];
+	};
 };

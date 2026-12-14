@@ -21,6 +21,7 @@ These improvements are useful follow-up work but are not prerequisites for compl
 Improve the reliability of Gemini-powered natural-language event search.
 
 **Completed evaluation (December 3, 2026):**
+
 - [x] Build a 50-case regression benchmark covering structured output, temporal interpretation, and semantic intent.
 - [x] Create an independent 35-query holdout suite.
 - [x] Verify all 35 holdout queries produce schema-valid output.
@@ -28,6 +29,7 @@ Improve the reliability of Gemini-powered natural-language event search.
 - [x] Refine relative-year interpretation and add focused prompt regression assertions.
 
 **Optional follow-up:**
+
 - [ ] Expand temporal edge-case coverage, including daylight-saving transitions and less common date expressions.
 - [ ] Improve missing API-key messaging and normalize unexpected provider errors.
 - [ ] Add deeper tests for ambiguity, invalid model output, provider failures, timeouts, and zero-result searches.
@@ -195,6 +197,7 @@ Explore payment support for paid events using Stripe. This should be a separate 
 - [ ] Verify the application continues to support free events without requiring payment.
 
 **Implementation constraints:**
+
 - Do not introduce payment processing merely for résumé keywords.
 - Keep free-event booking behavior intact.
 - Use Stripe-hosted or Stripe-approved payment collection rather than handling raw card details.
@@ -285,6 +288,7 @@ Explore a centralized settings experience for user-configurable preferences and 
 - [ ] Validate AI-generated translations before displaying them to users.
 
 **Constraints:**
+
 - Avoid settings that do not meaningfully improve the user experience.
 - Avoid unnecessary backend complexity for preferences that can be stored locally.
 - Preserve sensible defaults when a preference has not been configured.
@@ -310,6 +314,7 @@ Evaluate aggregate analytics only when they support a clear event-discovery or a
 - [ ] Evaluate whether an administrative dashboard is justified by actual usage.
 
 **Constraints:**
+
 - Keep product usage analytics distinct from provider latency, error rates, and other operational observability.
 - Avoid collecting unnecessary user query data.
 - Do not introduce analytics without a clear user-facing or operational purpose.
@@ -325,6 +330,7 @@ RAG and embeddings are tracked under the active AI Orchestration and RAG workstr
 - [ ] Consider expanded evaluation tooling and reporting beyond existing regression benchmarks.
 
 **Constraints:**
+
 - Define the specific search limitation each enhancement is intended to address.
 - Preserve existing search correctness, validation, and privacy requirements.
 - Avoid introducing additional infrastructure without a demonstrated benefit.

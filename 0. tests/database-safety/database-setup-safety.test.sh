@@ -22,7 +22,7 @@ export PATH="$MOCK_BIN:$PATH"
 # ============================================================
 
 for command in dropdb createdb psql; do
-  cat > "$MOCK_BIN/$command" <<'MOCK'
+	cat >"$MOCK_BIN/$command" <<'MOCK'
 #!/bin/bash
 
 printf '%s' "$(basename "$0")" >> "$COMMAND_LOG"
@@ -43,10 +43,11 @@ if [[ "${MOCK_FAIL_COMMAND:-}" == "$(basename "$0")" ]] &&
 fi
 MOCK
 
-  chmod +x "$MOCK_BIN/$command"
+	chmod +x "$MOCK_BIN/$command"
 done
 
 E2E_SCRIPT="$PROJECT_ROOT/0. tests/end-to-end/setup-e2e-db.sh"
+INTEGRATION_SCRIPT="$PROJECT_ROOT/0. tests/end-to-end/setup-integration-db.sh"
 DEV_SCRIPT="$PROJECT_ROOT/2. data model/setup.sh"
 
 # ============================================================
@@ -62,20 +63,20 @@ COMMAND_STATUS=0
 # ============================================================
 
 pass() {
-  echo "PASS: $1"
-  PASS_COUNT=$((PASS_COUNT + 1))
+	echo "PASS: $1"
+	PASS_COUNT=$((PASS_COUNT + 1))
 }
 
 fail() {
-  echo "FAIL: $1"
-  FAIL_COUNT=$((FAIL_COUNT + 1))
+	echo "FAIL: $1"
+	FAIL_COUNT=$((FAIL_COUNT + 1))
 }
 
 print_summary() {
-  echo
-  echo "===== RESULTS ====="
-  echo "Passed: $PASS_COUNT"
-  echo "Failed: $FAIL_COUNT"
+	echo
+	echo "===== RESULTS ====="
+	echo "Passed: $PASS_COUNT"
+	echo "Failed: $FAIL_COUNT"
 }
 
 # ============================================================
@@ -83,24 +84,24 @@ print_summary() {
 # ============================================================
 
 reset_logs() {
-  : > "$COMMAND_LOG"
-  : > "$STDOUT_LOG"
-  : > "$STDERR_LOG"
+	: >"$COMMAND_LOG"
+	: >"$STDOUT_LOG"
+	: >"$STDERR_LOG"
 }
 
 run_command() {
-  if "$@" >"$STDOUT_LOG" 2>"$STDERR_LOG"; then
-    COMMAND_STATUS=0
-  else
-    COMMAND_STATUS=$?
-  fi
+	if "$@" >"$STDOUT_LOG" 2>"$STDERR_LOG"; then
+		COMMAND_STATUS=0
+	else
+		COMMAND_STATUS=$?
+	fi
 }
 
 run_command_with_failure() {
-  local failing_command="$1"
-  shift
+	local failing_command="$1"
+	shift
 
-  MOCK_FAIL_COMMAND="$failing_command" run_command "$@"
+	MOCK_FAIL_COMMAND="$failing_command" run_command "$@"
 }
 
 # ============================================================
@@ -108,118 +109,117 @@ run_command_with_failure() {
 # ============================================================
 
 assert_exit_code() {
-  local description="$1"
-  local expected="$2"
-  local actual="$3"
+	local description="$1"
+	local expected="$2"
+	local actual="$3"
 
-  if [[ "$actual" -eq "$expected" ]]; then
-    pass "$description"
-  else
-    fail "$description (expected exit $expected, got $actual)"
-  fi
+	if [[ "$actual" -eq "$expected" ]]; then
+		pass "$description"
+	else
+		fail "$description (expected exit $expected, got $actual)"
+	fi
 }
 
 assert_output_contains() {
-  local description="$1"
-  local file="$2"
-  local expected="$3"
+	local description="$1"
+	local file="$2"
+	local expected="$3"
 
-  if grep -Fq -- "$expected" "$file"; then
-    pass "$description"
-  else
-    fail "$description (expected output to contain: $expected)"
-  fi
+	if grep -Fq -- "$expected" "$file"; then
+		pass "$description"
+	else
+		fail "$description (expected output to contain: $expected)"
+	fi
 }
 
 assert_output_not_contains() {
-  local description="$1"
-  local file="$2"
-  local unexpected="$3"
+	local description="$1"
+	local file="$2"
+	local unexpected="$3"
 
-  if grep -Fq -- "$unexpected" "$file"; then
-    fail "$description (unexpected output: $unexpected)"
-  else
-    pass "$description"
-  fi
+	if grep -Fq -- "$unexpected" "$file"; then
+		fail "$description (unexpected output: $unexpected)"
+	else
+		pass "$description"
+	fi
 }
 
 assert_log_empty() {
-  local description="$1"
+	local description="$1"
 
-  if [[ ! -s "$COMMAND_LOG" ]]; then
-    pass "$description"
-  else
-    fail "$description (database commands were invoked)"
-    cat "$COMMAND_LOG"
-  fi
+	if [[ ! -s "$COMMAND_LOG" ]]; then
+		pass "$description"
+	else
+		fail "$description (database commands were invoked)"
+		cat "$COMMAND_LOG"
+	fi
 }
 
 assert_log_equals() {
-  local description="$1"
-  local expected="$2"
+	local description="$1"
+	local expected="$2"
 
-  if diff -u <(printf '%s\n' "$expected") "$COMMAND_LOG"; then
-    pass "$description"
-  else
-    fail "$description (command log did not match)"
-  fi
+	if diff -u <(printf '%s\n' "$expected") "$COMMAND_LOG"; then
+		pass "$description"
+	else
+		fail "$description (command log did not match)"
+	fi
 }
 
 assert_log_contains() {
-  local description="$1"
-  local expected="$2"
+	local description="$1"
+	local expected="$2"
 
-  if grep -Fq -- "$expected" "$COMMAND_LOG"; then
-    pass "$description"
-  else
-    fail "$description (command log did not contain: $expected)"
-  fi
+	if grep -Fq -- "$expected" "$COMMAND_LOG"; then
+		pass "$description"
+	else
+		fail "$description (command log did not contain: $expected)"
+	fi
 }
 
 assert_log_line_count() {
-  local description="$1"
-  local expected="$2"
-  local actual
+	local description="$1"
+	local expected="$2"
+	local actual
 
-  actual="$(wc -l < "$COMMAND_LOG" | tr -d ' ')"
+	actual="$(wc -l <"$COMMAND_LOG" | tr -d ' ')"
 
-  if [[ "$actual" -eq "$expected" ]]; then
-    pass "$description"
-  else
-    fail "$description (expected $expected commands, got $actual)"
-  fi
+	if [[ "$actual" -eq "$expected" ]]; then
+		pass "$description"
+	else
+		fail "$description (expected $expected commands, got $actual)"
+	fi
 }
 
-
 assert_log_command_order() {
-  local description="$1"
-  shift
+	local description="$1"
+	shift
 
-  local previous_line=0
-  local command
-  local current_line
+	local previous_line=0
+	local command
+	local current_line
 
-  for command in "$@"; do
-    current_line="$(
-      awk \
-        -v command="$command" \
-        -v previous_line="$previous_line" \
-        'NR > previous_line && $0 ~ ("^" command " ") {
+	for command in "$@"; do
+		current_line="$(
+			awk \
+				-v command="$command" \
+				-v previous_line="$previous_line" \
+				'NR > previous_line && $0 ~ ("^" command " ") {
           print NR
           exit
         }' \
-        "$COMMAND_LOG"
-    )"
+				"$COMMAND_LOG"
+		)"
 
-    if [[ -z "$current_line" ]]; then
-      fail "$description (missing or incorrectly ordered command: $command)"
-      return
-    fi
+		if [[ -z "$current_line" ]]; then
+			fail "$description (missing or incorrectly ordered command: $command)"
+			return
+		fi
 
-    previous_line="$current_line"
-  done
+		previous_line="$current_line"
+	done
 
-  pass "$description"
+	pass "$description"
 }
 
 # ============================================================
@@ -227,43 +227,43 @@ assert_log_command_order() {
 # ============================================================
 
 assert_rejected() {
-  local description="$1"
-  local expected_message="$2"
-  shift 2
+	local description="$1"
+	local expected_message="$2"
+	shift 2
 
-  reset_logs
-  run_command "$@"
+	reset_logs
+	run_command "$@"
 
-  assert_exit_code "$description: exits unsuccessfully" 0 "$((COMMAND_STATUS == 0 ? 1 : 0))"
-  assert_log_empty "$description: invokes no database commands"
-  assert_output_contains "$description: reports rejection" "$STDERR_LOG" "$expected_message"
+	assert_exit_code "$description: exits unsuccessfully" 0 "$((COMMAND_STATUS == 0 ? 1 : 0))"
+	assert_log_empty "$description: invokes no database commands"
+	assert_output_contains "$description: reports rejection" "$STDERR_LOG" "$expected_message"
 }
 
 assert_allowed() {
-  local description="$1"
-  local expected_commands="$2"
-  shift 2
+	local description="$1"
+	local expected_commands="$2"
+	shift 2
 
-  reset_logs
-  run_command "$@"
+	reset_logs
+	run_command "$@"
 
-  assert_exit_code "$description: exits successfully" 0 "$COMMAND_STATUS"
-  assert_log_equals "$description: executes expected commands" "$expected_commands"
+	assert_exit_code "$description: exits successfully" 0 "$COMMAND_STATUS"
+	assert_log_equals "$description: executes expected commands" "$expected_commands"
 }
 
 assert_command_failure_stops_setup() {
-  local description="$1"
-  local failing_command="$2"
-  local expected_commands="$3"
-  shift 3
+	local description="$1"
+	local failing_command="$2"
+	local expected_commands="$3"
+	shift 3
 
-  reset_logs
-  run_command_with_failure "$failing_command" "$@"
+	reset_logs
+	run_command_with_failure "$failing_command" "$@"
 
-  assert_exit_code "$description: exits unsuccessfully" 1 "$((COMMAND_STATUS == 0 ? 0 : 1))"
-  assert_log_equals "$description: stops at failed command" "$expected_commands"
-  assert_output_contains "$description: reports simulated failure" "$STDERR_LOG" \
-    "Simulated $failing_command failure"
+	assert_exit_code "$description: exits unsuccessfully" 1 "$((COMMAND_STATUS == 0 ? 0 : 1))"
+	assert_log_equals "$description: stops at failed command" "$expected_commands"
+	assert_output_contains "$description: reports simulated failure" "$STDERR_LOG" \
+		"Simulated $failing_command failure"
 }
 
 # ============================================================
@@ -274,50 +274,115 @@ echo "===== E2E DATABASE SAFETY ====="
 
 # TEST CASE: E2E setup rejects missing DB_NAME
 assert_rejected \
-  "E2E setup rejects missing DB_NAME" \
-  "DB_NAME must be explicitly set" \
-  env -u DB_NAME bash "$E2E_SCRIPT"
+	"E2E setup rejects missing DB_NAME" \
+	"DB_NAME must be explicitly set" \
+	env -u DB_NAME bash "$E2E_SCRIPT"
 
 # TEST CASE: E2E setup rejects development database
 assert_rejected \
-  "E2E setup rejects development database" \
-  "Refusing to reset unexpected database" \
-  env DB_NAME=booking_system bash "$E2E_SCRIPT"
+	"E2E setup rejects development database" \
+	"Refusing to reset unexpected database" \
+	env DB_NAME=booking_system bash "$E2E_SCRIPT"
 
 E2E_EXPECTED="$(cat <<EXPECTED
-psql <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 createdb <--host=localhost> <--port=5432> <booking_system_test>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
-psql <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
 EXPECTED
 )"
 
 # TEST CASE: E2E setup accepts designated test database
 assert_allowed \
-  "E2E setup accepts designated test database" \
-  "$E2E_EXPECTED" \
-  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
+	"E2E setup accepts designated test database" \
+	"$E2E_EXPECTED" \
+	env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
 
 # TEST CASE: E2E setup stops when dropdb fails
 assert_log_line_count \
-  "E2E setup invokes exactly six database commands" \
-  6
+	"E2E setup invokes exactly six database commands" \
+	6
 
 assert_log_command_order \
-  "E2E setup follows reset, schema, indexes, and seed order" \
-  psql dropdb createdb psql psql psql
+	"E2E setup follows reset, schema, indexes, and seed order" \
+	psql dropdb createdb psql psql psql
 
 assert_command_failure_stops_setup \
-  "E2E setup stops when dropdb fails" \
-  dropdb \
-  "$(cat <<'EXPECTED'
-psql <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+	"E2E setup stops when dropdb fails" \
+	dropdb \
+	"$(cat <<'EXPECTED'
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
 dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
 EXPECTED
-)" \
-  env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
+	)" \
+	env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$E2E_SCRIPT"
+
+# ============================================================
+# INTEGRATION DATABASE SAFETY TESTS
+# ============================================================
+
+echo
+echo "===== INTEGRATION DATABASE SAFETY ====="
+
+# TEST CASE: Integration setup rejects missing DB_NAME
+assert_rejected \
+	"Integration setup rejects missing DB_NAME" \
+	"DB_NAME must be explicitly set" \
+	env -u DB_NAME bash "$INTEGRATION_SCRIPT"
+
+# TEST CASE: Integration setup rejects development database
+assert_rejected \
+	"Integration setup rejects development database" \
+	"Refusing to reset unexpected database" \
+	env DB_NAME=booking_system bash "$INTEGRATION_SCRIPT"
+
+# TEST CASE: Integration setup rejects invalid event date
+assert_rejected \
+	"Integration setup rejects invalid event date" \
+	"Invalid E2E_EVENT_DATE" \
+	env DB_NAME=booking_system_test E2E_EVENT_DATE=invalid bash "$INTEGRATION_SCRIPT"
+
+INTEGRATION_EXPECTED="$(cat <<EXPECTED
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
+createdb <--host=localhost> <--port=5432> <booking_system_test>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/schema.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--file=$PROJECT_ROOT/2. data model/indices/indices.sql>
+psql <--quiet> <--host=localhost> <--port=5432> <--dbname=booking_system_test> <--set=ON_ERROR_STOP=1> <--set=e2e_event_date=2027-12-12> <--file=$PROJECT_ROOT/0. tests/end-to-end/seed-e2e-db.sql>
+EXPECTED
+)"
+
+# TEST CASE: Integration setup accepts designated test database
+assert_allowed \
+	"Integration setup accepts designated test database" \
+	"$INTEGRATION_EXPECTED" \
+	env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$INTEGRATION_SCRIPT"
+
+assert_output_contains \
+	"Integration setup prints readiness message" \
+	"$STDOUT_LOG" \
+	"Integration database ready."
+
+assert_log_line_count \
+	"Integration setup invokes exactly six database commands" \
+	6
+
+assert_log_command_order \
+	"Integration setup follows reset, schema, indexes, and seed order" \
+	psql dropdb createdb psql psql psql
+
+# TEST CASE: Integration setup stops when dropdb fails
+assert_command_failure_stops_setup \
+	"Integration setup stops when dropdb fails" \
+	dropdb \
+	"$(cat <<'EXPECTED'
+psql <--quiet> <--output=/dev/null> <--host=localhost> <--port=5432> <--dbname=postgres> <--set=ON_ERROR_STOP=1> <--command=SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = 'booking_system_test' AND pid <> pg_backend_pid();>
+dropdb <--if-exists> <--host=localhost> <--port=5432> <booking_system_test>
+EXPECTED
+	)" \
+	env DB_NAME=booking_system_test E2E_EVENT_DATE=2027-12-12 bash "$INTEGRATION_SCRIPT"
 
 # ============================================================
 # DEVELOPMENT DATABASE SAFETY TESTS
@@ -328,15 +393,15 @@ echo "===== DEVELOPMENT DATABASE SAFETY ====="
 
 # TEST CASE: Development setup rejects missing DB_NAME
 assert_rejected \
-  "Development setup rejects missing DB_NAME" \
-  "Set DB_NAME=booking_system explicitly" \
-  env -u DB_NAME bash "$DEV_SCRIPT"
+	"Development setup rejects missing DB_NAME" \
+	"Set DB_NAME=booking_system explicitly" \
+	env -u DB_NAME bash "$DEV_SCRIPT"
 
 # TEST CASE: Development setup rejects test database
 assert_rejected \
-  "Development setup rejects test database" \
-  "Refusing to reset database" \
-  env DB_NAME=booking_system_test bash "$DEV_SCRIPT"
+	"Development setup rejects test database" \
+	"Refusing to reset database" \
+	env DB_NAME=booking_system_test bash "$DEV_SCRIPT"
 
 DEV_EXPECTED="$(cat <<'EXPECTED'
 dropdb <--if-exists> <booking_system>
@@ -349,25 +414,24 @@ EXPECTED
 
 # TEST CASE: Development setup accepts designated development database
 assert_allowed \
-  "Development setup accepts designated development database" \
-  "$DEV_EXPECTED" \
-  env DB_NAME=booking_system bash "$DEV_SCRIPT"
+	"Development setup accepts designated development database" \
+	"$DEV_EXPECTED" \
+	env DB_NAME=booking_system bash "$DEV_SCRIPT"
 
 assert_log_line_count \
-  "Development setup invokes exactly five database commands" \
-  5
+	"Development setup invokes exactly five database commands" \
+	5
 
 assert_log_command_order \
-  "Development setup follows reset, schema, indexes, and seed order" \
-  dropdb createdb psql psql psql
+	"Development setup follows reset, schema, indexes, and seed order" \
+	dropdb createdb psql psql psql
 
 # TEST CASE: Development setup stops when dropdb fails
 assert_command_failure_stops_setup \
-  "Development setup stops when dropdb fails" \
-  dropdb \
-  "dropdb <--if-exists> <booking_system>" \
-  env DB_NAME=booking_system bash "$DEV_SCRIPT"
-
+	"Development setup stops when dropdb fails" \
+	dropdb \
+	"dropdb <--if-exists> <booking_system>" \
+	env DB_NAME=booking_system bash "$DEV_SCRIPT"
 
 # ============================================================
 # SHOWCASE DATABASE SAFETY TESTS
@@ -380,76 +444,76 @@ SHOWCASE_SCRIPT="$PROJECT_ROOT/2. data model/setup-showcase.sh"
 
 # TEST CASE: Showcase setup rejects missing DB_NAME
 assert_rejected \
-  "Showcase setup rejects missing DB_NAME" \
-  "Set DB_NAME=booking_system_showcase explicitly" \
-  env -u DB_NAME bash "$SHOWCASE_SCRIPT"
+	"Showcase setup rejects missing DB_NAME" \
+	"Set DB_NAME=booking_system_showcase explicitly" \
+	env -u DB_NAME bash "$SHOWCASE_SCRIPT"
 
 # TEST CASE: Showcase setup rejects development database
 assert_rejected \
-  "Showcase setup rejects development database" \
-  "Refusing to create unexpected database" \
-  env DB_NAME=booking_system bash "$SHOWCASE_SCRIPT"
+	"Showcase setup rejects development database" \
+	"Refusing to create unexpected database" \
+	env DB_NAME=booking_system bash "$SHOWCASE_SCRIPT"
 
 # TEST CASE: Showcase setup rejects test database
 assert_rejected \
-  "Showcase setup rejects test database" \
-  "Refusing to create unexpected database" \
-  env DB_NAME=booking_system_test bash "$SHOWCASE_SCRIPT"
+	"Showcase setup rejects test database" \
+	"Refusing to create unexpected database" \
+	env DB_NAME=booking_system_test bash "$SHOWCASE_SCRIPT"
 
 SHOWCASE_EXPECTED="$(printf '%s\n' \
-  "createdb <booking_system_showcase>" \
-  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
-  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
-  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
-  "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")"
+	"createdb <booking_system_showcase>" \
+	"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
+	"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
+	"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
+	"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")"
 
 # TEST CASE: Showcase setup accepts only the designated showcase database
 assert_allowed \
-  "Showcase setup accepts designated showcase database" \
-  "$SHOWCASE_EXPECTED" \
-  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+	"Showcase setup accepts designated showcase database" \
+	"$SHOWCASE_EXPECTED" \
+	env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
 
 assert_log_line_count \
-  "Showcase setup invokes exactly five database commands" \
-  5
+	"Showcase setup invokes exactly five database commands" \
+	5
 
 assert_log_command_order \
-  "Showcase setup loads schema, indexes, events, then showcase bookings" \
-  createdb psql psql psql psql
+	"Showcase setup loads schema, indexes, events, then showcase bookings" \
+	createdb psql psql psql psql
 
 # TEST CASE: Showcase setup never invokes dropdb
 assert_output_not_contains \
-  "Showcase setup does not invoke destructive dropdb" \
-  "$COMMAND_LOG" \
-  "dropdb"
+	"Showcase setup does not invoke destructive dropdb" \
+	"$COMMAND_LOG" \
+	"dropdb"
 
 # TEST CASE: Showcase setup stops when createdb fails
 assert_command_failure_stops_setup \
-  "Showcase setup stops when createdb fails" \
-  createdb \
-  "createdb <booking_system_showcase>" \
-  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+	"Showcase setup stops when createdb fails" \
+	createdb \
+	"createdb <booking_system_showcase>" \
+	env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
 
 # TEST CASE: Showcase setup stops when schema loading fails
 assert_command_failure_stops_setup \
-  "Showcase setup stops when schema loading fails" \
-  psql \
-  "$(printf '%s\n' \
-    "createdb <booking_system_showcase>" \
-    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>")" \
-  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+	"Showcase setup stops when schema loading fails" \
+	psql \
+	"$(printf '%s\n' \
+		"createdb <booking_system_showcase>" \
+		"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>")" \
+	env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
 
 # TEST CASE: Showcase setup stops when showcase booking seed loading fails
 MOCK_FAIL_COMMAND_ON_CALL=4 assert_command_failure_stops_setup \
-  "Showcase setup stops when showcase booking seed loading fails" \
-  psql \
-  "$(printf '%s\n' \
-    "createdb <booking_system_showcase>" \
-    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
-    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
-    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
-    "psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")" \
-  env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
+	"Showcase setup stops when showcase booking seed loading fails" \
+	psql \
+	"$(printf '%s\n' \
+		"createdb <booking_system_showcase>" \
+		"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <schema.sql>" \
+		"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <indices/indices.sql>" \
+		"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase.sql>" \
+		"psql <-X> <-v> <ON_ERROR_STOP=1> <booking_system_showcase> <-f> <seed data/showcase-bookings.sql>")" \
+	env DB_NAME=booking_system_showcase bash "$SHOWCASE_SCRIPT"
 
 # ============================================================
 # PRODUCTION DATABASE INITIALIZATION SAFETY
@@ -459,9 +523,9 @@ echo
 echo "===== PRODUCTION DATABASE INITIALIZATION SAFETY ====="
 
 assert_production_lifecycle_safe() {
-  local output_file="$TEMP_DIR/production-lifecycle.log"
+	local output_file="$TEMP_DIR/production-lifecycle.log"
 
-  if python3 - "$PROJECT_ROOT" >"$output_file" 2>&1 <<'PYTHON'
+	if python3 - "$PROJECT_ROOT" >"$output_file" 2>&1 <<'PYTHON'
 import json
 import pathlib
 import re
@@ -471,6 +535,7 @@ root = pathlib.Path(sys.argv[1])
 
 FORBIDDEN_SETUP_SCRIPTS = (
     "setup-e2e-db.sh",
+    "setup-integration-db.sh",
     "setup-showcase.sh",
     "2. data model/setup.sh",
 )
@@ -589,17 +654,15 @@ print("PASS: dropdb, DROP DATABASE, and pg_terminate_backend fixtures were rejec
 print("PASS: Production build/start lifecycle scripts contain no")
 print("      known destructive database initialization operations.")
 PYTHON
-
-  then
-    pass "Production lifecycle scripts cannot invoke destructive database setup"
-  else
-    fail "Production lifecycle scripts cannot invoke destructive database setup"
-    cat "$output_file"
-  fi
+	then
+		pass "Production lifecycle scripts cannot invoke destructive database setup"
+	else
+		fail "Production lifecycle scripts cannot invoke destructive database setup"
+		cat "$output_file"
+	fi
 }
 
 assert_production_lifecycle_safe
-
 
 # ============================================================
 # FINAL SUMMARY
@@ -607,8 +670,8 @@ assert_production_lifecycle_safe
 
 print_summary
 
-if (( FAIL_COUNT > 0 )); then
-  exit 1
+if ((FAIL_COUNT > 0)); then
+	exit 1
 fi
 
 echo "All database safety tests passed."

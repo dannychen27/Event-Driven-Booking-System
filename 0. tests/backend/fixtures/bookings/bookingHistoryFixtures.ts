@@ -1,5 +1,5 @@
 export {
-    aiResearchConferenceBookingFixture,
-    bookingHistoryFixture,
-    torontoTechMeetupBookingFixture,
+	aiResearchConferenceBookingFixture,
+	bookingHistoryFixture,
+	torontoTechMeetupBookingFixture
 } from "../../../fixtures/bookings/bookingFixtures";
