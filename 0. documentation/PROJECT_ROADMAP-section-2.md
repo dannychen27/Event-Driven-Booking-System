@@ -106,7 +106,7 @@ verified. Prioritize focused operational verification and measured improvements 
 
 Strengthen the application's operational architecture and develop practical experience with modern infrastructure and distributed systems.
 
-- [ ] Introduce Docker and multi-stage builds.
+- [x] Introduce Docker and multi-stage builds.
 - [ ] Explore Kubernetes deployments and orchestration.
 - [ ] Introduce Terraform and infrastructure-as-code.
 - [ ] Develop networking, scaling, and service discovery capabilities.
