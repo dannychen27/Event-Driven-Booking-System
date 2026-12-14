@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "49188018049",
+  "runId": "49188259020",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-14T00:53:43.000Z",
-  "generatedAt": "2026-12-14T00:57:33.716Z",
-  "generatedAtDisplay": "December 13, 2026 at 07:57:33 p.m.",
-  "commit": "b44d20e822bfb187442ef6de63206d550d65d9ed",
-  "commitShort": "b44d20e",
-  "branch": "main",
+  "runStartedAt": "2026-12-14T00:55:56.000Z",
+  "generatedAt": "2026-12-14T00:58:50.124Z",
+  "generatedAtDisplay": "December 13, 2026 at 07:58:50 p.m.",
+  "commit": "d59408ca81ecb0c08401b21494269d77adf3062a",
+  "commitShort": "d59408c",
+  "branch": "dependabot/npm_and_yarn/3.-frontend/vitejs/plugin-react-6.3.1",
   "backendStatements": 93.84,
   "backendBranches": 88.89,
   "backendFunctions": 95.41,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "49188018049",
+  "sourceRunId": "49188259020",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-14T00:53:43.000Z"
+  "sourceRunStartedAt": "2026-12-14T00:55:56.000Z"
 }
