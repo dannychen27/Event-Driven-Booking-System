@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "runId": "49192258489",
+  "runId": "49197007031",
   "runAttempt": 1,
-  "runStartedAt": "2026-12-14T01:31:24.000Z",
-  "generatedAt": "2026-12-14T01:35:10.220Z",
-  "generatedAtDisplay": "December 13, 2026 at 08:35:10 p.m.",
+  "runStartedAt": "2026-12-14T02:14:06.000Z",
+  "generatedAt": "2026-12-14T02:17:23.249Z",
+  "generatedAtDisplay": "December 13, 2026 at 09:17:23 p.m.",
   "commit": "36fb6cda20e4328856ad5a7a838e2d320c28f0ac",
   "commitShort": "36fb6cd",
-  "branch": "main",
+  "branch": "feature/docker-containerization",
   "backendStatements": 93.84,
   "backendBranches": 88.89,
   "backendFunctions": 95.41,
@@ -36,7 +36,7 @@
   "backendTestFailureRate": 0,
   "frontendTestFailureRate": 0,
   "totalTestsFailureRate": 0,
-  "sourceRunId": "49192258489",
+  "sourceRunId": "49197007031",
   "sourceRunAttempt": 1,
-  "sourceRunStartedAt": "2026-12-14T01:31:24.000Z"
+  "sourceRunStartedAt": "2026-12-14T02:14:06.000Z"
 }
