@@ -464,6 +464,7 @@ core booking workflow less tightly coupled.
 | Backend          | NestJS, TypeScript                       |
 | Database         | PostgreSQL                               |
 | Database Tooling | node-postgres (`pg`), SQL                |
+| Containerization | Docker Compose (local development)       |
 | Testing          | Vitest, Jest, Supertest, Testing Library |
 
 ### Planned
@@ -473,7 +474,6 @@ core booking workflow less tightly coupled.
 | Frontend (alternative) | Angular, TypeScript |
 | Event streaming        | Apache Kafka        |
 | Systems language       | C++                 |
-| Containerization       | Docker              |
 | Orchestration          | Kubernetes          |
 
 ## API Endpoints
@@ -683,6 +683,18 @@ npm run dev --prefix "3. frontend"
 
 Open the frontend URL printed by Vite in your terminal (typically `http://localhost:5173`).
 The backend runs on `http://localhost:3000` by default.
+
+## Docker Development
+
+Docker Compose provides a local environment with PostgreSQL, the NestJS backend, and the React frontend served through Nginx. The frontend proxies `/api` requests to the backend.
+
+**Prerequisites:** Docker Engine or Docker Desktop with Compose v2.
+
+1. Copy `.env.example` to `.env` and set `FRONTEND_ORIGIN` to `http://localhost:8080` (or the forwarded HTTPS origin for port 8080 in Codespaces). Set `GEMINI_API_KEY` if needed.
+2. Start the services: `docker compose -f compose.yaml -f compose.dev.yaml --profile dev up -d --build`
+3. For a new database volume only, initialize the schema with `docker compose -f compose.yaml -f compose.dev.yaml --profile dev exec -T postgres psql -X -v ON_ERROR_STOP=1 -U event_booking -d event_booking_docker < "2. data model/schema.sql"`, then run `bash scripts/create-local-docker-user.sh`. Optionally apply `2. data model/seed data/showcase.sql` for sample venues and events. Do not rerun the schema against an initialized database.
+4. Open `http://localhost:8080`. Follow logs with `docker compose -f compose.yaml -f compose.dev.yaml --profile dev logs -f`.
+5. Stop services while preserving data: `docker compose -f compose.yaml -f compose.dev.yaml --profile dev down`. Avoid `down -v` unless you intend to delete the Docker database volume.
 
 ## Database Setup
 
@@ -997,9 +1009,9 @@ Notifications   C++ Analytics
 #### Planned Work
 
 - [x] Add responsive user interface
-- [ ] Add Docker Compose
+- [x] Add Docker Compose for local development
 - [ ] Add Kubernetes manifests
-- [ ] Add health checks
+- [x] Add container health checks
 - [x] Add structured logging
 - [x] Expand API and integration tests
 - [x] Add CI/CD

@@ -12,6 +12,10 @@ export function validateProductionApiBaseUrl(
 		throw new Error("VITE_API_BASE_URL must be configured for production builds.");
 	}
 
+	if (apiBaseUrl === "/api") {
+		return;
+	}
+
 	let parsedUrl: URL;
 
 	try {

@@ -1,0 +1,21 @@
+services:
+  postgres:
+    profiles:
+      - dev
+
+  backend:
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: ""
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: event_booking_docker
+      DB_USER: event_booking
+      DB_PASSWORD: docker_local_only
+      DB_SSL: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres-data:
